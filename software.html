@@ -1,0 +1,2935 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Packages I lead or help maintain, mostly for real-time analysis of infectious disease data.">
+
+<title>Software – Sam Abbott</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./images/party-hat.jpg" rel="icon" type="image/jpeg">
+<script src="site_libs/quarto-listing/list.min.js"></script>
+<script src="site_libs/quarto-listing/quarto-listing.js"></script>
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-3218d7d29a29f08bc4fdf3802c3e3ca5.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-5e1f2c12698c704f18afa482b7415b92.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-12eef4c6f3bc740d72fbd7bfafa37e84.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-5e1f2c12698c704f18afa482b7415b92.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script>
+
+  window.document.addEventListener("DOMContentLoaded", function (_event) {
+    const listingTargetEl = window.document.querySelector('#listing-software .list');
+    if (!listingTargetEl) {
+      // No listing discovered, do not attach.
+      return; 
+    }
+
+    const options = {
+      valueNames: ['listing-kind','listing-title','listing-updated','listing-stars','listing-releases','listing-names','listing-downloads','listing-downloaders','listing-people','listing-mentions','listing-dependents','listing-repo','listing-description','listing-language','listing-status','listing-logo','listing-created','listing-pushed','listing-archived','listing-version','listing-released','listing-collaborators','listing-star-months','listing-org','listing-download-months','listing-experiment',{ data: ['index'] },{ data: ['categories'] }],
+      page: 25,
+    pagination: { item: "<li class='page-item'><a class='page page-link' href='#'></a></li>" },
+      searchColumns: ["listing-kind","listing-title","listing-updated","listing-stars","listing-releases","listing-names","listing-downloads","listing-downloaders","listing-people","listing-mentions","listing-dependents","listing-repo","listing-description","listing-language","listing-status","listing-logo","listing-created","listing-pushed","listing-archived","listing-version","listing-released","listing-collaborators","listing-star-months","listing-org","listing-download-months","listing-experiment"],
+    };
+
+    window['quarto-listings'] = window['quarto-listings'] || {};
+    window['quarto-listings']['listing-software'] = new List('listing-software', options);
+
+    if (window['quarto-listing-loaded']) {
+      window['quarto-listing-loaded']();
+    }
+  });
+  </script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<meta property="og:title" content="Software – Sam Abbott">
+<meta property="og:description" content="Packages I lead or help maintain, mostly for real-time analysis of infectious disease data.">
+<meta property="og:image" content="https://samabbott.co.uk/images/share-card.png">
+<meta property="og:site_name" content="Sam Abbott">
+<meta property="og:image:height" content="630">
+<meta property="og:image:width" content="1200">
+<meta name="twitter:title" content="Software – Sam Abbott">
+<meta name="twitter:description" content="Packages I lead or help maintain, mostly for real-time analysis of infectious disease data.">
+<meta name="twitter:image" content="https://samabbott.co.uk/images/share-card.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      refreshSafariScrollbar();
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="./index.html" class="navbar-brand navbar-brand-logo">
+    <img src="./images/party-hat.jpg" alt="Sam Abbott" class="navbar-logo light-content">
+    <img src="./images/party-hat.jpg" alt="Sam Abbott" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">Sam Abbott</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="./research.html"> 
+<span class="menu-text">Research</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="./software.html" aria-current="page"> 
+<span class="menu-text">Software</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./analyses.html"> 
+<span class="menu-text">Analyses</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./talks.html"> 
+<span class="menu-text">Talks</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./teaching.html"> 
+<span class="menu-text">Teaching</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./posts.html"> 
+<span class="menu-text">Posts</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://scholar.google.co.uk/citations?user=GqZm90IAAAAJ"> <i class="bi bi-mortarboard" role="img" aria-label="Google Scholar">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/seabbs"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://bsky.app/profile/seabbs.bsky.social"> <i class="bi bi-bluesky" role="img" aria-label="Bluesky">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="mailto:contact@samabbott.co.uk"> <i class="bi bi-envelope" role="img" aria-label="Email">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="./index.xml"> <i class="bi bi-rss" role="img" aria-label="Posts feed">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content column-page" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Software</h1>
+</div>
+
+<div>
+  <div class="description">
+    Packages I lead or help maintain, mostly for real-time analysis of infectious disease data.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta column-page">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>I like to take a method that worked in an analysis and turn it into a package other people can use. I mainly work in R, Stan and Julia, but also develop in Python and with a range of probabilistic programming languages. Most of these are built with others in the <a href="https://www.epinowcast.org/packages.html">epinowcast</a> and <a href="https://epiaware.org/packages/">EpiAware</a> communities, so see their pages for the full story of how the packages fit together.</p>
+<div id="listing-software" class="quarto-listing quarto-listing-container-custom">
+<div class="filter-wrap" data-filter-noun="package">
+<p class="sw-summary" data-total-noun="package"><span class="sw-row">
+
+  <span title="GitHub releases across all packages listed here" data-total="releases" data-one="release" data-many="releases">170 releases</span>
+
+  <span title="Unique downloaders from the Julia package server, excluding installs flagged as CI, summed across packages" data-total="downloaders" data-one="Julia install" data-many="Julia installs">497 Julia installs</span>
+
+  <span title="Registered packages that depend on it: CRAN or R-universe for R, the General registry for Julia, summed across packages, so a package using two of these counts twice" data-total="dependents" data-one="package uses these" data-many="packages use these">32 packages use these</span>
+
+  <span title="Files on GitHub that load the package, outside its own organisation, from GitHub code search, summed across packages" data-total="mentions" data-one="code mention" data-many="code mentions">880 code mentions</span>
+
+  <span title="GitHub users, other than bots, who opened an issue or pull request on any package listed here" data-total-unfiltered="">160 people opened issues or pull requests</span>
+
+  <span title="Packages with three or more years from the repository's creation to its latest commit, or last release if archived" data-total="longstanding" data-one="package maintained for 3 years or more" data-many="packages maintained for 3 years or more">6 packages maintained for 3 years or more</span>
+
+</span></p>
+
+<div class="time-chart">
+
+<figure class="time-panel figure">
+<figcaption>Stars <span class="series-total" data-one="star" data-many="stars">470</span></figcaption>
+<svg class="stars-chart" data-series="stars" data-from="24216" data-to="24323" data-x0="6" data-x1="354" data-y0="8" data-y1="76" viewbox="0 0 360 100" role="img" aria-label="Stars over time for the packages shown">
+
+  <line class="stars-tick" x1="6" x2="6" y1="8" y2="76"></line>
+
+  <text x="6" y="94" text-anchor="middle">'18</text>
+
+  <line class="stars-tick" x1="45.02803738317757" x2="45.02803738317757" y1="8" y2="76"></line>
+
+  <line class="stars-tick" x1="84.05607476635514" x2="84.05607476635514" y1="8" y2="76"></line>
+
+  <text x="84.05607476635514" y="94" text-anchor="middle">'20</text>
+
+  <line class="stars-tick" x1="123.0841121495327" x2="123.0841121495327" y1="8" y2="76"></line>
+
+  <line class="stars-tick" x1="162.11214953271028" x2="162.11214953271028" y1="8" y2="76"></line>
+
+  <text x="162.11214953271028" y="94" text-anchor="middle">'22</text>
+
+  <line class="stars-tick" x1="201.14018691588782" x2="201.14018691588782" y1="8" y2="76"></line>
+
+  <line class="stars-tick" x1="240.1682242990654" x2="240.1682242990654" y1="8" y2="76"></line>
+
+  <text x="240.1682242990654" y="94" text-anchor="middle">'24</text>
+
+  <line class="stars-tick" x1="279.196261682243" x2="279.196261682243" y1="8" y2="76"></line>
+
+  <line class="stars-tick" x1="318.22429906542055" x2="318.22429906542055" y1="8" y2="76"></line>
+
+  <text x="318.22429906542055" y="94" text-anchor="middle">'26</text>
+
+  <path class="stars-area" d=""></path>
+  <path class="stars-line" d=""><title></title></path>
+</svg>
+</figure>
+
+<figure class="time-panel figure">
+<figcaption>CRAN downloads <span class="series-total" data-one="CRAN download" data-many="CRAN downloads">222,707</span></figcaption>
+<svg class="stars-chart" data-series="downloads" data-from="24216" data-to="24323" data-x0="6" data-x1="354" data-y0="8" data-y1="76" viewbox="0 0 360 100" role="img" aria-label="CRAN downloads over time for the packages shown">
+
+  <line class="stars-tick" x1="6" x2="6" y1="8" y2="76"></line>
+
+  <text x="6" y="94" text-anchor="middle">'18</text>
+
+  <line class="stars-tick" x1="45.02803738317757" x2="45.02803738317757" y1="8" y2="76"></line>
+
+  <line class="stars-tick" x1="84.05607476635514" x2="84.05607476635514" y1="8" y2="76"></line>
+
+  <text x="84.05607476635514" y="94" text-anchor="middle">'20</text>
+
+  <line class="stars-tick" x1="123.0841121495327" x2="123.0841121495327" y1="8" y2="76"></line>
+
+  <line class="stars-tick" x1="162.11214953271028" x2="162.11214953271028" y1="8" y2="76"></line>
+
+  <text x="162.11214953271028" y="94" text-anchor="middle">'22</text>
+
+  <line class="stars-tick" x1="201.14018691588782" x2="201.14018691588782" y1="8" y2="76"></line>
+
+  <line class="stars-tick" x1="240.1682242990654" x2="240.1682242990654" y1="8" y2="76"></line>
+
+  <text x="240.1682242990654" y="94" text-anchor="middle">'24</text>
+
+  <line class="stars-tick" x1="279.196261682243" x2="279.196261682243" y1="8" y2="76"></line>
+
+  <line class="stars-tick" x1="318.22429906542055" x2="318.22429906542055" y1="8" y2="76"></line>
+
+  <text x="318.22429906542055" y="94" text-anchor="middle">'26</text>
+
+  <path class="stars-area" d=""></path>
+  <path class="stars-line" d=""><title></title></path>
+</svg>
+</figure>
+
+</div>
+
+<div class="filter-controls">
+  <input type="search" class="filter-search" placeholder="Search packages" aria-label="Search packages" data-filter-param="q">
+  <select class="filter-select" aria-label="Filter by organisation" data-filter-key="org" data-filter-param="org">
+    <option value="all">Any organisation</option>
+
+    <option value="epinowcast">epinowcast</option>
+
+    <option value="EpiAware">EpiAware</option>
+
+    <option value="epiforecasts">epiforecasts</option>
+
+    <option value="Personal">Personal</option>
+
+  </select>
+  <select class="filter-select" aria-label="Filter by language" data-filter-key="language" data-filter-param="language">
+    <option value="all">Any language</option>
+
+    <option value="Julia">Julia</option>
+
+    <option value="R">R</option>
+
+  </select>
+  <select class="filter-select" aria-label="Filter by status" data-filter-key="status" data-filter-param="status">
+    <option value="all">Any status</option>
+
+    <option value="experimental">experimental</option>
+
+    <option value="maturing">maturing</option>
+
+    <option value="stable">stable</option>
+
+    <option value="inactive">inactive</option>
+
+  </select>
+  <select class="filter-select" aria-label="Add a collaborator to filter by" data-filter-key="collab" data-filter-param="with" data-filter-multi="">
+    <option value="all">With anyone</option>
+
+    <option value="sbfnk">Sebastian Funk (12)</option>
+
+    <option value="medewitt">Michael DeWitt (6)</option>
+
+    <option value="bisaloo">Hugo Gruson (5)</option>
+
+    <option value="jamesmbaazam">James Azam (5)</option>
+
+    <option value="athowes">Adam Howes (4)</option>
+
+    <option value="pearsonca">Carl A. B. Pearson (4)</option>
+
+    <option value="kaitejohnson">Kaitlyn Johnson (4)</option>
+
+    <option value="nikosbosse">Nikos Bosse (4)</option>
+
+    <option value="damonbayer">Damon Bayer (3)</option>
+
+    <option value="jhellewell14">Joel Hellewell (3)</option>
+
+    <option value="kathsherratt">Kath Sherratt (3)</option>
+
+    <option value="pitmonticone">Pietro Monticone (3)</option>
+
+    <option value="sophiemeakin">Sophie Meakin (3)</option>
+
+    <option value="adrian-lison">Adrian Lison (2)</option>
+
+    <option value="arfon">Arfon Smith (2)</option>
+
+    <option value="barbora-sobolova">Barbora Němcová (2)</option>
+
+    <option value="choi-hannah-old">choi-hannah-old (2)</option>
+
+    <option value="jcken95">Jack Kennedy (2)</option>
+
+    <option value="joehickson">Joe Hickson (2)</option>
+
+    <option value="mariabnd">Maria (2)</option>
+
+    <option value="samuelbrand1">Samuel Brand (2)</option>
+
+    <option value="timtaylor">Tim Taylor (2)</option>
+
+  </select>
+  <select class="filter-select" aria-label="Filter by year started" data-filter-key="started" data-filter-param="started">
+    <option value="all">Started any year</option>
+
+    <option value="2026">Started 2026</option>
+
+    <option value="2025">Started 2025</option>
+
+    <option value="2024">Started 2024</option>
+
+    <option value="2023">Started 2023</option>
+
+    <option value="2021">Started 2021</option>
+
+    <option value="2020">Started 2020</option>
+
+    <option value="2017">Started 2017</option>
+
+  </select>
+  <select class="filter-select" aria-label="Filter by year last updated" data-filter-key="updated" data-filter-param="updated">
+    <option value="all">Updated any year</option>
+
+    <option value="2026">Updated 2026</option>
+
+    <option value="2025">Updated 2025</option>
+
+    <option value="2024">Updated 2024</option>
+
+    <option value="2023">Updated 2023</option>
+
+    <option value="2022">Updated 2022</option>
+
+    <option value="2021">Updated 2021</option>
+
+    <option value="2020">Updated 2020</option>
+
+  </select>
+</div>
+<p class="filter-count" role="status" aria-live="polite"></p>
+
+<section class="filter-group sw-section">
+
+<div class="sw-tiles">
+
+  <article class="sw-tile filter-item" tabindex="0" id="pkg-epinow2" data-org="epiforecasts" data-language="R" data-status="stable" data-started="2020" data-updated="2026" data-collab="sbfnk jamesmbaazam joehickson hsbadr pitmonticone ellisp jdmunday kaitejohnson adrian-lison pearsonca bisaloo jallen42 jcken95 adamkucharski avehtari andrjohns dannyward630 lloydchapman medewitt nikosbosse sophiemeakin zsusswein" data-stars="140" data-releases="20" data-downloads="62902" data-downloaders="0" data-mentions="297" data-dependents="1" data-longstanding="1" data-stars-months="2020-07:7 2020-08:4 2020-09:4 2020-10:4 2020-11:2 2020-12:5 2021-01:3 2021-02:5 2021-03:3 2021-04:4 2021-05:2 2021-06:2 2021-07:3 2021-08:5 2021-09:1 2021-10:1 2021-11:4 2021-12:1 2022-01:2 2022-03:2 2022-06:2 2022-07:2 2022-08:1 2022-10:2 2022-11:9 2022-12:3 2023-02:3 2023-03:1 2023-05:3 2023-06:2 2023-07:1 2023-09:2 2023-12:1 2024-01:1 2024-02:1 2024-03:2 2024-05:2 2024-07:3 2024-08:3 2024-09:2 2024-10:2 2024-11:2 2024-12:1 2025-01:2 2025-02:1 2025-03:5 2025-04:2 2025-05:2 2025-06:2 2025-10:1 2025-11:1 2026-01:1 2026-03:1 2026-05:4 2026-06:2 2026-08:1" data-downloads-months="2020-09:773 2020-10:869 2020-11:889 2020-12:1072 2021-01:766 2021-02:791 2021-03:876 2021-04:714 2021-05:812 2021-06:670 2021-07:876 2021-08:991 2021-09:792 2021-10:931 2021-11:1097 2021-12:636 2022-01:669 2022-02:724 2022-03:709 2022-04:672 2022-05:747 2022-06:608 2022-07:645 2022-08:559 2022-09:579 2022-10:468 2022-11:103 2022-12:66 2023-01:97 2023-02:402 2023-03:183 2023-04:177 2023-05:743 2023-06:671 2023-07:642 2023-08:674 2023-09:737 2023-10:841 2023-11:787 2023-12:687 2024-01:1121 2024-02:645 2024-03:659 2024-04:684 2024-05:1414 2024-06:1201 2024-07:990 2024-08:1478 2024-09:1303 2024-10:1003 2024-11:1291 2024-12:1092 2025-01:1132 2025-02:1222 2025-03:876 2025-04:718 2025-05:637 2025-06:762 2025-07:757 2025-08:1566 2025-09:2571 2025-10:1427 2025-11:1015 2025-12:1321 2026-01:609 2026-02:869 2026-03:825 2026-04:708 2026-05:481 2026-06:865 2026-07:946 2026-08:718 2026-09:1097 2026-10:836 2026-11:1058 2026-12:260" aria-label="EpiNow2">
+
+    <img class="pkg-logo" src="https://raw.githubusercontent.com/epiforecasts/EpiNow2/main/man/figures/logo.png" alt="" loading="lazy">
+
+    <h3 class="sw-name anchored">EpiNow2</h3>
+    <p class="sw-stats">
+
+      <span>★ 140</span>
+
+      <span>62.9K downloads</span>
+
+      <span title="Time maintained, from the repository's creation to its latest commit, or last release if archived">6 years</span>
+
+      <span>73 people</span>
+
+    </p>
+    <div class="sw-pop">
+      <h3 class="anchored"><a href="https://epiforecasts.io/EpiNow2/">EpiNow2</a></h3>
+      <div class="card-meta">
+        <span>epiforecasts</span>
+
+        <span class="lang-R">R</span>
+
+        <span class="status-stable">stable</span>
+
+        <span>2020 to now</span>
+
+      </div>
+      <p class="desc">Estimate the reproduction number, growth rate and nowcasts from delayed and right-truncated case counts, and forecast them forward.</p>
+      <p class="card-links"><span class="sw-row">
+
+        <a class="sw-metric" href="https://github.com/epiforecasts/EpiNow2/stargazers" title="GitHub stars">★ 140</a>
+
+        <a class="sw-metric" href="https://cran.r-project.org/package=EpiNow2" title="All-time CRAN downloads">62,902 downloads</a>
+
+        <span class="sw-metric" title="Registered packages that depend on it: CRAN or R-universe for R, the General registry for Julia">used by 1 package</span>
+
+        <a class="sw-metric" href="https://github.com/search?q=%22library(EpiNow2)%22%20-user%3Aepiforecasts&amp;type=code" title="Files on GitHub that load the package, outside its own organisation, from GitHub code search">297 code mentions</a>
+
+        <a class="sw-metric" href="https://github.com/epiforecasts/EpiNow2/issues?q=" title="GitHub users, other than bots, who opened an issue or pull request">73 people</a>
+
+        <span title="Latest release v1.9.0, released Jun 2026">v1.9.0</span>
+
+      </span></p>
+      <p class="card-links"><a href="https://epiforecasts.io/EpiNow2/">Docs</a> · <a href="https://github.com/epiforecasts/EpiNow2">Source</a></p>
+
+      <p class="sw-status-note">Stable: has reached 1.0.</p>
+
+    </div>
+  </article>
+
+  <article class="sw-tile filter-item" tabindex="0" id="pkg-scoringutils" data-org="epiforecasts" data-language="R" data-status="stable" data-started="2020" data-updated="2026" data-collab="nikosbosse sbfnk jamesmbaazam bisaloo toshiakiasakura michaelchirico kathsherratt jcken95 athowes nickreich damonbayer" data-stars="68" data-releases="12" data-downloads="71572" data-downloaders="0" data-mentions="334" data-dependents="9" data-longstanding="1" data-stars-months="2020-02:1 2020-04:1 2020-05:2 2020-06:1 2020-11:1 2021-04:1 2021-09:1 2022-01:1 2022-03:1 2022-04:1 2022-05:2 2022-06:5 2022-07:7 2022-08:2 2023-02:1 2023-06:1 2023-09:2 2023-10:1 2023-11:1 2023-12:1 2024-01:3 2024-02:4 2024-03:2 2024-04:1 2024-06:2 2024-07:1 2024-08:1 2024-11:1 2025-01:2 2025-04:1 2025-06:1 2025-08:3 2025-11:3 2025-12:1 2026-02:1 2026-06:1 2026-07:1 2026-08:1 2026-10:1 2026-11:3" data-downloads-months="2020-06:863 2020-07:347 2020-08:344 2020-09:492 2020-10:361 2020-11:749 2020-12:681 2021-01:544 2021-02:558 2021-03:604 2021-04:483 2021-05:535 2021-06:386 2021-07:819 2021-08:771 2021-09:590 2021-10:640 2021-11:993 2021-12:623 2022-01:545 2022-02:378 2022-03:548 2022-04:522 2022-05:808 2022-06:524 2022-07:565 2022-08:697 2022-09:523 2022-10:493 2022-11:553 2022-12:518 2023-01:619 2023-02:814 2023-03:612 2023-04:728 2023-05:603 2023-06:500 2023-07:577 2023-08:734 2023-09:666 2023-10:717 2023-11:883 2023-12:856 2024-01:1135 2024-02:717 2024-03:749 2024-04:802 2024-05:917 2024-06:751 2024-07:697 2024-08:595 2024-09:607 2024-10:1119 2024-11:1253 2024-12:939 2025-01:936 2025-02:1006 2025-03:895 2025-04:1052 2025-05:755 2025-06:718 2025-07:775 2025-08:1520 2025-09:4733 2025-10:2780 2025-11:1587 2025-12:1699 2026-01:1082 2026-02:1218 2026-03:1381 2026-04:1648 2026-05:1123 2026-06:1224 2026-07:938 2026-08:815 2026-09:1436 2026-10:1856 2026-11:3062 2026-12:686" aria-label="scoringutils">
+
+    <img class="pkg-logo" src="https://raw.githubusercontent.com/epiforecasts/scoringutils/main/man/figures/logo.png" alt="" loading="lazy">
+
+    <h3 class="sw-name anchored">scoringutils</h3>
+    <p class="sw-stats">
+
+      <span>★ 68</span>
+
+      <span>71.6K downloads</span>
+
+      <span title="Time maintained, from the repository's creation to its latest commit, or last release if archived">6 years</span>
+
+      <span>28 people</span>
+
+    </p>
+    <div class="sw-pop">
+      <h3 class="anchored"><a href="https://epiforecasts.io/scoringutils/">scoringutils</a></h3>
+      <div class="card-meta">
+        <span>epiforecasts</span>
+
+        <span class="lang-R">R</span>
+
+        <span class="status-stable">stable</span>
+
+        <span>2020 to now</span>
+
+      </div>
+      <p class="desc">Score and compare probabilistic forecasts and nowcasts in a range of formats.</p>
+      <p class="card-links"><span class="sw-row">
+
+        <a class="sw-metric" href="https://github.com/epiforecasts/scoringutils/stargazers" title="GitHub stars">★ 68</a>
+
+        <a class="sw-metric" href="https://cran.r-project.org/package=scoringutils" title="All-time CRAN downloads">71,572 downloads</a>
+
+        <span class="sw-metric" title="Registered packages that depend on it: CRAN or R-universe for R, the General registry for Julia">used by 9 packages</span>
+
+        <a class="sw-metric" href="https://github.com/search?q=%22library(scoringutils)%22%20-user%3Aepiforecasts&amp;type=code" title="Files on GitHub that load the package, outside its own organisation, from GitHub code search">334 code mentions</a>
+
+        <a class="sw-metric" href="https://github.com/epiforecasts/scoringutils/issues?q=" title="GitHub users, other than bots, who opened an issue or pull request">28 people</a>
+
+        <span title="Latest release v2.3.0, released Oct 2026">v2.3.0</span>
+
+      </span></p>
+      <p class="card-links"><a href="https://epiforecasts.io/scoringutils/">Docs</a> · <a href="https://github.com/epiforecasts/scoringutils">Source</a></p>
+
+      <p class="sw-status-note">Stable: has reached 1.0.</p>
+
+    </div>
+  </article>
+
+  <article class="sw-tile filter-item" tabindex="0" id="pkg-epinowcast" data-org="epinowcast" data-language="R" data-status="maturing" data-started="2021" data-updated="2026" data-collab="adrian-lison sbfnk bisaloo pearsonca choi-hannah-old medewitt jamesmbaazam pitmonticone jessalynnsebastian athowes kathsherratt barbora-sobolova kaitejohnson lnrivas natemcintosh nikosbosse pratikunterwegs nicholasdavies" data-stars="67" data-releases="13" data-downloads="0" data-downloaders="0" data-mentions="24" data-dependents="1" data-longstanding="1" data-stars-months="2021-10:3 2021-11:1 2021-12:1 2022-02:1 2022-04:1 2022-05:1 2022-06:1 2022-07:8 2022-08:6 2022-09:1 2022-11:1 2022-12:1 2023-01:12 2023-02:2 2023-03:1 2023-04:1 2023-05:2 2023-07:1 2023-11:1 2023-12:1 2024-02:1 2024-03:2 2024-04:1 2024-05:1 2024-07:2 2024-08:2 2024-09:1 2024-11:1 2025-01:2 2025-02:1 2025-08:1 2026-01:1 2026-05:2 2026-07:1 2026-09:1" data-downloads-months="" aria-label="epinowcast">
+
+    <img class="pkg-logo" src="https://raw.githubusercontent.com/epinowcast/epinowcast/main/man/figures/logo.png" alt="" loading="lazy">
+
+    <h3 class="sw-name anchored">epinowcast</h3>
+    <p class="sw-stats">
+
+      <span>★ 67</span>
+
+      <span title="Time maintained, from the repository's creation to its latest commit, or last release if archived">5 years</span>
+
+      <span>34 people</span>
+
+    </p>
+    <div class="sw-pop">
+      <h3 class="anchored"><a href="https://package.epinowcast.org/">epinowcast</a></h3>
+      <div class="card-meta">
+        <span>epinowcast</span>
+
+        <span class="lang-R">R</span>
+
+        <span class="status-maturing">maturing</span>
+
+        <span>2021 to now</span>
+
+      </div>
+      <p class="desc">Flexible Bayesian nowcasting of counts subject to reporting delays, with joint estimation of the reproduction number, delays, missing data and ascertainment.</p>
+      <p class="card-links"><span class="sw-row">
+
+        <a class="sw-metric" href="https://github.com/epinowcast/epinowcast/stargazers" title="GitHub stars">★ 67</a>
+
+        <span class="sw-metric" title="Registered packages that depend on it: CRAN or R-universe for R, the General registry for Julia">used by 1 package</span>
+
+        <a class="sw-metric" href="https://github.com/search?q=%22library(epinowcast)%22%20-user%3Aepinowcast&amp;type=code" title="Files on GitHub that load the package, outside its own organisation, from GitHub code search">24 code mentions</a>
+
+        <a class="sw-metric" href="https://github.com/epinowcast/epinowcast/issues?q=" title="GitHub users, other than bots, who opened an issue or pull request">34 people</a>
+
+        <span title="Latest release v0.7.0, released Jul 2026">v0.7.0</span>
+
+      </span></p>
+      <p class="card-links"><a href="https://package.epinowcast.org/">Docs</a> · <a href="https://github.com/epinowcast/epinowcast">Source</a></p>
+
+      <p class="sw-status-note">Maturing: has a release below 1.0.</p>
+
+    </div>
+  </article>
+
+  <article class="sw-tile filter-item" tabindex="0" id="pkg-epidist" data-org="epinowcast" data-language="R" data-status="stable" data-started="2023" data-updated="2026" data-collab="athowes parksw3 sbfnk cherz4 damonbayer medewitt kcharniga" data-stars="17" data-releases="8" data-downloads="961" data-downloaders="0" data-mentions="11" data-dependents="1" data-longstanding="1" data-stars-months="2023-07:1 2023-12:3 2024-01:1 2024-05:3 2024-06:1 2024-09:2 2024-10:1 2024-11:1 2025-02:1 2025-03:1 2026-05:1 2026-10:1" data-downloads-months="2026-10:372 2026-11:478 2026-12:111" aria-label="epidist">
+
+    <img class="pkg-logo" src="https://raw.githubusercontent.com/epinowcast/epidist/main/man/figures/logo.png" alt="" loading="lazy">
+
+    <h3 class="sw-name anchored">epidist</h3>
+    <p class="sw-stats">
+
+      <span>★ 17</span>
+
+      <span>961 downloads</span>
+
+      <span title="Time maintained, from the repository's creation to its latest commit, or last release if archived">3 years</span>
+
+      <span>13 people</span>
+
+    </p>
+    <div class="sw-pop">
+      <h3 class="anchored"><a href="https://epidist.epinowcast.org/">epidist</a></h3>
+      <div class="card-meta">
+        <span>epinowcast</span>
+
+        <span class="lang-R">R</span>
+
+        <span class="status-stable">stable</span>
+
+        <span>2023 to now</span>
+
+      </div>
+      <p class="desc">Estimate epidemiological delay distributions from line lists with brms, accounting for censoring and truncation.</p>
+      <p class="card-links"><span class="sw-row">
+
+        <a class="sw-metric" href="https://github.com/epinowcast/epidist/stargazers" title="GitHub stars">★ 17</a>
+
+        <a class="sw-metric" href="https://cran.r-project.org/package=epidist" title="All-time CRAN downloads">961 downloads</a>
+
+        <span class="sw-metric" title="Registered packages that depend on it: CRAN or R-universe for R, the General registry for Julia">used by 1 package</span>
+
+        <a class="sw-metric" href="https://github.com/search?q=%22library(epidist)%22%20-user%3Aepinowcast&amp;type=code" title="Files on GitHub that load the package, outside its own organisation, from GitHub code search">11 code mentions</a>
+
+        <a class="sw-metric" href="https://github.com/epinowcast/epidist/issues?q=" title="GitHub users, other than bots, who opened an issue or pull request">13 people</a>
+
+        <span title="Latest release v0.5.0, released Sep 2026">v0.5.0</span>
+
+      </span></p>
+      <p class="card-links"><a href="https://epidist.epinowcast.org/">Docs</a> · <a href="https://github.com/epinowcast/epidist">Source</a></p>
+
+      <p class="sw-status-note">Stable: has reached 1.0.</p>
+
+    </div>
+  </article>
+
+  <article class="sw-tile filter-item" tabindex="0" id="pkg-censoreddistributions-jl" data-org="EpiAware" data-language="Julia" data-status="maturing" data-started="2024" data-updated="2026" data-collab="medewitt samuelbrand1 sbfnk damonbayer jcblemai vyshnavi0702" data-stars="15" data-releases="25" data-downloads="0" data-downloaders="208" data-mentions="26" data-dependents="3" data-longstanding="0" data-stars-months="2024-09:5 2024-10:2 2025-02:1 2025-07:2 2025-08:2 2025-09:1 2026-02:1 2026-07:1" data-downloads-months="" aria-label="CensoredDistributions.jl">
+
+    <img class="pkg-logo" src="https://epiaware.org/packages/logos/censoreddistributions-jl.svg" alt="" loading="lazy">
+
+    <h3 class="sw-name anchored">CensoredDistributions.jl</h3>
+    <p class="sw-stats">
+
+      <span>★ 15</span>
+
+      <span>208 installs</span>
+
+      <span title="Time maintained, from the repository's creation to its latest commit, or last release if archived">1 year</span>
+
+      <span>10 people</span>
+
+    </p>
+    <div class="sw-pop">
+      <h3 class="anchored"><a href="https://censoreddistributions.epiaware.org/">CensoredDistributions.jl</a></h3>
+      <div class="card-meta">
+        <span>EpiAware</span>
+
+        <span class="lang-Julia">Julia</span>
+
+        <span class="status-maturing">maturing</span>
+
+        <span>2024 to now</span>
+
+      </div>
+      <p class="desc">Handle the interval censoring and truncation biases common in epidemiological delay data, wrapping any Distributions.jl distribution, and convolve series of censored delays with convolve_series.</p>
+      <p class="card-links"><span class="sw-row">
+
+        <a class="sw-metric" href="https://github.com/EpiAware/CensoredDistributions.jl/stargazers" title="GitHub stars">★ 15</a>
+
+        <a class="sw-metric" href="https://juliahub.com/ui/Packages/General/CensoredDistributions" title="Unique downloaders from the Julia package server, excluding installs flagged as CI">208 installs</a>
+
+        <span class="sw-metric" title="Registered packages that depend on it: CRAN or R-universe for R, the General registry for Julia">used by 3 packages</span>
+
+        <a class="sw-metric" href="https://github.com/search?q=%22using%20CensoredDistributions%22%20-user%3AEpiAware&amp;type=code" title="Files on GitHub that load the package, outside its own organisation, from GitHub code search">26 code mentions</a>
+
+        <a class="sw-metric" href="https://github.com/EpiAware/CensoredDistributions.jl/issues?q=" title="GitHub users, other than bots, who opened an issue or pull request">10 people</a>
+
+        <span title="Latest release v0.2.22, released Aug 2026">v0.2.22</span>
+
+      </span></p>
+      <p class="card-links"><a href="https://censoreddistributions.epiaware.org/">Docs</a> · <a href="https://github.com/EpiAware/CensoredDistributions.jl">Source</a></p>
+
+      <p class="sw-status-note">Maturing: has a release below 1.0.</p>
+
+    </div>
+  </article>
+
+  <article class="sw-tile filter-item" tabindex="0" id="pkg-baselinenowcast" data-org="epinowcast" data-language="R" data-status="maturing" data-started="2025" data-updated="2026" data-collab="kaitejohnson timtaylor jamesmbaazam sbfnk" data-stars="11" data-releases="5" data-downloads="5012" data-downloaders="0" data-mentions="26" data-dependents="1" data-longstanding="0" data-stars-months="2025-01:5 2025-02:1 2025-08:1 2025-12:1 2026-04:1 2026-05:1 2026-09:1" data-downloads-months="2026-02:415 2026-03:311 2026-04:208 2026-05:169 2026-06:251 2026-07:262 2026-08:242 2026-09:373 2026-10:801 2026-11:933 2026-12:1047" aria-label="baselinenowcast">
+
+    <img class="pkg-logo" src="https://raw.githubusercontent.com/epinowcast/baselinenowcast/main/man/figures/logo.png" alt="" loading="lazy">
+
+    <h3 class="sw-name anchored">baselinenowcast</h3>
+    <p class="sw-stats">
+
+      <span>★ 11</span>
+
+      <span>5K downloads</span>
+
+      <span title="Time maintained, from the repository's creation to its latest commit, or last release if archived">1 year</span>
+
+      <span>10 people</span>
+
+    </p>
+    <div class="sw-pop">
+      <h3 class="anchored"><a href="https://baselinenowcast.epinowcast.org/">baselinenowcast</a></h3>
+      <div class="card-meta">
+        <span>epinowcast</span>
+
+        <span class="lang-R">R</span>
+
+        <span class="status-maturing">maturing</span>
+
+        <span>2025 to now</span>
+
+      </div>
+      <p class="desc">Fast, transparent baseline nowcasts from reporting triangles, to use on their own or as a benchmark for more complex models.</p>
+      <p class="card-links"><span class="sw-row">
+
+        <a class="sw-metric" href="https://github.com/epinowcast/baselinenowcast/stargazers" title="GitHub stars">★ 11</a>
+
+        <a class="sw-metric" href="https://cran.r-project.org/package=baselinenowcast" title="All-time CRAN downloads">5,012 downloads</a>
+
+        <span class="sw-metric" title="Registered packages that depend on it: CRAN or R-universe for R, the General registry for Julia">used by 1 package</span>
+
+        <a class="sw-metric" href="https://github.com/search?q=%22library(baselinenowcast)%22%20-user%3Aepinowcast&amp;type=code" title="Files on GitHub that load the package, outside its own organisation, from GitHub code search">26 code mentions</a>
+
+        <a class="sw-metric" href="https://github.com/epinowcast/baselinenowcast/issues?q=" title="GitHub users, other than bots, who opened an issue or pull request">10 people</a>
+
+        <span title="Latest release v0.2.2, released Nov 2026">v0.2.2</span>
+
+      </span></p>
+      <p class="card-links"><a href="https://baselinenowcast.epinowcast.org/">Docs</a> · <a href="https://github.com/epinowcast/baselinenowcast">Source</a></p>
+
+      <p class="sw-status-note">Maturing: has a release below 1.0.</p>
+
+    </div>
+  </article>
+
+  <article class="sw-tile filter-item" tabindex="0" id="pkg-primarycensored" data-org="epinowcast" data-language="R" data-status="stable" data-started="2024" data-updated="2026" data-collab="samuelbrand1 sbfnk athowes jamesmbaazam barbora-sobolova pearsonca kaitejohnson timtaylor" data-stars="9" data-releases="14" data-downloads="14619" data-downloaders="0" data-mentions="23" data-dependents="4" data-longstanding="0" data-stars-months="2024-08:2 2024-09:5 2024-11:1 2025-06:1" data-downloads-months="2024-10:58 2024-11:498 2024-12:490 2025-01:561 2025-02:420 2025-03:188 2025-04:218 2025-05:150 2025-06:403 2025-07:240 2025-08:263 2025-09:184 2025-10:499 2025-11:199 2025-12:374 2026-01:540 2026-02:809 2026-03:1087 2026-04:891 2026-05:632 2026-06:1690 2026-07:763 2026-08:593 2026-09:1115 2026-10:711 2026-11:799 2026-12:244" aria-label="primarycensored">
+
+    <img class="pkg-logo" src="https://raw.githubusercontent.com/epinowcast/primarycensored/main/man/figures/logo.png" alt="" loading="lazy">
+
+    <h3 class="sw-name anchored">primarycensored</h3>
+    <p class="sw-stats">
+
+      <span>★ 9</span>
+
+      <span>14.6K downloads</span>
+
+      <span title="Time maintained, from the repository's creation to its latest commit, or last release if archived">2 years</span>
+
+      <span>14 people</span>
+
+    </p>
+    <div class="sw-pop">
+      <h3 class="anchored"><a href="https://primarycensored.epinowcast.org/">primarycensored</a></h3>
+      <div class="card-meta">
+        <span>epinowcast</span>
+
+        <span class="lang-R">R</span>
+
+        <span class="status-stable">stable</span>
+
+        <span>2024 to now</span>
+
+      </div>
+      <p class="desc">Delay distributions that account for primary event censoring, secondary event censoring and right truncation, with Stan code for use in other models.</p>
+      <p class="card-links"><span class="sw-row">
+
+        <a class="sw-metric" href="https://github.com/epinowcast/primarycensored/stargazers" title="GitHub stars">★ 9</a>
+
+        <a class="sw-metric" href="https://cran.r-project.org/package=primarycensored" title="All-time CRAN downloads">14,619 downloads</a>
+
+        <span class="sw-metric" title="Registered packages that depend on it: CRAN or R-universe for R, the General registry for Julia">used by 4 packages</span>
+
+        <a class="sw-metric" href="https://github.com/search?q=%22library(primarycensored)%22%20-user%3Aepinowcast&amp;type=code" title="Files on GitHub that load the package, outside its own organisation, from GitHub code search">23 code mentions</a>
+
+        <a class="sw-metric" href="https://github.com/epinowcast/primarycensored/issues?q=" title="GitHub users, other than bots, who opened an issue or pull request">14 people</a>
+
+        <span title="Latest release v1.5.2, released Sep 2026">v1.5.2</span>
+
+      </span></p>
+      <p class="card-links"><a href="https://primarycensored.epinowcast.org/">Docs</a> · <a href="https://github.com/epinowcast/primarycensored">Source</a></p>
+
+      <p class="sw-status-note">Stable: has reached 1.0.</p>
+
+    </div>
+  </article>
+
+  <article class="sw-tile filter-item" tabindex="0" id="pkg-composableturingidmodels-jl" data-org="EpiAware" data-language="Julia" data-status="maturing" data-started="2026" data-updated="2026" data-collab="" data-stars="4" data-releases="3" data-downloads="0" data-downloaders="13" data-mentions="7" data-dependents="0" data-longstanding="0" data-stars-months="2026-06:1 2026-07:2 2026-08:1" data-downloads-months="" aria-label="ComposableTuringIDModels.jl">
+
+    <img class="pkg-logo" src="https://epiaware.org/packages/logos/composableturingidmodels-jl.svg" alt="" loading="lazy">
+
+    <h3 class="sw-name anchored">ComposableTuringIDModels.jl</h3>
+    <p class="sw-stats">
+
+      <span>★ 4</span>
+
+      <span>13 installs</span>
+
+      <span title="Time maintained, from the repository's creation to its latest commit, or last release if archived">5 months</span>
+
+      <span>3 people</span>
+
+    </p>
+    <div class="sw-pop">
+      <h3 class="anchored"><a href="https://composableturingidmodels.epiaware.org/dev/">ComposableTuringIDModels.jl</a></h3>
+      <div class="card-meta">
+        <span>EpiAware</span>
+
+        <span class="lang-Julia">Julia</span>
+
+        <span class="status-maturing">maturing</span>
+
+        <span>2026 to now</span>
+
+      </div>
+      <p class="desc">Assemble infectious disease models from interchangeable infection and observation parts as a single Turing model. The package that ties the ecosystem together.</p>
+      <p class="card-links"><span class="sw-row">
+
+        <a class="sw-metric" href="https://github.com/EpiAware/ComposableTuringIDModels.jl/stargazers" title="GitHub stars">★ 4</a>
+
+        <a class="sw-metric" href="https://juliahub.com/ui/Packages/General/ComposableTuringIDModels" title="Unique downloaders from the Julia package server, excluding installs flagged as CI">13 installs</a>
+
+        <a class="sw-metric" href="https://github.com/search?q=%22using%20ComposableTuringIDModels%22%20-user%3AEpiAware&amp;type=code" title="Files on GitHub that load the package, outside its own organisation, from GitHub code search">7 code mentions</a>
+
+        <a class="sw-metric" href="https://github.com/EpiAware/ComposableTuringIDModels.jl/issues?q=" title="GitHub users, other than bots, who opened an issue or pull request">3 people</a>
+
+        <span title="Latest release v0.1.2, released Aug 2026">v0.1.2</span>
+
+      </span></p>
+      <p class="card-links"><a href="https://composableturingidmodels.epiaware.org/dev/">Docs</a> · <a href="https://github.com/EpiAware/ComposableTuringIDModels.jl">Source</a></p>
+
+      <p class="sw-status-note">Maturing: has a release below 1.0.</p>
+
+    </div>
+  </article>
+
+  <article class="sw-tile filter-item" tabindex="0" id="pkg-reparameteriseddistributions-jl" data-org="EpiAware" data-language="Julia" data-status="maturing" data-started="2024" data-updated="2026" data-collab="medewitt" data-stars="3" data-releases="3" data-downloads="0" data-downloaders="6" data-mentions="2" data-dependents="0" data-longstanding="0" data-stars-months="2024-06:3" data-downloads-months="" aria-label="ReparameterisedDistributions.jl">
+
+    <img class="pkg-logo" src="https://epiaware.org/packages/logos/reparameteriseddistributions-jl.svg" alt="" loading="lazy">
+
+    <h3 class="sw-name anchored">ReparameterisedDistributions.jl</h3>
+    <p class="sw-stats">
+
+      <span>★ 3</span>
+
+      <span>6 installs</span>
+
+      <span title="Time maintained, from the repository's creation to its latest commit, or last release if archived">2 years</span>
+
+      <span>3 people</span>
+
+    </p>
+    <div class="sw-pop">
+      <h3 class="anchored"><a href="https://reparameteriseddistributions.epiaware.org/dev/">ReparameterisedDistributions.jl</a></h3>
+      <div class="card-meta">
+        <span>EpiAware</span>
+
+        <span class="lang-Julia">Julia</span>
+
+        <span class="status-maturing">maturing</span>
+
+        <span>2024 to now</span>
+
+      </div>
+      <p class="desc">Express the same distribution under a different, equivalent parameterisation, so a model can be fitted in whatever form is most convenient and read back in your own.</p>
+      <p class="card-links"><span class="sw-row">
+
+        <a class="sw-metric" href="https://github.com/EpiAware/ReparameterisedDistributions.jl/stargazers" title="GitHub stars">★ 3</a>
+
+        <a class="sw-metric" href="https://juliahub.com/ui/Packages/General/ReparameterisedDistributions" title="Unique downloaders from the Julia package server, excluding installs flagged as CI">6 installs</a>
+
+        <a class="sw-metric" href="https://github.com/search?q=%22using%20ReparameterisedDistributions%22%20-user%3AEpiAware&amp;type=code" title="Files on GitHub that load the package, outside its own organisation, from GitHub code search">2 code mentions</a>
+
+        <a class="sw-metric" href="https://github.com/EpiAware/ReparameterisedDistributions.jl/issues?q=" title="GitHub users, other than bots, who opened an issue or pull request">3 people</a>
+
+        <span title="Latest release v0.3.0, released Aug 2026">v0.3.0</span>
+
+      </span></p>
+      <p class="card-links"><a href="https://reparameteriseddistributions.epiaware.org/dev/">Docs</a> · <a href="https://github.com/EpiAware/ReparameterisedDistributions.jl">Source</a></p>
+
+      <p class="sw-status-note">Maturing: has a release below 1.0.</p>
+
+    </div>
+  </article>
+
+  <article class="sw-tile filter-item" tabindex="0" id="pkg-epiawarepackagetools-jl" data-org="EpiAware" data-language="Julia" data-status="maturing" data-started="2026" data-updated="2026" data-collab="sbfnk" data-stars="2" data-releases="9" data-downloads="0" data-downloaders="73" data-mentions="34" data-dependents="0" data-longstanding="0" data-stars-months="2026-06:1 2026-11:1" data-downloads-months="" aria-label="EpiAwarePackageTools.jl">
+
+    <img class="pkg-logo" src="https://epiaware.org/packages/logos/epiawarepackagetools-jl.svg" alt="" loading="lazy">
+
+    <h3 class="sw-name anchored">EpiAwarePackageTools.jl</h3>
+    <p class="sw-stats">
+
+      <span>★ 2</span>
+
+      <span>73 installs</span>
+
+      <span title="Time maintained, from the repository's creation to its latest commit, or last release if archived">5 months</span>
+
+      <span>3 people</span>
+
+    </p>
+    <div class="sw-pop">
+      <h3 class="anchored"><a href="https://epiawarepackagetools.epiaware.org/dev/">EpiAwarePackageTools.jl</a></h3>
+      <div class="card-meta">
+        <span>EpiAware</span>
+
+        <span class="lang-Julia">Julia</span>
+
+        <span class="status-maturing">maturing</span>
+
+        <span>2026 to now</span>
+
+      </div>
+      <p class="desc">Shared scaffolding, quality checks, and test utilities used across the ecosystem.</p>
+      <p class="card-links"><span class="sw-row">
+
+        <a class="sw-metric" href="https://github.com/EpiAware/EpiAwarePackageTools.jl/stargazers" title="GitHub stars">★ 2</a>
+
+        <a class="sw-metric" href="https://juliahub.com/ui/Packages/General/EpiAwarePackageTools" title="Unique downloaders from the Julia package server, excluding installs flagged as CI">73 installs</a>
+
+        <a class="sw-metric" href="https://github.com/search?q=%22using%20EpiAwarePackageTools%22%20-user%3AEpiAware&amp;type=code" title="Files on GitHub that load the package, outside its own organisation, from GitHub code search">34 code mentions</a>
+
+        <a class="sw-metric" href="https://github.com/EpiAware/EpiAwarePackageTools.jl/issues?q=" title="GitHub users, other than bots, who opened an issue or pull request">3 people</a>
+
+        <span title="Latest release v0.5.2, released Dec 2026">v0.5.2</span>
+
+      </span></p>
+      <p class="card-links"><a href="https://epiawarepackagetools.epiaware.org/dev/">Docs</a> · <a href="https://github.com/EpiAware/EpiAwarePackageTools.jl">Source</a></p>
+
+      <p class="sw-status-note">Maturing: has a release below 1.0.</p>
+
+    </div>
+  </article>
+
+  <article class="sw-tile filter-item" tabindex="0" id="pkg-episewer-jl" data-org="Personal" data-language="Julia" data-status="experimental" data-started="2026" data-updated="2026" data-collab="" data-stars="2" data-releases="0" data-downloads="0" data-downloaders="0" data-mentions="2" data-dependents="0" data-longstanding="0" data-stars-months="2026-08:1 2026-11:1" data-downloads-months="" aria-label="EpiSewer.jl">
+
+    <span class="pkg-logo blank">E</span>
+
+    <h3 class="sw-name anchored">EpiSewer.jl</h3>
+    <p class="sw-stats">
+
+      <span>★ 2</span>
+
+      <span title="Time maintained, from the repository's creation to its latest commit, or last release if archived">1 month</span>
+
+      <span>1 person</span>
+
+    </p>
+    <div class="sw-pop">
+      <h3 class="anchored"><a href="https://samabbott.co.uk/EpiSewer.jl/">EpiSewer.jl</a></h3>
+      <div class="card-meta">
+        <span>Personal</span>
+
+        <span class="lang-Julia">Julia</span>
+
+        <span class="status-experimental">experimental</span>
+
+        <span>2026 to now</span>
+
+      </div>
+      <p class="desc">A port of EpiSewer by Adrian Lison and colleagues into the ComposableTuringIDModels.jl ecosystem, for estimating transmission from wastewater.</p>
+      <p class="card-links"><span class="sw-row">
+
+        <a class="sw-metric" href="https://github.com/seabbs/EpiSewer.jl/stargazers" title="GitHub stars">★ 2</a>
+
+        <a class="sw-metric" href="https://github.com/search?q=%22using%20EpiSewer%22%20-user%3Aseabbs&amp;type=code" title="Files on GitHub that load the package, outside its own organisation, from GitHub code search">2 code mentions</a>
+
+        <a class="sw-metric" href="https://github.com/seabbs/EpiSewer.jl/issues?q=" title="GitHub users, other than bots, who opened an issue or pull request">1 person</a>
+
+      </span></p>
+      <p class="card-links"><a href="https://samabbott.co.uk/EpiSewer.jl/">Docs</a> · <a href="https://github.com/seabbs/EpiSewer.jl">Source</a></p>
+
+      <p class="sw-status-note">Experimental: no release yet.</p>
+
+    </div>
+  </article>
+
+  <article class="sw-tile filter-item" tabindex="0" id="pkg-composablerecurrences-jl" data-org="EpiAware" data-language="Julia" data-status="maturing" data-started="2026" data-updated="2026" data-collab="" data-stars="1" data-releases="1" data-downloads="0" data-downloaders="5" data-mentions="5" data-dependents="0" data-longstanding="0" data-stars-months="2026-09:1" data-downloads-months="" aria-label="ComposableRecurrences.jl">
+
+    <img class="pkg-logo" src="https://epiaware.org/packages/logos/composablerecurrences-jl.svg" alt="" loading="lazy">
+
+    <h3 class="sw-name anchored">ComposableRecurrences.jl</h3>
+    <p class="sw-stats">
+
+      <span>★ 1</span>
+
+      <span>5 installs</span>
+
+      <span title="Time maintained, from the repository's creation to its latest commit, or last release if archived">2 months</span>
+
+      <span>2 people</span>
+
+    </p>
+    <div class="sw-pop">
+      <h3 class="anchored"><a href="https://github.com/EpiAware/ComposableRecurrences.jl">ComposableRecurrences.jl</a></h3>
+      <div class="card-meta">
+        <span>EpiAware</span>
+
+        <span class="lang-Julia">Julia</span>
+
+        <span class="status-maturing">maturing</span>
+
+        <span>2026 to now</span>
+
+      </div>
+      <p class="desc">Fast, differentiable recurrences and causal convolutions, the renewal, autoregressive and delay steps inside a model. Registered at v0.2.0, with Mooncake and Enzyme gradient rules.</p>
+      <p class="card-links"><span class="sw-row">
+
+        <a class="sw-metric" href="https://github.com/EpiAware/ComposableRecurrences.jl/stargazers" title="GitHub stars">★ 1</a>
+
+        <a class="sw-metric" href="https://juliahub.com/ui/Packages/General/ComposableRecurrences" title="Unique downloaders from the Julia package server, excluding installs flagged as CI">5 installs</a>
+
+        <a class="sw-metric" href="https://github.com/search?q=%22using%20ComposableRecurrences%22%20-user%3AEpiAware&amp;type=code" title="Files on GitHub that load the package, outside its own organisation, from GitHub code search">5 code mentions</a>
+
+        <a class="sw-metric" href="https://github.com/EpiAware/ComposableRecurrences.jl/issues?q=" title="GitHub users, other than bots, who opened an issue or pull request">2 people</a>
+
+        <span title="Latest release v0.1.0, released Oct 2026">v0.1.0</span>
+
+      </span></p>
+      <p class="card-links"><a href="https://github.com/EpiAware/ComposableRecurrences.jl">Docs</a> · <a href="https://github.com/EpiAware/ComposableRecurrences.jl">Source</a></p>
+
+      <p class="sw-status-note">Maturing: has a release below 1.0.</p>
+
+    </div>
+  </article>
+
+  <article class="sw-tile filter-item" tabindex="0" id="pkg-composeddistributions-jl" data-org="EpiAware" data-language="Julia" data-status="maturing" data-started="2026" data-updated="2026" data-collab="" data-stars="1" data-releases="2" data-downloads="0" data-downloaders="14" data-mentions="2" data-dependents="3" data-longstanding="0" data-stars-months="2026-07:1" data-downloads-months="" aria-label="ComposedDistributions.jl">
+
+    <img class="pkg-logo" src="https://epiaware.org/packages/logos/composeddistributions-jl.svg" alt="" loading="lazy">
+
+    <h3 class="sw-name anchored">ComposedDistributions.jl</h3>
+    <p class="sw-stats">
+
+      <span>★ 1</span>
+
+      <span>14 installs</span>
+
+      <span title="Time maintained, from the repository's creation to its latest commit, or last release if archived">5 months</span>
+
+      <span>1 person</span>
+
+    </p>
+    <div class="sw-pop">
+      <h3 class="anchored"><a href="https://composeddistributions.epiaware.org/dev/">ComposedDistributions.jl</a></h3>
+      <div class="card-meta">
+        <span>EpiAware</span>
+
+        <span class="lang-Julia">Julia</span>
+
+        <span class="status-maturing">maturing</span>
+
+        <span>2026 to now</span>
+
+      </div>
+      <p class="desc">Join the delays in a case's history into a single distribution that can simulate a case or be fitted to observed ones.</p>
+      <p class="card-links"><span class="sw-row">
+
+        <a class="sw-metric" href="https://github.com/EpiAware/ComposedDistributions.jl/stargazers" title="GitHub stars">★ 1</a>
+
+        <a class="sw-metric" href="https://juliahub.com/ui/Packages/General/ComposedDistributions" title="Unique downloaders from the Julia package server, excluding installs flagged as CI">14 installs</a>
+
+        <span class="sw-metric" title="Registered packages that depend on it: CRAN or R-universe for R, the General registry for Julia">used by 3 packages</span>
+
+        <a class="sw-metric" href="https://github.com/search?q=%22using%20ComposedDistributions%22%20-user%3AEpiAware&amp;type=code" title="Files on GitHub that load the package, outside its own organisation, from GitHub code search">2 code mentions</a>
+
+        <a class="sw-metric" href="https://github.com/EpiAware/ComposedDistributions.jl/issues?q=" title="GitHub users, other than bots, who opened an issue or pull request">1 person</a>
+
+        <span title="Latest release v0.1.1, released Aug 2026">v0.1.1</span>
+
+      </span></p>
+      <p class="card-links"><a href="https://composeddistributions.epiaware.org/dev/">Docs</a> · <a href="https://github.com/EpiAware/ComposedDistributions.jl">Source</a></p>
+
+      <p class="sw-status-note">Maturing: has a release below 1.0.</p>
+
+    </div>
+  </article>
+
+  <article class="sw-tile filter-item" tabindex="0" id="pkg-convolveddistributions-jl" data-org="EpiAware" data-language="Julia" data-status="maturing" data-started="2026" data-updated="2026" data-collab="" data-stars="1" data-releases="5" data-downloads="0" data-downloaders="68" data-mentions="2" data-dependents="4" data-longstanding="0" data-stars-months="2026-07:1" data-downloads-months="" aria-label="ConvolvedDistributions.jl">
+
+    <img class="pkg-logo" src="https://epiaware.org/packages/logos/convolveddistributions-jl.svg" alt="" loading="lazy">
+
+    <h3 class="sw-name anchored">ConvolvedDistributions.jl</h3>
+    <p class="sw-stats">
+
+      <span>★ 1</span>
+
+      <span>68 installs</span>
+
+      <span title="Time maintained, from the repository's creation to its latest commit, or last release if archived">5 months</span>
+
+      <span>1 person</span>
+
+    </p>
+    <div class="sw-pop">
+      <h3 class="anchored"><a href="https://convolveddistributions.epiaware.org/dev/">ConvolvedDistributions.jl</a></h3>
+      <div class="card-meta">
+        <span>EpiAware</span>
+
+        <span class="lang-Julia">Julia</span>
+
+        <span class="status-maturing">maturing</span>
+
+        <span>2026 to now</span>
+
+      </div>
+      <p class="desc">Convolve probability distributions, with shared numerical quadrature.</p>
+      <p class="card-links"><span class="sw-row">
+
+        <a class="sw-metric" href="https://github.com/EpiAware/ConvolvedDistributions.jl/stargazers" title="GitHub stars">★ 1</a>
+
+        <a class="sw-metric" href="https://juliahub.com/ui/Packages/General/ConvolvedDistributions" title="Unique downloaders from the Julia package server, excluding installs flagged as CI">68 installs</a>
+
+        <span class="sw-metric" title="Registered packages that depend on it: CRAN or R-universe for R, the General registry for Julia">used by 4 packages</span>
+
+        <a class="sw-metric" href="https://github.com/search?q=%22using%20ConvolvedDistributions%22%20-user%3AEpiAware&amp;type=code" title="Files on GitHub that load the package, outside its own organisation, from GitHub code search">2 code mentions</a>
+
+        <a class="sw-metric" href="https://github.com/EpiAware/ConvolvedDistributions.jl/issues?q=" title="GitHub users, other than bots, who opened an issue or pull request">1 person</a>
+
+        <span title="Latest release v0.4.2, released Aug 2026">v0.4.2</span>
+
+      </span></p>
+      <p class="card-links"><a href="https://convolveddistributions.epiaware.org/dev/">Docs</a> · <a href="https://github.com/EpiAware/ConvolvedDistributions.jl">Source</a></p>
+
+      <p class="sw-status-note">Maturing: has a release below 1.0.</p>
+
+    </div>
+  </article>
+
+  <article class="sw-tile filter-item" tabindex="0" id="pkg-epiawareadtools-jl" data-org="EpiAware" data-language="Julia" data-status="maturing" data-started="2026" data-updated="2026" data-collab="" data-stars="1" data-releases="8" data-downloads="0" data-downloaders="91" data-mentions="1" data-dependents="5" data-longstanding="0" data-stars-months="2026-07:1" data-downloads-months="" aria-label="EpiAwareADTools.jl">
+
+    <img class="pkg-logo" src="https://epiaware.org/packages/logos/epiawareadtools-jl.svg" alt="" loading="lazy">
+
+    <h3 class="sw-name anchored">EpiAwareADTools.jl</h3>
+    <p class="sw-stats">
+
+      <span>★ 1</span>
+
+      <span>91 installs</span>
+
+      <span title="Time maintained, from the repository's creation to its latest commit, or last release if archived">5 months</span>
+
+      <span>3 people</span>
+
+    </p>
+    <div class="sw-pop">
+      <h3 class="anchored"><a href="https://epiawareadtools.epiaware.org/dev/">EpiAwareADTools.jl</a></h3>
+      <div class="card-meta">
+        <span>EpiAware</span>
+
+        <span class="lang-Julia">Julia</span>
+
+        <span class="status-maturing">maturing</span>
+
+        <span>2026 to now</span>
+
+      </div>
+      <p class="desc">Automatic differentiation safety machinery for the stack, tested across ForwardDiff, ReverseDiff, Mooncake, and Enzyme. Deliberately framed as fixes we host while we try to fix things upstream.</p>
+      <p class="card-links"><span class="sw-row">
+
+        <a class="sw-metric" href="https://github.com/EpiAware/EpiAwareADTools.jl/stargazers" title="GitHub stars">★ 1</a>
+
+        <a class="sw-metric" href="https://juliahub.com/ui/Packages/General/EpiAwareADTools" title="Unique downloaders from the Julia package server, excluding installs flagged as CI">91 installs</a>
+
+        <span class="sw-metric" title="Registered packages that depend on it: CRAN or R-universe for R, the General registry for Julia">used by 5 packages</span>
+
+        <a class="sw-metric" href="https://github.com/search?q=%22using%20EpiAwareADTools%22%20-user%3AEpiAware&amp;type=code" title="Files on GitHub that load the package, outside its own organisation, from GitHub code search">1 code mentions</a>
+
+        <a class="sw-metric" href="https://github.com/EpiAware/EpiAwareADTools.jl/issues?q=" title="GitHub users, other than bots, who opened an issue or pull request">3 people</a>
+
+        <span title="Latest release v0.2.4, released Nov 2026">v0.2.4</span>
+
+      </span></p>
+      <p class="card-links"><a href="https://epiawareadtools.epiaware.org/dev/">Docs</a> · <a href="https://github.com/EpiAware/EpiAwareADTools.jl">Source</a></p>
+
+      <p class="sw-status-note">Maturing: has a release below 1.0.</p>
+
+    </div>
+  </article>
+
+  <article class="sw-tile filter-item" tabindex="0" id="pkg-epidisttree" data-org="epinowcast" data-language="R" data-status="experimental" data-started="2026" data-updated="2026" data-collab="" data-stars="1" data-releases="0" data-downloads="0" data-downloaders="0" data-mentions="0" data-dependents="0" data-longstanding="0" data-stars-months="2026-12:1" data-downloads-months="" aria-label="epidisttree">
+
+    <img class="pkg-logo" src="https://raw.githubusercontent.com/epinowcast/epidisttree/main/man/figures/logo.png" alt="" loading="lazy">
+
+    <h3 class="sw-name anchored">epidisttree</h3>
+    <p class="sw-stats">
+
+      <span>★ 1</span>
+
+      <span title="Time maintained, from the repository's creation to its latest commit, or last release if archived">1 month</span>
+
+      <span>1 person</span>
+
+    </p>
+    <div class="sw-pop">
+      <h3 class="anchored"><a href="https://epidisttree.epinowcast.org/">epidisttree</a></h3>
+      <div class="card-meta">
+        <span>epinowcast</span>
+
+        <span class="lang-R">R</span>
+
+        <span class="status-experimental">experimental</span>
+
+        <span>2026 to now</span>
+
+      </div>
+      <p class="desc">Estimate the delays between events in a line list with wrong, missing and not yet recorded dates, fitted as an epidist model type.</p>
+      <p class="card-links"><span class="sw-row">
+
+        <a class="sw-metric" href="https://github.com/epinowcast/epidisttree/stargazers" title="GitHub stars">★ 1</a>
+
+        <a class="sw-metric" href="https://github.com/epinowcast/epidisttree/issues?q=" title="GitHub users, other than bots, who opened an issue or pull request">1 person</a>
+
+      </span></p>
+      <p class="card-links"><a href="https://epidisttree.epinowcast.org/">Docs</a> · <a href="https://github.com/epinowcast/epidisttree">Source</a></p>
+
+      <p class="sw-status-note">Experimental: no release yet.</p>
+
+    </div>
+  </article>
+
+  <article class="sw-tile filter-item" tabindex="0" id="pkg-lowereddistributions-jl" data-org="EpiAware" data-language="Julia" data-status="maturing" data-started="2026" data-updated="2026" data-collab="" data-stars="1" data-releases="1" data-downloads="0" data-downloaders="3" data-mentions="0" data-dependents="0" data-longstanding="0" data-stars-months="2026-07:1" data-downloads-months="" aria-label="LoweredDistributions.jl">
+
+    <img class="pkg-logo" src="https://epiaware.org/packages/logos/lowereddistributions-jl.svg" alt="" loading="lazy">
+
+    <h3 class="sw-name anchored">LoweredDistributions.jl</h3>
+    <p class="sw-stats">
+
+      <span>★ 1</span>
+
+      <span>3 installs</span>
+
+      <span title="Time maintained, from the repository's creation to its latest commit, or last release if archived">7 months</span>
+
+      <span>1 person</span>
+
+    </p>
+    <div class="sw-pop">
+      <h3 class="anchored"><a href="https://lowereddistributions.epiaware.org/dev/">LoweredDistributions.jl</a></h3>
+      <div class="card-meta">
+        <span>EpiAware</span>
+
+        <span class="lang-Julia">Julia</span>
+
+        <span class="status-maturing">maturing</span>
+
+        <span>2026 to now</span>
+
+      </div>
+      <p class="desc">Lower a distribution, or a whole composed event tree, onto a backend-agnostic dynamical-systems representation (a phase-type chain or a CTMC), then hand it to Catalyst, SciML, AlgebraicPetri, or JumpProcesses.</p>
+      <p class="card-links"><span class="sw-row">
+
+        <a class="sw-metric" href="https://github.com/EpiAware/LoweredDistributions.jl/stargazers" title="GitHub stars">★ 1</a>
+
+        <a class="sw-metric" href="https://juliahub.com/ui/Packages/General/LoweredDistributions" title="Unique downloaders from the Julia package server, excluding installs flagged as CI">3 installs</a>
+
+        <a class="sw-metric" href="https://github.com/EpiAware/LoweredDistributions.jl/issues?q=" title="GitHub users, other than bots, who opened an issue or pull request">1 person</a>
+
+        <span title="Latest release v0.1.0, released Aug 2026">v0.1.0</span>
+
+      </span></p>
+      <p class="card-links"><a href="https://lowereddistributions.epiaware.org/dev/">Docs</a> · <a href="https://github.com/EpiAware/LoweredDistributions.jl">Source</a></p>
+
+      <p class="sw-status-note">Maturing: has a release below 1.0.</p>
+
+    </div>
+  </article>
+
+  <article class="sw-tile filter-item" tabindex="0" id="pkg-distributionsinference-jl" data-org="EpiAware" data-language="Julia" data-status="maturing" data-started="2026" data-updated="2026" data-collab="" data-stars="0" data-releases="0" data-downloads="0" data-downloaders="11" data-mentions="0" data-dependents="0" data-longstanding="0" data-stars-months="" data-downloads-months="" aria-label="DistributionsInference.jl">
+
+    <img class="pkg-logo" src="https://epiaware.org/packages/logos/distributionsinference-jl.svg" alt="" loading="lazy">
+
+    <h3 class="sw-name anchored">DistributionsInference.jl</h3>
+    <p class="sw-stats">
+
+      <span>11 installs</span>
+
+      <span title="Time maintained, from the repository's creation to its latest commit, or last release if archived">5 months</span>
+
+      <span>1 person</span>
+
+    </p>
+    <div class="sw-pop">
+      <h3 class="anchored"><a href="https://github.com/EpiAware/DistributionsInference.jl">DistributionsInference.jl</a></h3>
+      <div class="card-meta">
+        <span>EpiAware</span>
+
+        <span class="lang-Julia">Julia</span>
+
+        <span class="status-maturing">maturing</span>
+
+        <span>2026 to now</span>
+
+      </div>
+      <p class="desc">A PPL-neutral fit protocol and log-density engine: any object that names its own parameters becomes fittable, with Turing.jl, Bijectors, and FlexiChains readback layered on as extensions rather than requirements.</p>
+      <p class="card-links"><span class="sw-row">
+
+        <a class="sw-metric" href="https://juliahub.com/ui/Packages/General/DistributionsInference" title="Unique downloaders from the Julia package server, excluding installs flagged as CI">11 installs</a>
+
+        <a class="sw-metric" href="https://github.com/EpiAware/DistributionsInference.jl/issues?q=" title="GitHub users, other than bots, who opened an issue or pull request">1 person</a>
+
+      </span></p>
+      <p class="card-links"><a href="https://github.com/EpiAware/DistributionsInference.jl">Docs</a> · <a href="https://github.com/EpiAware/DistributionsInference.jl">Source</a></p>
+
+      <p class="sw-status-note">Maturing: has a release below 1.0.</p>
+
+    </div>
+  </article>
+
+  <article class="sw-tile filter-item" tabindex="0" id="pkg-modifieddistributions-jl" data-org="EpiAware" data-language="Julia" data-status="maturing" data-started="2025" data-updated="2026" data-collab="" data-stars="0" data-releases="0" data-downloads="0" data-downloaders="5" data-mentions="0" data-dependents="0" data-longstanding="0" data-stars-months="" data-downloads-months="" aria-label="ModifiedDistributions.jl">
+
+    <img class="pkg-logo" src="https://epiaware.org/packages/logos/modifieddistributions-jl.svg" alt="" loading="lazy">
+
+    <h3 class="sw-name anchored">ModifiedDistributions.jl</h3>
+    <p class="sw-stats">
+
+      <span>5 installs</span>
+
+      <span title="Time maintained, from the repository's creation to its latest commit, or last release if archived">1 year</span>
+
+      <span>2 people</span>
+
+    </p>
+    <div class="sw-pop">
+      <h3 class="anchored"><a href="https://modifieddistributions.epiaware.org/dev/">ModifiedDistributions.jl</a></h3>
+      <div class="card-meta">
+        <span>EpiAware</span>
+
+        <span class="lang-Julia">Julia</span>
+
+        <span class="status-maturing">maturing</span>
+
+        <span>2025 to now</span>
+
+      </div>
+      <p class="desc">Rescale, weight, modify hazards, or transform a distribution, while keeping the full Distributions.jl interface.</p>
+      <p class="card-links"><span class="sw-row">
+
+        <a class="sw-metric" href="https://juliahub.com/ui/Packages/General/ModifiedDistributions" title="Unique downloaders from the Julia package server, excluding installs flagged as CI">5 installs</a>
+
+        <a class="sw-metric" href="https://github.com/EpiAware/ModifiedDistributions.jl/issues?q=" title="GitHub users, other than bots, who opened an issue or pull request">2 people</a>
+
+      </span></p>
+      <p class="card-links"><a href="https://modifieddistributions.epiaware.org/dev/">Docs</a> · <a href="https://github.com/EpiAware/ModifiedDistributions.jl">Source</a></p>
+
+      <p class="sw-status-note">Maturing: has a release below 1.0.</p>
+
+    </div>
+  </article>
+
+</div>
+</section>
+
+<section class="filter-group sw-section">
+
+<h2 class="anchored">Experiments</h2>
+
+<div class="sw-tiles">
+
+  <article class="sw-tile filter-item" tabindex="0" id="pkg-coercedt" data-org="epinowcast" data-language="R" data-status="experimental" data-started="2023" data-updated="2024" data-collab="pearsonca" data-stars="3" data-releases="0" data-downloads="0" data-downloaders="0" data-mentions="0" data-dependents="0" data-longstanding="0" data-stars-months="2023-05:1 2023-08:1 2024-02:1" data-downloads-months="" aria-label="coerceDT">
+
+    <img class="pkg-logo" src="https://raw.githubusercontent.com/epinowcast/coerceDT/main/man/figures/logo.png" alt="" loading="lazy">
+
+    <h3 class="sw-name anchored">coerceDT</h3>
+    <p class="sw-stats">
+
+      <span>★ 3</span>
+
+      <span title="Time maintained, from the repository's creation to its latest commit, or last release if archived">1 year</span>
+
+      <span>2 people</span>
+
+    </p>
+    <div class="sw-pop">
+      <h3 class="anchored"><a href="https://github.com/epinowcast/coerceDT">coerceDT</a></h3>
+      <div class="card-meta">
+        <span>epinowcast</span>
+
+        <span class="lang-R">R</span>
+
+        <span class="status-experimental">experimental</span>
+
+        <span>2023 to 2024</span>
+
+      </div>
+      <p class="desc">Ingest and check user-provided input as standardised data.tables.</p>
+      <p class="card-links"><span class="sw-row">
+
+        <a class="sw-metric" href="https://github.com/epinowcast/coerceDT/stargazers" title="GitHub stars">★ 3</a>
+
+        <a class="sw-metric" href="https://github.com/epinowcast/coerceDT/issues?q=" title="GitHub users, other than bots, who opened an issue or pull request">2 people</a>
+
+      </span></p>
+      <p class="card-links"><a href="https://github.com/epinowcast/coerceDT">Docs</a> · <a href="https://github.com/epinowcast/coerceDT">Source</a></p>
+
+      <p class="sw-status-note">Experimental: no release yet.</p>
+
+    </div>
+  </article>
+
+</div>
+</section>
+
+<section class="filter-group sw-section">
+
+<h2 class="anchored">Archive</h2>
+
+<div class="sw-tiles">
+
+  <article class="sw-tile filter-item" tabindex="0" id="pkg-covidregionaldata" data-org="epiforecasts" data-language="R" data-status="maturing" data-started="2020" data-updated="2022" data-collab="joseph-palmer kathsherratt richardmn jonnie-bevan bisaloo hamishgibbs sbfnk ffinger jhellewell14 paulc91 biocyberman rboyes patrickbarks pitmonticone mariabnd arfon csoneson davisvaughan nebu1eto joehickson sophiemeakin" data-stars="37" data-releases="11" data-downloads="16023" data-downloaders="0" data-mentions="38" data-dependents="0" data-longstanding="0" data-stars-months="2020-06:1 2020-07:6 2020-08:3 2020-09:1 2020-10:2 2020-11:1 2020-12:2 2021-01:2 2021-02:1 2021-03:1 2021-04:1 2021-05:1 2021-06:2 2021-07:3 2021-08:1 2021-09:1 2021-10:2 2021-11:1 2022-02:3 2022-11:1 2023-09:1" data-downloads-months="2020-07:137 2020-08:492 2020-09:560 2020-10:442 2020-11:391 2020-12:601 2021-01:210 2021-02:80 2021-03:28 2021-04:154 2021-05:720 2021-06:448 2021-07:653 2021-08:642 2021-09:432 2021-10:691 2021-11:924 2021-12:504 2022-01:344 2022-02:619 2022-03:592 2022-04:457 2022-05:459 2022-06:184 2022-07:177 2022-08:170 2022-09:127 2022-10:103 2022-11:141 2022-12:64 2023-01:80 2023-02:90 2023-03:145 2023-04:116 2023-05:142 2023-06:116 2023-07:115 2023-08:161 2023-09:127 2023-10:107 2023-11:114 2023-12:128 2024-01:193 2024-02:148 2024-03:111 2024-04:92 2024-05:107 2024-06:93 2024-07:86 2024-08:142 2024-09:115 2024-10:128 2024-11:109 2024-12:95 2025-01:117 2025-02:153 2025-03:90 2025-04:56 2025-05:55 2025-06:102 2025-07:64 2025-08:88 2025-09:72 2025-10:60 2025-11:57 2025-12:61 2026-01:66 2026-02:80 2026-03:45 2026-04:65 2026-05:35 2026-06:76 2026-07:28 2026-08:20 2026-09:50 2026-10:98 2026-11:59 2026-12:20" aria-label="covidregionaldata">
+
+    <span class="pkg-logo blank">C</span>
+
+    <h3 class="sw-name anchored">covidregionaldata</h3>
+    <p class="sw-stats">
+
+      <span>★ 37</span>
+
+      <span>16K downloads</span>
+
+      <span title="Time maintained, from the repository's creation to its latest commit, or last release if archived">1 year</span>
+
+      <span>28 people</span>
+
+    </p>
+    <div class="sw-pop">
+      <h3 class="anchored"><a href="https://epiforecasts.io/covidregionaldata/">covidregionaldata</a></h3>
+      <div class="card-meta">
+        <span>epiforecasts</span>
+
+        <span class="lang-R">R</span>
+
+        <span class="status-inactive">archived</span>
+
+        <span>2020 to 2022</span>
+
+      </div>
+      <p class="desc">Subnational COVID-19 case, hospital and death data from many countries in one tidy format.</p>
+      <p class="card-links"><span class="sw-row">
+
+        <a class="sw-metric" href="https://github.com/epiforecasts/covidregionaldata/stargazers" title="GitHub stars">★ 37</a>
+
+        <a class="sw-metric" href="https://cran.r-project.org/package=covidregionaldata" title="All-time CRAN downloads">16,023 downloads</a>
+
+        <a class="sw-metric" href="https://github.com/search?q=%22library(covidregionaldata)%22%20-user%3Aepiforecasts&amp;type=code" title="Files on GitHub that load the package, outside its own organisation, from GitHub code search">38 code mentions</a>
+
+        <a class="sw-metric" href="https://github.com/epiforecasts/covidregionaldata/issues?q=" title="GitHub users, other than bots, who opened an issue or pull request">28 people</a>
+
+        <span title="Latest release 0.9.3, released Feb 2022">0.9.3</span>
+
+      </span></p>
+      <p class="card-links"><a href="https://epiforecasts.io/covidregionaldata/">Docs</a> · <a href="https://github.com/epiforecasts/covidregionaldata">Source</a></p>
+
+    </div>
+  </article>
+
+  <article class="sw-tile filter-item" tabindex="0" id="pkg-epinow" data-org="epiforecasts" data-language="R" data-status="maturing" data-started="2020" data-updated="2020" data-collab="jhellewell14 sbfnk" data-stars="33" data-releases="4" data-downloads="0" data-downloaders="0" data-mentions="5" data-dependents="0" data-longstanding="0" data-stars-months="2020-03:6 2020-04:6 2020-05:7 2020-06:5 2020-07:2 2020-08:1 2020-10:1 2020-11:1 2020-12:1 2021-04:1 2022-07:1 2022-09:1" data-downloads-months="" aria-label="EpiNow">
+
+    <span class="pkg-logo blank">E</span>
+
+    <h3 class="sw-name anchored">EpiNow</h3>
+    <p class="sw-stats">
+
+      <span>★ 33</span>
+
+      <span title="Time maintained, from the repository's creation to its latest commit, or last release if archived">2 months</span>
+
+      <span>20 people</span>
+
+    </p>
+    <div class="sw-pop">
+      <h3 class="anchored"><a href="https://epiforecasts.io/EpiNow/">EpiNow</a></h3>
+      <div class="card-meta">
+        <span>epiforecasts</span>
+
+        <span class="lang-R">R</span>
+
+        <span class="status-inactive">archived</span>
+
+        <span>2020</span>
+
+      </div>
+      <p class="desc">The first version of EpiNow2, used for early real-time Rt estimates of COVID-19.</p>
+      <p class="card-links"><span class="sw-row">
+
+        <a class="sw-metric" href="https://github.com/epiforecasts/EpiNow/stargazers" title="GitHub stars">★ 33</a>
+
+        <a class="sw-metric" href="https://github.com/search?q=%22library(EpiNow)%22%20-user%3Aepiforecasts&amp;type=code" title="Files on GitHub that load the package, outside its own organisation, from GitHub code search">5 code mentions</a>
+
+        <a class="sw-metric" href="https://github.com/epiforecasts/EpiNow/issues?q=" title="GitHub users, other than bots, who opened an issue or pull request">20 people</a>
+
+        <span title="Latest release v0.4.0, released May 2020">v0.4.0</span>
+
+      </span></p>
+      <p class="card-links"><a href="https://epiforecasts.io/EpiNow/">Docs</a> · <a href="https://github.com/epiforecasts/EpiNow">Source</a></p>
+
+    </div>
+  </article>
+
+  <article class="sw-tile filter-item" tabindex="0" id="pkg-gettbinr" data-org="Personal" data-language="R" data-status="inactive" data-started="2017" data-updated="2020" data-collab="mariabnd arfon" data-stars="16" data-releases="12" data-downloads="29384" data-downloaders="0" data-mentions="23" data-dependents="0" data-longstanding="0" data-stars-months="2018-01:1 2019-02:4 2019-07:1 2019-08:1 2019-09:1 2019-11:1 2020-01:1 2020-03:2 2020-09:1 2023-08:1 2024-06:1 2024-11:1" data-downloads-months="2018-01:578 2018-02:264 2018-03:656 2018-04:254 2018-05:456 2018-06:204 2018-07:182 2018-08:162 2018-09:1234 2018-10:373 2018-11:1465 2018-12:303 2019-01:805 2019-02:338 2019-03:444 2019-04:439 2019-05:673 2019-06:345 2019-07:594 2019-08:356 2019-09:602 2019-10:458 2019-11:416 2019-12:480 2020-01:709 2020-02:624 2020-03:637 2020-04:745 2020-05:884 2020-06:963 2020-07:849 2020-08:717 2020-09:800 2020-10:675 2020-11:634 2020-12:450 2021-01:338 2021-02:354 2021-03:288 2021-04:200 2021-05:194 2021-06:206 2021-07:228 2021-08:199 2021-09:175 2021-10:162 2021-11:158 2021-12:209 2022-01:101 2022-02:184 2022-03:215 2022-04:173 2022-05:194 2022-06:205 2022-07:179 2022-08:201 2022-09:107 2022-10:60 2022-11:102 2022-12:80 2023-01:94 2023-02:117 2023-03:196 2023-04:128 2023-05:136 2023-06:97 2023-07:98 2023-08:139 2023-09:106 2023-10:73 2023-11:96 2023-12:97 2024-01:145 2024-02:132 2024-03:126 2024-04:96 2024-05:133 2024-06:98 2024-07:155 2024-08:129 2024-09:120 2024-10:142 2024-11:128 2024-12:112 2025-01:122 2025-02:204 2025-03:96 2025-04:12 2025-05:12 2025-06:62 2025-07:32 2025-08:148 2025-09:20 2025-10:26 2025-12:12 2026-01:12 2026-02:64 2026-03:11 2026-04:12 2026-05:13 2026-06:47 2026-07:13 2026-09:68 2026-10:133 2026-11:62 2026-12:30" aria-label="getTBinR">
+
+    <span class="pkg-logo blank">G</span>
+
+    <h3 class="sw-name anchored">getTBinR</h3>
+    <p class="sw-stats">
+
+      <span>★ 16</span>
+
+      <span>29.4K downloads</span>
+
+      <span title="Time maintained, from the repository's creation to its latest commit, or last release if archived">2 years</span>
+
+      <span>9 people</span>
+
+    </p>
+    <div class="sw-pop">
+      <h3 class="anchored"><a href="https://samabbott.co.uk/getTBinR/">getTBinR</a></h3>
+      <div class="card-meta">
+        <span>Personal</span>
+
+        <span class="lang-R">R</span>
+
+        <span class="status-inactive">inactive</span>
+
+        <span>2017 to 2020</span>
+
+      </div>
+      <p class="desc">Access and summarise World Health Organization tuberculosis data.</p>
+      <p class="card-links"><span class="sw-row">
+
+        <a class="sw-metric" href="https://github.com/seabbs/getTBinR/stargazers" title="GitHub stars">★ 16</a>
+
+        <a class="sw-metric" href="https://cran.r-project.org/package=getTBinR" title="All-time CRAN downloads">29,384 downloads</a>
+
+        <a class="sw-metric" href="https://github.com/search?q=%22library(getTBinR)%22%20-user%3Aseabbs&amp;type=code" title="Files on GitHub that load the package, outside its own organisation, from GitHub code search">23 code mentions</a>
+
+        <a class="sw-metric" href="https://github.com/seabbs/getTBinR/issues?q=" title="GitHub users, other than bots, who opened an issue or pull request">9 people</a>
+
+        <span title="Latest release v0.7.1, released Jun 2020">v0.7.1</span>
+
+      </span></p>
+      <p class="card-links"><a href="https://samabbott.co.uk/getTBinR/">Docs</a> · <a href="https://github.com/seabbs/getTBinR">Source</a></p>
+
+      <p class="sw-status-note">Inactive: has not changed in two years.</p>
+
+    </div>
+  </article>
+
+  <article class="sw-tile filter-item" tabindex="0" id="pkg-idmodelr" data-org="Personal" data-language="R" data-status="inactive" data-started="2017" data-updated="2022" data-collab="romainfrancois" data-stars="16" data-releases="4" data-downloads="22234" data-downloaders="0" data-mentions="10" data-dependents="0" data-longstanding="1" data-stars-months="2019-04:1 2019-07:1 2019-08:3 2020-02:1 2020-03:1 2020-05:1 2020-06:1 2020-07:2 2021-07:1 2022-09:1 2024-06:1 2025-11:1 2026-05:1" data-downloads-months="2019-08:423 2019-09:462 2019-10:273 2019-11:291 2019-12:293 2020-01:426 2020-02:370 2020-03:420 2020-04:517 2020-05:686 2020-06:729 2020-07:602 2020-08:509 2020-09:609 2020-10:492 2020-11:481 2020-12:512 2021-01:395 2021-02:482 2021-03:414 2021-04:485 2021-05:390 2021-06:293 2021-07:298 2021-08:441 2021-09:278 2021-10:462 2021-11:665 2021-12:286 2022-01:200 2022-02:213 2022-03:300 2022-04:259 2022-05:278 2022-06:221 2022-07:257 2022-08:199 2022-09:400 2022-10:360 2022-11:288 2022-12:193 2023-01:265 2023-02:222 2023-03:279 2023-04:256 2023-05:247 2023-06:195 2023-07:175 2023-08:195 2023-09:187 2023-10:192 2023-11:226 2023-12:168 2024-01:436 2024-02:167 2024-03:210 2024-04:208 2024-05:225 2024-06:181 2024-07:261 2024-08:218 2024-09:221 2024-10:196 2024-11:75 2024-12:46 2025-01:67 2025-02:90 2025-03:49 2025-04:31 2025-05:36 2025-06:51 2025-07:44 2025-08:48 2025-09:51 2025-10:29 2025-11:29 2025-12:24 2026-01:26 2026-02:43 2026-03:34 2026-04:20 2026-05:12 2026-06:40 2026-07:24 2026-08:10 2026-09:67 2026-10:59 2026-11:110 2026-12:37" aria-label="idmodelr">
+
+    <span class="pkg-logo blank">I</span>
+
+    <h3 class="sw-name anchored">idmodelr</h3>
+    <p class="sw-stats">
+
+      <span>★ 16</span>
+
+      <span>22.2K downloads</span>
+
+      <span title="Time maintained, from the repository's creation to its latest commit, or last release if archived">5 years</span>
+
+      <span>3 people</span>
+
+    </p>
+    <div class="sw-pop">
+      <h3 class="anchored"><a href="https://samabbott.co.uk/idmodelr/">idmodelr</a></h3>
+      <div class="card-meta">
+        <span>Personal</span>
+
+        <span class="lang-R">R</span>
+
+        <span class="status-inactive">inactive</span>
+
+        <span>2017 to 2022</span>
+
+      </div>
+      <p class="desc">A library of infectious disease models and tools to explore them.</p>
+      <p class="card-links"><span class="sw-row">
+
+        <a class="sw-metric" href="https://github.com/seabbs/idmodelr/stargazers" title="GitHub stars">★ 16</a>
+
+        <a class="sw-metric" href="https://cran.r-project.org/package=idmodelr" title="All-time CRAN downloads">22,234 downloads</a>
+
+        <a class="sw-metric" href="https://github.com/search?q=%22library(idmodelr)%22%20-user%3Aseabbs&amp;type=code" title="Files on GitHub that load the package, outside its own organisation, from GitHub code search">10 code mentions</a>
+
+        <a class="sw-metric" href="https://github.com/seabbs/idmodelr/issues?q=" title="GitHub users, other than bots, who opened an issue or pull request">3 people</a>
+
+        <span title="Latest release v0.4.0, released Sep 2022">v0.4.0</span>
+
+      </span></p>
+      <p class="card-links"><a href="https://samabbott.co.uk/idmodelr/">Docs</a> · <a href="https://github.com/seabbs/idmodelr">Source</a></p>
+
+      <p class="sw-status-note">Inactive: has not changed in two years.</p>
+
+    </div>
+  </article>
+
+  <article class="sw-tile filter-item" tabindex="0" id="pkg-covid19-nhs-data" data-org="epiforecasts" data-language="R" data-status="maturing" data-started="2020" data-updated="2021" data-collab="sophiemeakin bisaloo choi-hannah-old" data-stars="8" data-releases="1" data-downloads="0" data-downloaders="0" data-mentions="2" data-dependents="0" data-longstanding="0" data-stars-months="2020-11:1 2021-01:1 2021-03:1 2021-11:1 2022-03:1 2022-04:1 2023-04:1" data-downloads-months="" aria-label="covid19.nhs.data">
+
+    <span class="pkg-logo blank">C</span>
+
+    <h3 class="sw-name anchored">covid19.nhs.data</h3>
+    <p class="sw-stats">
+
+      <span>★ 8</span>
+
+      <span title="Time maintained, from the repository's creation to its latest commit, or last release if archived">2 months</span>
+
+      <span>6 people</span>
+
+    </p>
+    <div class="sw-pop">
+      <h3 class="anchored"><a href="https://epiforecasts.io/covid19.nhs.data/">covid19.nhs.data</a></h3>
+      <div class="card-meta">
+        <span>epiforecasts</span>
+
+        <span class="lang-R">R</span>
+
+        <span class="status-inactive">archived</span>
+
+        <span>2020 to 2021</span>
+
+      </div>
+      <p class="desc">Trust-level COVID-19 hospital admissions in England, linked to local areas.</p>
+      <p class="card-links"><span class="sw-row">
+
+        <a class="sw-metric" href="https://github.com/epiforecasts/covid19.nhs.data/stargazers" title="GitHub stars">★ 8</a>
+
+        <a class="sw-metric" href="https://github.com/search?q=%22library(covid19.nhs.data)%22%20-user%3Aepiforecasts&amp;type=code" title="Files on GitHub that load the package, outside its own organisation, from GitHub code search">2 code mentions</a>
+
+        <a class="sw-metric" href="https://github.com/epiforecasts/covid19.nhs.data/issues?q=" title="GitHub users, other than bots, who opened an issue or pull request">6 people</a>
+
+        <span title="Latest release v0.1.0, released Jan 2021">v0.1.0</span>
+
+      </span></p>
+      <p class="card-links"><a href="https://epiforecasts.io/covid19.nhs.data/">Docs</a> · <a href="https://github.com/epiforecasts/covid19.nhs.data">Source</a></p>
+
+    </div>
+  </article>
+
+  <article class="sw-tile filter-item" tabindex="0" id="pkg-forecast-vocs" data-org="epiforecasts" data-language="R" data-status="maturing" data-started="2021" data-updated="2023" data-collab="jbracher sbfnk" data-stars="8" data-releases="4" data-downloads="0" data-downloaders="0" data-mentions="1" data-dependents="0" data-longstanding="0" data-stars-months="2021-10:2 2021-12:1 2022-05:1 2023-05:3 2023-12:1" data-downloads-months="" aria-label="forecast.vocs">
+
+    <span class="pkg-logo blank">F</span>
+
+    <h3 class="sw-name anchored">forecast.vocs</h3>
+    <p class="sw-stats">
+
+      <span>★ 8</span>
+
+      <span title="Time maintained, from the repository's creation to its latest commit, or last release if archived">1 year</span>
+
+      <span>4 people</span>
+
+    </p>
+    <div class="sw-pop">
+      <h3 class="anchored"><a href="https://epiforecasts.io/forecast.vocs/">forecast.vocs</a></h3>
+      <div class="card-meta">
+        <span>epiforecasts</span>
+
+        <span class="lang-R">R</span>
+
+        <span class="status-inactive">archived</span>
+
+        <span>2021 to 2023</span>
+
+      </div>
+      <p class="desc">Forecast case counts when a new variant is taking over, using a two-strain branching process.</p>
+      <p class="card-links"><span class="sw-row">
+
+        <a class="sw-metric" href="https://github.com/epiforecasts/forecast.vocs/stargazers" title="GitHub stars">★ 8</a>
+
+        <a class="sw-metric" href="https://github.com/search?q=%22library(forecast.vocs)%22%20-user%3Aepiforecasts&amp;type=code" title="Files on GitHub that load the package, outside its own organisation, from GitHub code search">1 code mentions</a>
+
+        <a class="sw-metric" href="https://github.com/epiforecasts/forecast.vocs/issues?q=" title="GitHub users, other than bots, who opened an issue or pull request">4 people</a>
+
+        <span title="Latest release v0.9.0, released May 2023">v0.9.0</span>
+
+      </span></p>
+      <p class="card-links"><a href="https://epiforecasts.io/forecast.vocs/">Docs</a> · <a href="https://github.com/epiforecasts/forecast.vocs">Source</a></p>
+
+    </div>
+  </article>
+
+  <article class="sw-tile filter-item" tabindex="0" id="pkg-episoon" data-org="epiforecasts" data-language="R" data-status="maturing" data-started="2020" data-updated="2025" data-collab="nikosbosse medewitt andreamrau sbfnk achateigner jhellewell14 maressyl" data-stars="7" data-releases="5" data-downloads="0" data-downloaders="0" data-mentions="5" data-dependents="0" data-longstanding="1" data-stars-months="2020-03:1 2020-04:2 2020-05:1 2020-09:1 2021-01:1" data-downloads-months="" aria-label="EpiSoon">
+
+    <span class="pkg-logo blank">E</span>
+
+    <h3 class="sw-name anchored">EpiSoon</h3>
+    <p class="sw-stats">
+
+      <span>★ 7</span>
+
+      <span title="Time maintained, from the repository's creation to its latest commit, or last release if archived">5 years</span>
+
+      <span>8 people</span>
+
+    </p>
+    <div class="sw-pop">
+      <h3 class="anchored"><a href="https://epiforecasts.io/EpiSoon/">EpiSoon</a></h3>
+      <div class="card-meta">
+        <span>epiforecasts</span>
+
+        <span class="lang-R">R</span>
+
+        <span class="status-inactive">archived</span>
+
+        <span>2020 to 2025</span>
+
+      </div>
+      <p class="desc">Forecast the reproduction number over short timescales, and cases from it.</p>
+      <p class="card-links"><span class="sw-row">
+
+        <a class="sw-metric" href="https://github.com/epiforecasts/EpiSoon/stargazers" title="GitHub stars">★ 7</a>
+
+        <a class="sw-metric" href="https://github.com/search?q=%22library(EpiSoon)%22%20-user%3Aepiforecasts&amp;type=code" title="Files on GitHub that load the package, outside its own organisation, from GitHub code search">5 code mentions</a>
+
+        <a class="sw-metric" href="https://github.com/epiforecasts/EpiSoon/issues?q=" title="GitHub users, other than bots, who opened an issue or pull request">8 people</a>
+
+        <span title="Latest release v0.3.2, released Jun 2025">v0.3.2</span>
+
+      </span></p>
+      <p class="card-links"><a href="https://epiforecasts.io/EpiSoon/">Docs</a> · <a href="https://github.com/epiforecasts/EpiSoon">Source</a></p>
+
+    </div>
+  </article>
+
+</div>
+</section>
+
+<p class="filter-empty" hidden="">No packages match those filters.</p>
+<p class="sw-note">
+Download counts are rough.
+They include automated installs and miss those from R-universe and GitHub.
+</p>
+</div>
+<div class="listing-no-matching d-none">No matching items</div>
+<nav id="software-pagination" class="listing-pagination" aria-label="Page Navigation">
+  <ul class="pagination"></ul>
+</nav>
+</div>
+
+
+
+
+</main> <!-- /main -->
+<script>
+// Search and button filters for the talks, software and research lists.
+// Adapted from the epinowcast.org showcase filters.
+// Each .filter-buttons group or select.filter-select names the item data
+// attribute it filters on in data-filter-key. An item matches if the
+// attribute, split on spaces, contains the selected value. data-filter-param
+// names a URL query parameter that preselects a value, e.g.
+// software.html?org=EpiAware, or several for a multi-select or toggle
+// group, e.g. research.html?with=sebastian-funk,nikos-i-bosse&type=paper,preprint.
+// A .filter-group (e.g. a year of papers) hides when none of its items
+// are shown.
+document.querySelectorAll(".filter-wrap").forEach((wrap) => {
+  const search = wrap.querySelector(".filter-search");
+  const groups = [...wrap.querySelectorAll(".filter-buttons, .filter-select")];
+  const items = [...wrap.querySelectorAll(".filter-item")];
+  const blocks = [...wrap.querySelectorAll(".filter-group")];
+  const count = wrap.querySelector(".filter-count");
+  const empty = wrap.querySelector(".filter-empty");
+  const noun = wrap.dataset.filterNoun || "item";
+  const plural = wrap.dataset.filterPlural || `${noun}s`;
+  // Each group holds a list of chosen values. Single filters hold one value
+  // or none. A select with data-filter-multi adds each pick to its list, shows
+  // it as a removable chip, and items must match every pick.
+  const selected = new Map(groups.map((group) => [group, []]));
+
+  const apply = () => {
+    const query = search ? search.value.trim().toLowerCase() : "";
+    let shown = 0;
+    for (const item of items) {
+      // inChart ignores the year filter, so a chart can show every year and
+      // mark the one picked.
+      const matchesGroup = (group) => {
+        const values = selected.get(group);
+        if (!values.length) return true;
+        // A value can be the whole attribute (e.g. "US CDC") or one of its
+        // space-separated parts.
+        const raw = item.dataset[group.dataset.filterKey] || "";
+        const has = (value) => raw === value || raw.split(" ").includes(value);
+        // Toggle groups match any pick, multi-selects match every pick.
+        return "filterToggle" in group.dataset ?
+          values.some(has) : values.every(has);
+      };
+      const inGroups = groups.every(matchesGroup);
+      const text = item.textContent.toLowerCase();
+      const matches = query === "" || text.includes(query);
+      item.hidden = !(inGroups && matches);
+      item.inChart = matches && groups.every((group) =>
+        group.dataset.filterKey === "year" || matchesGroup(group));
+      if (!item.hidden) shown++;
+    }
+    for (const block of blocks) {
+      block.hidden = !block.querySelector(".filter-item:not([hidden])");
+    }
+    if (count) count.textContent = `${shown} ${shown === 1 ? noun : plural}`;
+    // Totals marked data-total sum that attribute over the items shown.
+    // Ones marked data-total-unfiltered cannot be split by item, so they
+    // only show when nothing is filtered out.
+    for (const el of wrap.querySelectorAll("[data-total]")) {
+      const key = el.dataset.total;
+      // "items" counts the items shown, anything else sums that attribute.
+      const n = items.reduce((sum, item) => sum + (item.hidden ? 0 :
+        key === "items" ? 1 : Number(item.dataset[key]) || 0), 0);
+      el.textContent = `${n.toLocaleString("en-GB")} ${n === 1 ? el.dataset.one : el.dataset.many}`;
+      el.hidden = n === 0;
+    }
+    for (const el of wrap.querySelectorAll("[data-total-unfiltered]")) {
+      el.hidden = shown !== items.length;
+    }
+    wrap.dispatchEvent(new CustomEvent("filter-change"));
+    // Keep the address in step with the filters, so a filtered view can be
+    // shared. Other query parameters and the hash are left alone.
+    const url = new URLSearchParams(window.location.search);
+    for (const group of groups) {
+      const param = group.dataset.filterParam;
+      if (!param) continue;
+      const values = selected.get(group);
+      if (values.length) url.set(param, values.join(","));
+      else url.delete(param);
+    }
+    if (search && search.dataset.filterParam) {
+      if (query) url.set(search.dataset.filterParam, search.value.trim());
+      else url.delete(search.dataset.filterParam);
+    }
+    const qs = url.toString().replace(/%2C/g, ",");
+    history.replaceState(history.state, "",
+      `${window.location.pathname}${qs ? `?${qs}` : ""}${window.location.hash}`);
+    if (empty) empty.hidden = shown !== 0;
+  };
+
+  // Buttons pick one value, or with data-filter-toggle on the group each
+  // button turns on and off and items match any that are on. "All" clears.
+  const choose = (group, button) => {
+    const value = button.dataset.value;
+    const all = group.querySelector('.filter-btn[data-value="all"]');
+    let values = selected.get(group);
+    if (value === "all") values = [];
+    else if ("filterToggle" in group.dataset) {
+      values = values.includes(value) ?
+        values.filter((v) => v !== value) : [...values, value];
+    } else values = [value];
+    selected.set(group, values);
+    group.querySelectorAll(".filter-btn").forEach((b) => {
+      const on = b === all ? values.length === 0 : values.includes(b.dataset.value);
+      b.classList.toggle("is-active", on);
+      b.setAttribute("aria-pressed", on);
+    });
+  };
+
+  // Chips for a multi-select, each removing its pick when clicked.
+  const drawChips = (group) => {
+    const box = group.nextElementSibling;
+    box.replaceChildren();
+    // Once something is picked, the reset option offers to add another, so
+    // the select no longer reads as if nothing is filtered.
+    const first = group.options[0];
+    first.dataset.label ??= first.textContent;
+    first.textContent = selected.get(group).length ? "Add another" : first.dataset.label;
+    for (const value of selected.get(group)) {
+      const option = [...group.options].find((o) => o.value === value);
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "filter-chip";
+      chip.textContent = `${option ? option.textContent.replace(/ \(\d+\)$/, "") : value} ×`;
+      chip.setAttribute("aria-label", `Remove ${chip.textContent.slice(0, -2)}`);
+      chip.addEventListener("click", () => {
+        selected.set(group, selected.get(group).filter((v) => v !== value));
+        drawChips(group);
+        apply();
+      });
+      box.append(chip);
+    }
+  };
+
+  const params = new URLSearchParams(window.location.search);
+  for (const group of groups) {
+    const param = group.dataset.filterParam;
+    if (group.tagName === "SELECT") {
+      const values = [...group.options].map((o) => o.value);
+      const asked = param && params.has(param) ?
+        params.get(param).split(",").filter((v) => values.includes(v) && v !== "all") : [];
+      if ("filterMulti" in group.dataset) {
+        const box = document.createElement("div");
+        box.className = "filter-chips";
+        group.after(box);
+        selected.set(group, asked);
+        drawChips(group);
+        group.addEventListener("change", () => {
+          const value = group.value;
+          if (value !== "all" && !selected.get(group).includes(value)) {
+            selected.set(group, [...selected.get(group), value]);
+            drawChips(group);
+          }
+          group.value = "all";
+          apply();
+        });
+        continue;
+      }
+      if (asked.length) group.value = asked[0];
+      selected.set(group, group.value === "all" ? [] : [group.value]);
+      group.addEventListener("change", () => {
+        selected.set(group, group.value === "all" ? [] : [group.value]);
+        apply();
+      });
+      continue;
+    }
+    const buttons = [...group.querySelectorAll(".filter-btn")];
+    buttons.forEach((button) => button.addEventListener("click", () => {
+      choose(group, button);
+      apply();
+    }));
+    if (param && params.has(param)) {
+      for (const value of params.get(param).split(",")) {
+        const match = buttons.find((b) => b.dataset.value === value);
+        if (match) choose(group, match);
+      }
+    }
+  }
+  if (search) {
+    const param = search.dataset.filterParam;
+    if (param && params.has(param)) search.value = params.get(param);
+    search.addEventListener("input", apply);
+  }
+  apply();
+});
+
+// Year charts follow the filters around them: each bar counts only the
+// items still shown, split by the item attribute named in data-key, and the
+// scale fits the tallest bar. The year filter is left out of the counts, so
+// every year keeps its bar and the picked year is marked. Clicking a bar
+// picks that year, and clicking it again clears it.
+document.querySelectorAll(".pub-chart").forEach((chart) => {
+  const wrap = chart.closest(".filter-wrap");
+  if (!wrap) return;
+  const key = chart.dataset.key || "type";
+  const base = Number(chart.dataset.base), height = Number(chart.dataset.height);
+  const bars = [...chart.querySelectorAll(".year-bar")];
+  const items = [...wrap.querySelectorAll(".filter-item")];
+  const yearSelect = wrap.querySelector('select[data-filter-key="year"]');
+  const redraw = () => {
+    const counts = new Map(bars.map((bar) => [bar.dataset.year, {}]));
+    for (const item of items) {
+      if (!item.inChart) continue;
+      const c = counts.get(item.dataset.year);
+      if (c) c[item.dataset[key]] = (c[item.dataset[key]] || 0) + 1;
+    }
+    const totals = [...counts.values()].map((c) =>
+      Object.values(c).reduce((a, b) => a + b, 0));
+    const max = Math.max(1, ...totals);
+    const picked = yearSelect && yearSelect.value !== "all" ? yearSelect.value : null;
+    bars.forEach((bar, i) => {
+      const c = counts.get(bar.dataset.year);
+      const year = bar.dataset.year;
+      let top = base;
+      for (const seg of bar.querySelectorAll(".seg")) {
+        const n = c[seg.dataset.type] || 0;
+        const h = (n / max) * height;
+        top -= h;
+        seg.setAttribute("y", top);
+        seg.setAttribute("height", h);
+        const label = n === 1 ? seg.dataset.label.replace(/s$/, "") : seg.dataset.label;
+        seg.querySelector("title").textContent = `${year}: ${n} ${label}`;
+      }
+      const total = bar.querySelector(".bar-total");
+      total.setAttribute("y", top - 4);
+      total.textContent = totals[i] > 0 ? totals[i] : "";
+      bar.classList.toggle("is-dim", picked !== null && picked !== year);
+      bar.setAttribute("aria-pressed", picked === year);
+    });
+  };
+  const pick = (bar) => {
+    if (!yearSelect) return;
+    const year = bar.dataset.year;
+    yearSelect.value = yearSelect.value === year ? "all" : year;
+    yearSelect.dispatchEvent(new Event("change"));
+  };
+  for (const bar of bars) {
+    bar.addEventListener("click", () => pick(bar));
+    bar.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(bar); }
+    });
+  }
+  wrap.addEventListener("filter-change", redraw);
+  redraw();
+});
+
+// Charts of totals over time add up the monthly counts of the items shown,
+// e.g. stars or CRAN downloads, and draw the running total as a line. The
+// y-axis rescales to the items shown, with labelled gridlines so the change
+// of scale is visible. Each chart's caption shows its total for the items
+// shown.
+document.querySelectorAll(".time-chart .stars-chart").forEach((chart) => {
+  const wrap = chart.closest(".filter-wrap");
+  if (!wrap) return;
+  const d = chart.dataset;
+  const id = d.series;
+  const from = Number(d.from), to = Number(d.to);
+  const x0 = Number(d.x0), x1 = Number(d.x1), y0 = Number(d.y0), y1 = Number(d.y1);
+  const n = to - from + 1;
+  const monthIndex = (m) => {
+    const [y, mo] = m.split("-").map(Number);
+    return y * 12 + mo - 1;
+  };
+  const items = [...wrap.querySelectorAll(".filter-item")].map((item) => ({
+    item,
+    months: (item.dataset[`${id}Months`] || "").split(" ").filter(Boolean)
+      .map((pair) => pair.split(":"))
+      .map(([m, c]) => [monthIndex(m) - from, Number(c)]),
+  }));
+  const line = chart.querySelector(".stars-line");
+  const area = chart.querySelector(".stars-area");
+  const runningTotal = (keep) => {
+    const perMonth = new Array(n).fill(0);
+    for (const { item, months } of items) {
+      if (!keep(item)) continue;
+      for (const [i, c] of months) if (i >= 0 && i < n) perMonth[i] += c;
+    }
+    let sum = 0;
+    return perMonth.map((c) => (sum += c));
+  };
+  const svgNS = "http://www.w3.org/2000/svg";
+  const grid = document.createElementNS(svgNS, "g");
+  grid.setAttribute("class", "stars-grid");
+  chart.insertBefore(grid, chart.querySelector(".stars-area"));
+  // Gridlines at round values, e.g. 50k and 100k, labelled compactly.
+  const niceStep = (top) => {
+    const raw = top / 3;
+    const p = 10 ** Math.floor(Math.log10(raw));
+    return [1, 2, 2.5, 5, 10].map((m) => m * p).find((step) => step >= raw);
+  };
+  const short = (v) => v >= 1e6 ? `${+(v / 1e6).toFixed(1)}M` :
+    v >= 1e3 ? `${+(v / 1e3).toFixed(1)}k` : String(v);
+  const x = (i) => x0 + (n === 1 ? 0 : i / (n - 1)) * (x1 - x0);
+  const totalEl = chart.closest(".time-panel").querySelector(".series-total");
+  const plural = wrap.dataset.filterPlural || `${wrap.dataset.filterNoun}s`;
+  const redraw = () => {
+    const running = runningTotal((item) => !item.hidden);
+    const total = running[n - 1];
+    const step = total >= 2 ? niceStep(total) : 1;
+    const max = Math.max(1, total, step);
+    const y = (v) => y1 - (v / max) * (y1 - y0);
+    grid.replaceChildren();
+    for (let v = step; v <= max; v += step) {
+      const rule = document.createElementNS(svgNS, "line");
+      rule.setAttribute("class", "stars-rule");
+      rule.setAttribute("x1", x0); rule.setAttribute("x2", x1);
+      rule.setAttribute("y1", y(v)); rule.setAttribute("y2", y(v));
+      const label = document.createElementNS(svgNS, "text");
+      label.setAttribute("x", x0 + 2); label.setAttribute("y", y(v) - 2);
+      label.textContent = short(v);
+      grid.append(rule, label);
+    }
+    const points = running.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`);
+    line.setAttribute("d", `M${points.join("L")}`);
+    area.setAttribute("d", `M${x(0)},${y1}L${points.join("L")}L${x(n - 1)},${y1}Z`);
+    const unit = total === 1 ? totalEl.dataset.one : totalEl.dataset.many;
+    totalEl.textContent = total.toLocaleString("en-GB");
+    line.querySelector("title").textContent =
+      `${total.toLocaleString("en-GB")} ${unit} for the ${plural} shown`;
+  };
+  wrap.addEventListener("filter-change", redraw);
+  redraw();
+});
+
+// The totals above the papers chart also count only the works shown.
+document.querySelectorAll(".pub-stats").forEach((stats) => {
+  const wrap = stats.closest(".filter-wrap");
+  if (!wrap) return;
+  const items = [...wrap.querySelectorAll(".filter-item")];
+  // Full organisation names come from the used-by filter options.
+  const orgs = Object.fromEntries([...wrap.querySelectorAll('[data-filter-key="used"] option[data-full]')]
+    .map((option) => [option.value, option.dataset.full]));
+  const stat = (name) => stats.querySelector(`[data-stat="${name}"]`);
+  const fmt = (n) => n.toLocaleString("en-GB");
+  const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : many}`;
+  const update = () => {
+    const shown = items.filter((item) => !item.hidden);
+    const cites = shown.map((item) => Number(item.dataset.citations) || 0)
+      .sort((a, b) => b - a);
+    const used = shown.filter((item) => item.dataset.used);
+    // Listed in the filter's order, most used first.
+    const seen = new Set(used.flatMap((item) => item.dataset.used.split(" ")));
+    const names = Object.keys(orgs).filter((u) => seen.has(u));
+    const set = (name, text) => { const el = stat(name); if (el) el.textContent = text; };
+    set("works", plural(shown.length, "work", "works"));
+    set("citations", plural(cites.reduce((a, b) => a + b, 0), "citation", "citations"));
+    set("h-index", `h-index ${cites.filter((n, i) => n >= i + 1).length}`);
+    const link = stat("used");
+    if (link) {
+      link.hidden = used.length === 0;
+      link.textContent = `${plural(used.length, "work", "works")} used by ` +
+        plural(names.length, "organisation", "organisations");
+      link.title = names.map((u) => orgs[u] || u).join("; ");
+    }
+  };
+  wrap.addEventListener("filter-change", update);
+  update();
+});
+
+// Software tiles show their details in a pop-up. Keep it on screen for
+// tiles near the edge, and open it on tap for touch screens.
+document.querySelectorAll(".sw-tile").forEach((tile) => {
+  const pop = tile.querySelector(".sw-pop");
+  const place = () => {
+    tile.style.setProperty("--shift", "0px");
+    const box = pop.getBoundingClientRect();
+    const margin = 8;
+    let shift = 0;
+    if (box.right > window.innerWidth - margin) shift = window.innerWidth - margin - box.right;
+    if (box.left + shift < margin) shift = margin - box.left;
+    tile.style.setProperty("--shift", `${shift}px`);
+  };
+  tile.addEventListener("mouseenter", place);
+  tile.addEventListener("focusin", place);
+  tile.addEventListener("click", (e) => {
+    if (!e.target.closest("a")) tile.focus();
+  });
+});
+
+// Hide package logos that fail to load and show the initial instead.
+document.querySelectorAll("img.pkg-logo").forEach((img) => {
+  const swap = () => {
+    const blank = document.createElement("span");
+    blank.className = "pkg-logo blank";
+    blank.textContent = img.alt.charAt(0).toUpperCase();
+    img.replaceWith(blank);
+  };
+  if (img.complete && img.naturalWidth === 0) swap();
+  else img.addEventListener("error", swap);
+});
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/samabbott\.co\.uk");
+      const newWindowLabel = "(opens in a new tab)";
+      const newWindowNoteId = "quarto-ext-newwindow-label";
+      // Links reference one hidden label through aria-describedby, so the
+      // announcement never changes their accessible name.
+      var describeNewWindow = (link) => {
+        if (!window.document.getElementById(newWindowNoteId)) {
+          var newWindowNote = window.document.createElement("span");
+          newWindowNote.id = newWindowNoteId;
+          newWindowNote.hidden = true;
+          newWindowNote.textContent = newWindowLabel;
+          window.document.body.appendChild(newWindowNote);
+        }
+        var describedBy = (link.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+        if (!describedBy.includes(newWindowNoteId)) {
+          describedBy.push(newWindowNoteId);
+          link.setAttribute("aria-describedby", describedBy.join(" "));
+        }
+      }
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+            describeNewWindow(link);
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>If ever in Bristol let’s get a coffee.</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+<script src="site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

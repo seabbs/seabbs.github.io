@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Sam Abbott">
+<meta name="dcterms.date" content="2026-12-08">
+<meta name="description" content="A domain-specific language for discrete-time models built from recurrences and convolutions, with gradients comparable to or faster than robot-written ones, that aims to work well on both CPU and GPU. It is the first product of my robot factory, an experiment in how far agents can get with a clear contract, optimisation loops and guardrails, with me reviewing and steering.">
+
+<title>ComposableRecurrences.jl: Composable and differentiable recurrences and convolutions in Julia. – Sam Abbott</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../images/party-hat.jpg" rel="icon" type="image/jpeg">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-3218d7d29a29f08bc4fdf3802c3e3ca5.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-5e1f2c12698c704f18afa482b7415b92.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-12eef4c6f3bc740d72fbd7bfafa37e84.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-5e1f2c12698c704f18afa482b7415b92.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<meta property="og:title" content="ComposableRecurrences.jl: Composable and differentiable recurrences and convolutions in Julia. – Sam Abbott">
+<meta property="og:description" content="A domain-specific language for discrete-time models built from recurrences and convolutions, with gradients comparable to or faster than robot-written ones, that aims to work well on both CPU and GPU. It is the first product of my robot factory, an experiment in how far agents can get with a clear contract, optimisation loops and guardrails, with me reviewing and steering.">
+<meta property="og:image" content="https://samabbott.co.uk/posts/2026-12-08-composable-recurrences/benchmarks.png">
+<meta property="og:site_name" content="Sam Abbott">
+<meta property="og:image:height" content="1480">
+<meta property="og:image:width" content="2000">
+<meta name="twitter:title" content="ComposableRecurrences.jl: Composable and differentiable recurrences and convolutions in Julia. – Sam Abbott">
+<meta name="twitter:description" content="A domain-specific language for discrete-time models built from recurrences and convolutions, with gradients comparable to or faster than robot-written ones, that aims to work well on both CPU and GPU. It is the first product of my robot factory, an experiment in how far agents can get with a clear contract, optimisation loops and guardrails, with me reviewing and steering.">
+<meta name="twitter:image" content="https://samabbott.co.uk/posts/2026-12-08-composable-recurrences/benchmarks.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      refreshSafariScrollbar();
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../../images/party-hat.jpg" alt="Sam Abbott" class="navbar-logo light-content">
+    <img src="../../images/party-hat.jpg" alt="Sam Abbott" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Sam Abbott</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../research.html"> 
+<span class="menu-text">Research</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../software.html"> 
+<span class="menu-text">Software</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../analyses.html"> 
+<span class="menu-text">Analyses</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../talks.html"> 
+<span class="menu-text">Talks</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../teaching.html"> 
+<span class="menu-text">Teaching</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../posts.html"> 
+<span class="menu-text">Posts</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://scholar.google.co.uk/citations?user=GqZm90IAAAAJ"> <i class="bi bi-mortarboard" role="img" aria-label="Google Scholar">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/seabbs"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://bsky.app/profile/seabbs.bsky.social"> <i class="bi bi-bluesky" role="img" aria-label="Bluesky">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="mailto:contact@samabbott.co.uk"> <i class="bi bi-envelope" role="img" aria-label="Email">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="../../index.xml"> <i class="bi bi-rss" role="img" aria-label="Posts feed">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#worries-about-the-robots" id="toc-worries-about-the-robots" class="nav-link active" data-scroll-target="#worries-about-the-robots">Worries about the robots</a></li>
+  <li><a href="#rolling-out-of-the-robot-factory" id="toc-rolling-out-of-the-robot-factory" class="nav-link" data-scroll-target="#rolling-out-of-the-robot-factory">Rolling out of the robot factory</a></li>
+  <li><a href="#current-status-and-future-fun" id="toc-current-status-and-future-fun" class="nav-link" data-scroll-target="#current-status-and-future-fun">Current status and future fun</a></li>
+  <li><a href="#a-renewal-model-on-cpu-and-gpu" id="toc-a-renewal-model-on-cpu-and-gpu" class="nav-link" data-scroll-target="#a-renewal-model-on-cpu-and-gpu">A renewal model on CPU and GPU</a></li>
+  <li><a href="#benchmarking-the-model" id="toc-benchmarking-the-model" class="nav-link" data-scroll-target="#benchmarking-the-model">Benchmarking the model</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">ComposableRecurrences.jl: Composable and differentiable recurrences and convolutions in Julia.</h1>
+</div>
+
+<div>
+  <div class="description">
+    <p>A domain-specific language for discrete-time models built from recurrences and convolutions, with gradients comparable to or faster than robot-written ones, that aims to work well on both CPU and GPU. It is the first product of my robot factory, an experiment in how far agents can get with a clear contract, optimisation loops and guardrails, with me reviewing and steering.</p>
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p><a href="https://samabbott.co.uk">Sam Abbott</a> </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 8, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><em>Also posted on the <a href="https://epiaware.org/news/posts/2026-12-08-composable-recurrences/">EpiAware news page</a>.</em></p>
+<p>I just released version 0.2.0 of <a href="https://composablerecurrences.epiaware.org/dev/"><code>ComposableRecurrences.jl</code></a>, which is now the second “ready for use” package in the Epiaware ecosystem (with the first being <code>CensoredDistributions.jl</code>). In this package I am aiming for an expression language for writing discrete-time models that contain recurrence (i.e.&nbsp;renewal <span class="citation" data-cites="Fraser2007">(<a href="#ref-Fraser2007" role="doc-biblioref">Fraser 2007</a>)</span>) and convolution (think delays <span class="citation" data-cites="Gostic2020 Charniga2024">(<a href="#ref-Gostic2020" role="doc-biblioref">Gostic et al. 2020</a>; <a href="#ref-Charniga2024" role="doc-biblioref">Charniga et al. 2024</a>)</span>) operators. These may be modified by things like depletion, or operate over multiple strata with mixing (i.e.&nbsp;contact matrices). Other common operators, like going from a vector to a matrix of reports via a delay (think <a href="https://composablerecurrences.epiaware.org/dev/tutorials/delays-and-reporting/nowcasting">nowcasting</a>), are also supported. The aim is to build a fast, concise middle layer that can be used in different applications, including higher-level tools such as <code>ComposableTuringIDModels.jl</code> and <code>ComposedDistributions.jl</code>.</p>
+<p>Using <code>ComposableRecurrences.jl</code>, we can express a lot of complex models using modular components. This includes the models in many tools for estimating the reproduction number, such as <a href="https://github.com/mrc-ide/EpiEstim">EpiEstim</a> <span class="citation" data-cites="Cori2013">(<a href="#ref-Cori2013" role="doc-biblioref">Cori et al. 2013</a>)</span>, our own <a href="https://epiforecasts.io/EpiNow2/">EpiNow2</a> <span class="citation" data-cites="Abbott2020 EpiNow2">(<a href="#ref-Abbott2020" role="doc-biblioref">Abbott et al. 2020</a>; <a href="#ref-EpiNow2" role="doc-biblioref">Abbott, Hellewell, et al. 2026</a>)</span>, epidemia <span class="citation" data-cites="Scott2021">(<a href="#ref-Scott2021" role="doc-biblioref">Scott et al. 2021</a>)</span>, estimateR <span class="citation" data-cites="Huisman2022">(<a href="#ref-Huisman2022" role="doc-biblioref">Huisman et al. 2022</a>)</span>, EpiLPS <span class="citation" data-cites="Gressani2022">(<a href="#ref-Gressani2022" role="doc-biblioref">Gressani et al. 2022</a>)</span> and rtestim <span class="citation" data-cites="Liu2024">(<a href="#ref-Liu2024" role="doc-biblioref">Liu et al. 2024</a>)</span>, in wastewater tools such as <a href="https://adrian-lison.github.io/EpiSewer/">EpiSewer</a> <span class="citation" data-cites="Lison2024EpiSewer">(<a href="#ref-Lison2024EpiSewer" role="doc-biblioref">Lison 2024</a>)</span>, and in nowcasting tools such as surveillance <span class="citation" data-cites="Hohle2014">(<a href="#ref-Hohle2014" role="doc-biblioref">Höhle and Heiden 2014</a>)</span>, NobBS <span class="citation" data-cites="McGough2020">(<a href="#ref-McGough2020" role="doc-biblioref">McGough et al. 2020</a>)</span>, the approach of Günther et al. <span class="citation" data-cites="Gunther2021">(<a href="#ref-Gunther2021" role="doc-biblioref">Günther et al. 2021</a>)</span> and our <a href="https://package.epinowcast.org">epinowcast</a> <span class="citation" data-cites="epinowcast Lison2024">(<a href="#ref-epinowcast" role="doc-biblioref">Abbott, Lison, et al. 2026</a>; <a href="#ref-Lison2024" role="doc-biblioref">Lison et al. 2024</a>)</span>. I hope that having a single expression language, as well as very performant implementations, will also make it easier to follow a <a href="https://samabbott.co.uk/a-workflow-for-infectious-disease-modelling/">modular Bayesian workflow</a> <span class="citation" data-cites="Gelman2020 Abbott2026workflow">(<a href="#ref-Gelman2020" role="doc-biblioref">Gelman et al. 2020</a>; <a href="#ref-Abbott2026workflow" role="doc-biblioref">Abbott, Li, et al. 2026</a>)</span>.</p>
+<section id="worries-about-the-robots" class="level2">
+<h2 class="anchored" data-anchor-id="worries-about-the-robots">Worries about the robots</h2>
+<p>A recent worry of mine, as someone that loves modular implementations, is that recent advances in large language models (LLMs) that allow them to be very good at writing custom adjoints for automatic differentiation (AD) systems will make it very hard for modular or composable code to compete, as a one-shot LLM adjoint is usually so performant. I have been doing this a lot myself, for example custom adjoints for the delay convolution and renewal equation <a href="https://github.com/epiforecasts/EpiNow2/pull/1561">in EpiNow2</a>, closed-form gradients <a href="https://github.com/epinowcast/primarycensored/pull/427">in primarycensored</a>, and hand-written Mooncake rules for the convolution and renewal kernels <a href="https://github.com/epiforecasts/BVDOutbreakSize/pull/810">in an older version of BVDOutbreakSize</a>.</p>
+<p>The PyTorch developers <a href="https://docs.pytorch.org/devlogs/compiler/2026-07-25-pytorch-a-reference-language/">make a related point</a>, that PyTorch now plays a dual role as both the reference language and the implementation language. I think our modular tools can play the same role, and I hope they can still be performant enough for many use cases. Matching or beating custom adjoints across many example models was therefore a major focus of this project. I wanted to do that across different AD backends, including <a href="https://github.com/JuliaDiff/ForwardDiff.jl">ForwardDiff</a>, <a href="https://github.com/chalk-lab/Mooncake.jl">Mooncake</a>, <a href="https://enzyme.mit.edu/julia/">Enzyme</a> <span class="citation" data-cites="Moses2020">(<a href="#ref-Moses2020" role="doc-biblioref">Moses and Churavy 2020</a>)</span> and Reactant.</p>
+</section>
+<section id="rolling-out-of-the-robot-factory" class="level2">
+<h2 class="anchored" data-anchor-id="rolling-out-of-the-robot-factory">Rolling out of the robot factory</h2>
+<p>This package is the first product of my robot factory, by which I mean what Ethan Mollick calls a <a href="https://www.oneusefulthing.org/p/the-organizational-ai-gap">twilight factory</a>, where agents do the work and stop for a person at set points. I talked about this in <a href="https://samabbott.co.uk/MunsterHowILLM/">my recent talks in Münster</a>. I managed it mostly from my phone whilst taking a series of trains from northern to southern Japan.</p>
+<p>I set up the <a href="https://github.com/EpiAware/ComposableRecurrences.jl/pull/24">API contract</a> and the optimisation loops (to <a href="https://github.com/EpiAware/ComposableRecurrences.jl/issues/54">match or beat a hand-written loop</a> on every backend, and to <a href="https://github.com/EpiAware/ComposableRecurrences.jl/issues/16">keep only the custom adjoints that earn their place</a>) before I left, and then reviewed and iterated on it over the last month. To do this I used an Anthropic Ultra subscription (for which I pay out of my own pocket :() with a single cloud agent that I interacted with, which was instructed to spin up others as needed. They had instructions to use test-driven development (TDD) and to follow a GitHub review workflow, where my independent <a href="https://github.com/apps/seabbs-review-bot">seabbs-review-bot</a> reviewed their pull requests following <a href="https://github.com/seabbs/dotfiles/blob/main/scripts/review-bot.sh">its own prompt</a>. The <a href="https://github.com/seabbs/dotfiles/blob/main/cloud/prompts/bot-worker.md">cloud agent’s instructions</a>, my <a href="https://github.com/seabbs/dotfiles">setup</a> and the <a href="https://github.com/seabbs/skills">skills</a> the agents load are all public.</p>
+<p>Part of making sure this package was interoperable and widely usable was getting the same model code to run well on both CPU and GPU. That was another optimisation loop, covering both the forward pass and the gradients. I expect adapting model code for different backends to be a common use of LLMs, so I wanted a concise, modular API that both people and agents could understand and use easily.</p>
+<p>Once the performance work was done, I started a separate review loop for the API and docs. I spent some time working through the docs and package code complaining about the API, inconsistencies, a lack of elegance in the design and a general lack of good vibes. The agents then worked on ironing out these issues without impacting performance.</p>
+<p>This essentially seems to have (somewhat) worked, as the <a href="https://composablerecurrences.epiaware.org/dev/benchmarks/performance">performance page</a> shows. It’s hard to know how well this will generalise to new combinations of model components as they come up (as we’ll see below), but hopefully the robots can get there with more rounds of optimisation. Unfortunately, targeting multiple backends added quite a bit of complexity, as many required custom workarounds. We had to do it because Julia’s AD ecosystem is still quite fragmented. Several projects show promise, but so far none has consistently given us both the reliability and speed we need in the settings we care about most.</p>
+<p>Getting Enzyme and Reactant working in particular took some careful code crafting (and by carefully, I mean the burning of many tokens). The robots have reported <a href="https://github.com/EpiAware/ComposableRecurrences.jl/issues">potential bugs across the backends</a>, and even in Julia itself. Or so they claim. As many people probably know by now, robots do like a spurious issue.</p>
+<p>My limited access to GPUs has made this harder to build and test. So far, independent strata run in one GPU kernel, the package’s own gradient rules run on GPU arrays, and <a href="https://github.com/EnzymeAD/Reactant.jl">Reactant</a> can compile the package’s operators and their gradients. There is definitely still work to do here, especially on GPU, but I think the overall approach is likely to succeed.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="recurrences-japan.png" class="recurrences-map img-fluid figure-img" style="width:65.0%" alt="A map of Japan with a dashed line along the main rail corridor from Sapporo in the north to Nagasaki in the south west. An inset gives changes merged each day from 30 September to 28 October 2026, Japan time. Weekday bars from 4 to 26 October are teal, for agents running in the cloud, at between 2 and 22 changes a day. Weekends have none."></p>
+<figcaption>Changes merged into ComposableRecurrences.jl each day of the trip, from Sapporo to Nagasaki. Most were made by agents running in the cloud, with none at weekends.</figcaption>
+</figure>
+</div>
+<style>
+.recurrences-figure {
+  max-width: 920px;
+  margin-inline: auto;
+}
+
+.recurrences-map {
+  max-width: 560px;
+}
+
+body.quarto-dark img.recurrences-map {
+  filter: invert(92%) hue-rotate(180deg);
+}
+</style>
+<p>The package is also an experiment in using guardrails to improve the output that LLMs produce. I am doing this with a template package, <a href="https://epiawarepackagetools.epiaware.org/dev/">EpiAwarePackageTools.jl</a>, which maps out what I want a package to look like. It sets up quality tests that aim to reproduce CRAN-like checks in Julia, tests every gradient against ForwardDiff on every AD backend, and benchmarks the gradients so a slow-down shows up in review. None of this is well supported in Julia at the moment, outside the great work in <a href="https://github.com/JuliaDiff/DifferentiationInterface.jl">DifferentiationInterfaceTest</a> by Guillaume Dalle and Adrian Hill <span class="citation" data-cites="Dalle2025">(<a href="#ref-Dalle2025" role="doc-biblioref">Dalle and Hill 2025</a>)</span>. It also contains a strict setup for documentation as well as writing style guides and injects an agent file into packages with links to these resources.</p>
+<p>The idea for <a href="https://epiaware.org">EpiAware</a> is to have the robots apply this template to a series of packages and propose updates to the template, which I manage. These will then automatically roll out to the rest of the ecosystem.</p>
+</section>
+<section id="current-status-and-future-fun" class="level2">
+<h2 class="anchored" data-anchor-id="current-status-and-future-fun">Current status and future fun</h2>
+<p>The product of the factory is something that a few years ago I would certainly have said looks very good. We have the extensive documentation people are likely familiar with from slop code along with a large set of functions. Hopefully beneath this, potentially now quite off-putting surface, we have something a little better than that. I think the public API is fairly nice, concise and clear and it looks like the package template approach has resulted in more consistent and less dense documentation. The template’s benchmarking and testing setup for both Julia and AD code also appears to have really helped and I mostly believe the performance claims. As ever with robots, this could all actually be a dream.</p>
+<p>It definitely remains to be seen how generalisable this solution is, how good the API will prove to be, and if even with all this effort we can stay ahead of just slopping out model code with an LLM on the fly in terms of raw performance for a custom problem. Even if we don’t, though, I think having clear expression languages for domain problems will remain useful, even if it is only so we can spend fewer tokens, feel just a tiny bit more in control and have something to test our production slop against.</p>
+<p>We now use <code>ComposableRecurrences.jl</code> for our Ebola <a href="https://epiforecasts.io/BVDOutbreakSize/stable/">outbreak size modelling</a> (<a href="https://github.com/epiforecasts/BVDOutbreakSize/pull/1152">the port</a>) and as the backend for <a href="https://composableturingidmodels.epiaware.org/dev/"><code>ComposableTuringIDModels.jl</code></a>. In our <a href="https://composablerecurrences.epiaware.org/dev/tutorials/backend-case-study">Bundibugyo virus outbreak model</a>, it replaced loops with hand-written Mooncake rules, making the model run significantly faster and leaving me with less custom gradient code to worry about. We have really struggled to get Enzyme working for this model, so hopefully switching to <code>ComposableRecurrences.jl</code> will make that possible. I also plan to use it as the deterministic backend for <a href="https://github.com/EpiAware/ComposedDistributions.jl"><code>ComposedDistributions.jl</code></a> and other projects. I am very keen to hear if people have other uses or any feedback in general.</p>
+<p>There are a bunch of docs and I am still thinking about managing that. Of particular interest I think is <a href="https://composablerecurrences.epiaware.org/dev/tutorials/getting-started/three-towns">three towns, step by step</a>, which builds up a renewal model of three towns with travel between them, depletion in each and a reporting delay. The <a href="https://composablerecurrences.epiaware.org/dev/tutorials/forecasting-and-fitting/particle-filter">particle filter</a> (SMC <span class="citation" data-cites="Gordon1993 Andrieu2010">(<a href="#ref-Gordon1993" role="doc-biblioref">Gordon et al. 1993</a>; <a href="#ref-Andrieu2010" role="doc-biblioref">Andrieu et al. 2010</a>)</span>) tutorial shows the optimisations for working with GPUs. Finally, we can reproduce EpiEstim-like modelling with <a href="https://composablerecurrences.epiaware.org/dev/tutorials/forecasting-and-fitting/conjugate-reproduction-number">conjugate updates</a> and compose it to add mixing regions, a changing generation interval, imported cases and depletion, as well as <a href="https://composablerecurrences.epiaware.org/dev/tutorials/forecasting-and-fitting/overdispersed-reproduction-number">overdispersed counts</a> <span class="citation" data-cites="Nemcova2026">(<a href="#ref-Nemcova2026" role="doc-biblioref">Němcová et al. 2026</a>)</span>.</p>
+<p>We can of course use these models with the rest of the Julia ecosystem. Something I am particularly excited about is writing models in <a href="https://juliabayes.org/Wren.jl/">Wren.jl</a>, from the fledgling <a href="https://juliabayes.org/">JuliaBayes</a> community (who are looking for users and contributors). Wren has first-class support for Enzyme and Reactant, so combined with <code>ComposableRecurrences.jl</code> this should (hopefully) allow very performant Bayesian inference for the kinds of models the package supports.</p>
+</section>
+<section id="a-renewal-model-on-cpu-and-gpu" class="level2">
+<h2 class="anchored" data-anchor-id="a-renewal-model-on-cpu-and-gpu">A renewal model on CPU and GPU</h2>
+<p>We’ll use a renewal model over many strata, with a reproduction number driven by an AR(1) process, mixing between strata, imported infections, depletion, a reporting delay that changes over time, and ascertainment that varies by stratum. It’s a fairly involved model that would normally take a while to express and longer still to make fast.</p>
+<p>For strata <span class="math inline">\(i = 1, \dots, S\)</span> on days <span class="math inline">\(t = 1, \dots, T\)</span> the model is</p>
+<p><span class="math display">\[
+\begin{aligned}
+z_{t,i} &amp;= \phi \, z_{t-1,i} + \epsilon_{t,i}, \qquad \epsilon_{t,i} \sim \operatorname{Normal}(0, \sigma), \qquad z_{0,i} = z_0, \qquad R_{t,i} = \exp(z_{t,i}), \\
+I_{t,i} &amp;= I_0 \, p_i \, e^{r t}, \qquad t = 1 - L, \dots, 0, \\
+v_{t,i} &amp;= R_{t,i} \sum_{j=1}^{S} K_{ij} \sum_{l=1}^{L} g_{l,t} \, I_{t-l,j} + \iota_{t,i}, \\
+I_{t,i} &amp;= U_{t-1,i} \big(1 - e^{-v_{t,i} / N_i}\big), \qquad U_{t,i} = U_{t-1,i} \, e^{-v_{t,i} / N_i}, \qquad U_{0,i} = N_i, \\
+\mu_{t,i} &amp;= \rho_i \sum_{d=0}^{\min(D,t-1)} w_{d,t-d} \, I_{t-d,i}, \\
+C_{t,i} &amp;\sim \operatorname{Poisson}(\mu_{t,i}).
+\end{aligned}
+\]</span></p>
+<p>Here <span class="math inline">\(z_{t,i}\)</span> is the log reproduction number, an AR(1) process with coefficient <span class="math inline">\(\phi\)</span> starting from <span class="math inline">\(z_0\)</span>, and <span class="math inline">\(R_{t,i}\)</span> the reproduction number. Infections before day 1 grow at the rate <span class="math inline">\(r\)</span> and with the profile across strata <span class="math inline">\(p_i\)</span> that the renewal implies for <span class="math inline">\(R = e^{z_0}\)</span>. The generation interval <span class="math inline">\(g_{l,t}\)</span> changes over time, <span class="math inline">\(K_{ij}\)</span> is a contact matrix that mixes the strata <span class="citation" data-cites="Mossong2008">(<a href="#ref-Mossong2008" role="doc-biblioref">Mossong et al. 2008</a>)</span> and <span class="math inline">\(\iota_{t,i}\)</span> are imported infections. The value <span class="math inline">\(v_{t,i}\)</span> is the number of new infections before depletion, <span class="math inline">\(I_{t,i}\)</span> the infections, <span class="math inline">\(U_{t,i}\)</span> the susceptible population and <span class="math inline">\(N_i\)</span> the population of stratum <span class="math inline">\(i\)</span>, with depletion as in Bhatt et al. <span class="citation" data-cites="Bhatt2023">(<a href="#ref-Bhatt2023" role="doc-biblioref">Bhatt et al. 2023</a>)</span>.</p>
+<p>A share <span class="math inline">\(\rho_i\)</span> of infections in each stratum is reported, with a delay <span class="math inline">\(w_{d,t}\)</span> from infection to report that changes over time, giving expected reports <span class="math inline">\(\mu_{t,i}\)</span> and reports <span class="math inline">\(C_{t,i}\)</span>. The seed starts the renewal, and infections from day 1 onward contribute to the reports.</p>
+<p>We can start by specifying the model inputs. The <code>TimeVarying</code> operator in <code>ComposableRecurrences.jl</code> lets us give the generation interval and reporting delay different distributions before and after a change point.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">ComposableRecurrences</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">ComposableRecurrences</span>: Depletion, Primary, delay_masses,</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    exponential_history, growth, pressure</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">CensoredDistributions</span>, <span class="bu">Distributions</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Inputs: a generation interval and a reporting delay that both shorten on</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># `change_day`, contacts that mostly stay within a stratum, each stratum's</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co"># population, imported infections and the share of infections reported.</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">model_inputs</span>(strata, days; change_day <span class="op">=</span> <span class="fl">50</span>, max_delay <span class="op">=</span> <span class="fl">14</span>)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="co"># A generation interval starts at lag 1, so drop the lag 0 mass.</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    generation_interval <span class="op">=</span> <span class="fu">TimeVarying</span>([</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>        <span class="fl">1</span> <span class="op">=&gt;</span> <span class="fu">delay_masses</span>(<span class="fu">Gamma</span>(<span class="fl">4</span>, <span class="fl">1.25</span>), <span class="fl">11</span>)[<span class="fl">2</span><span class="op">:</span><span class="kw">end</span>],</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>        change_day <span class="op">=&gt;</span> <span class="fu">delay_masses</span>(<span class="fu">Gamma</span>(<span class="fl">4</span>, <span class="fl">0.75</span>), <span class="fl">11</span>)[<span class="fl">2</span><span class="op">:</span><span class="kw">end</span>],</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    ])</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    contacts <span class="op">=</span> [<span class="fl">0.9</span> <span class="op">*</span> (i <span class="op">==</span> j) <span class="op">+</span> <span class="fl">0.1</span> <span class="op">/</span> strata for i <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span>strata, j <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span>strata]</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    population <span class="op">=</span> <span class="fu">fill</span>(<span class="fl">2.0e4</span>, strata)</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    reporting_delay <span class="op">=</span> <span class="fu">TimeVarying</span>([</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>        <span class="fl">1</span> <span class="op">=&gt;</span> <span class="fu">delay_masses</span>(<span class="fu">LogNormal</span>(<span class="fl">1.5</span>, <span class="fl">0.5</span>), max_delay <span class="op">+</span> <span class="fl">1</span>),</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>        change_day <span class="op">=&gt;</span> <span class="fu">delay_masses</span>(<span class="fu">LogNormal</span>(<span class="fl">1.0</span>, <span class="fl">0.5</span>), max_delay <span class="op">+</span> <span class="fl">1</span>),</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    ], <span class="fu">Primary</span>())</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    imports <span class="op">=</span> [t <span class="op">%</span> <span class="fl">7</span> <span class="op">==</span> <span class="fl">0</span> ? <span class="fl">2.0</span> <span class="op">:</span> <span class="fl">0.0</span> for _ <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span>strata, t <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span>days]</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    ascertainment <span class="op">=</span> [<span class="fl">0.2</span> <span class="op">+</span> <span class="fl">0.3</span> <span class="op">*</span> (i <span class="op">-</span> <span class="fl">1</span>) <span class="op">/</span> <span class="fu">max</span>(strata <span class="op">-</span> <span class="fl">1</span>, <span class="fl">1</span>)</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>        for i <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span>strata, _ <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span>days]</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (;</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>        generation_interval, generation_lags <span class="op">=</span> <span class="fl">10</span>, contacts, population,</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>        reporting_delay, imports, ascertainment,</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>        initial_infections <span class="op">=</span> <span class="fl">20.0</span> <span class="op">*</span> strata,</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>With those inputs, we can define the model by composing operators from <code>ComposableRecurrences.jl</code>. A recurrence updates the reproduction number, a renewal with mixing and depletion generates infections, and a convolution applies the reporting delay. Ascertainment scales the resulting expected reports.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># The model: a renewal with mixing between strata and depletion, then a</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co"># reporting delay that changes over time.</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">build_model</span>(inputs)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    renewal <span class="op">=</span> <span class="fu">Recurrence</span>(</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>        inputs.generation_interval; coupling <span class="op">=</span> inputs.contacts,</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>        modifiers <span class="op">=</span> (<span class="fu">Depletion</span>(<span class="fu">PerStratum</span>(inputs.population)),),</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    delay <span class="op">=</span> <span class="fu">Convolution</span>(inputs.reporting_delay)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (; inputs<span class="op">...</span>, renewal, delay)</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="co"># The log reproduction number of each stratum as an AR(1) process.</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">ar1_log_R</span>(params, ar <span class="op">=</span> <span class="fu">Recurrence</span>([params.ar_coefficient]))</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="fu">ar</span>(; history <span class="op">=</span> params.initial_log_R, add <span class="op">=</span> params.innovations)</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="co"># Infections seeded on the growth path of the initial reproduction number.</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">seed_infections</span>(params, model)</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>    rate, profile <span class="op">=</span> <span class="fu">growth</span>(model.renewal, <span class="fu">exp</span>.(params.initial_log_R))</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="fu">exponential_history</span>(</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>        model.initial_infections <span class="op">.*</span> profile, rate, model.generation_lags</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a><span class="co"># Run the model: the reproduction number, infections and expected reports.</span></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">run_model</span>(params, model; ar <span class="op">=</span> <span class="fu">Recurrence</span>([params.ar_coefficient]),</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>        seed <span class="op">=</span> <span class="fu">seed_infections</span>(params, model))</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>    log_R <span class="op">=</span> <span class="fu">ar1_log_R</span>(params, ar)</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>    infections <span class="op">=</span> model.<span class="fu">renewal</span>(</span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>        <span class="fu">exp</span>.(log_R); history <span class="op">=</span> seed, add <span class="op">=</span> model.imports</span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>    expected <span class="op">=</span> model.<span class="fu">delay</span>(infections; gain <span class="op">=</span> model.ascertainment)</span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (; log_R, seed, infections, expected)</span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a><span class="co"># Poisson log likelihood of the reports, up to a constant.</span></span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">loglik</span>(params, model, reports; kwargs<span class="op">...</span>)</span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>    expected <span class="op">=</span> <span class="fu">run_model</span>(params, model; kwargs<span class="op">...</span>).expected</span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="fu">sum</span>(reports <span class="op">.*</span> <span class="fu">log</span>.(expected) <span class="op">.-</span> expected)</span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>We can take one draw from the model and plot the reproduction number, infections and reports in each stratum.</p>
+<details>
+<summary>
+Code for the draw and the figure
+</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">include</span>(<span class="st">"theme.jl"</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">Random</span>, <span class="bu">AlgebraOfGraphics</span>, <span class="bu">DataFrames</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"># One draw from the model for four strata over 100 days.</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>strata, days <span class="op">=</span> <span class="fl">4</span>, <span class="fl">100</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> <span class="fu">build_model</span>(<span class="fu">model_inputs</span>(strata, days))</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> <span class="fu">Xoshiro</span>(<span class="fl">3</span>)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>params <span class="op">=</span> (;</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    innovations <span class="op">=</span> <span class="fl">0.06</span> <span class="op">.*</span> <span class="fu">randn</span>(rng, strata, days),</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    ar_coefficient <span class="op">=</span> <span class="fl">0.9</span>, initial_log_R <span class="op">=</span> <span class="fu">fill</span>(<span class="fl">0.2</span>, strata, <span class="fl">1</span>),</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>run <span class="op">=</span> <span class="fu">run_model</span>(params, model)</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Apportion infections after depletion by the contributions of local</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="co"># transmission and imports to the pressure before depletion.</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>from_earlier <span class="op">=</span> <span class="fu">pressure</span>(model.renewal, run.infections; history <span class="op">=</span> run.seed)</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>instantaneous_R <span class="op">=</span> <span class="fu">exp</span>.(run.log_R)</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>potential_infections <span class="op">=</span> instantaneous_R <span class="op">.*</span> from_earlier <span class="op">.+</span> model.imports</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>effective_R <span class="op">=</span> instantaneous_R <span class="op">.*</span> (run.infections <span class="op">./</span> potential_infections)</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>reports <span class="op">=</span> <span class="fu">rand</span>.(rng, <span class="fu">Poisson</span>.(run.expected))</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a><span class="co"># Put all series in long form, with a panel for each measure and stratum.</span></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>stratum_labels <span class="op">=</span> [<span class="st">"Stratum </span><span class="sc">$</span>i<span class="st">"</span> for i <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span>strata]</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>measures <span class="op">=</span> (<span class="st">"Reproduction number"</span>, <span class="st">"Infections"</span>, <span class="st">"Reports"</span>)</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">series_data</span>(measure, series, values)</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="fu">DataFrame</span>(</span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>        day <span class="op">=</span> <span class="fu">repeat</span>(<span class="fl">1</span><span class="op">:</span>days; inner <span class="op">=</span> strata),</span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>        stratum <span class="op">=</span> <span class="fu">repeat</span>(stratum_labels, days),</span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>        measure <span class="op">=</span> <span class="fu">fill</span>(measure, strata <span class="op">*</span> days),</span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>        series <span class="op">=</span> <span class="fu">fill</span>(series, strata <span class="op">*</span> days),</span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>        value <span class="op">=</span> <span class="fu">vec</span>(values),</span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>paths <span class="op">=</span> <span class="fu">vcat</span>(</span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>    <span class="fu">series_data</span>(<span class="st">"Reproduction number"</span>, <span class="st">"Instantaneous"</span>, instantaneous_R),</span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>    <span class="fu">series_data</span>(<span class="st">"Reproduction number"</span>, <span class="st">"Effective (adjusted for depletion)"</span>, effective_R),</span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>    <span class="fu">series_data</span>(<span class="st">"Reports"</span>, <span class="st">"Expected reports"</span>, run.expected),</span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a>infections <span class="op">=</span> <span class="fu">series_data</span>(<span class="st">"Infections"</span>, <span class="st">"Infections"</span>, run.infections)</span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a>observed <span class="op">=</span> <span class="fu">series_data</span>(<span class="st">"Reports"</span>, <span class="st">"Reports"</span>, reports)</span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a>threshold <span class="op">=</span> <span class="fu">DataFrame</span>(stratum <span class="op">=</span> stratum_labels, measure <span class="op">=</span> <span class="st">"Reproduction number"</span>, value <span class="op">=</span> <span class="fl">1</span>)</span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a>panels <span class="op">=</span> <span class="fu">mapping</span>(row <span class="op">=</span> <span class="op">:</span>measure <span class="op">=&gt;</span> <span class="fu">sorter</span>(measures<span class="op">...</span>), col <span class="op">=</span> <span class="op">:</span>stratum)</span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a>position <span class="op">=</span> <span class="fu">mapping</span>(<span class="op">:</span>day <span class="op">=&gt;</span> <span class="st">"Day"</span>, <span class="op">:</span>value <span class="op">=&gt;</span> <span class="st">""</span>)</span>
+<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a>colour <span class="op">=</span> <span class="fu">mapping</span>(color <span class="op">=</span> <span class="op">:</span>series <span class="op">=&gt;</span> <span class="st">""</span>)</span>
+<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a>layers <span class="op">=</span> panels <span class="op">*</span> (</span>
+<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1"></a>    <span class="fu">data</span>(threshold) <span class="op">*</span> <span class="fu">mapping</span>(<span class="op">:</span>value <span class="op">=&gt;</span> <span class="st">""</span>) <span class="op">*</span> <span class="fu">visual</span>(HLines; color <span class="op">=</span> (ink, <span class="fl">0.3</span>), linestyle <span class="op">=</span> <span class="op">:</span>dash) <span class="op">+</span></span>
+<span id="cb3-48"><a href="#cb3-48" aria-hidden="true" tabindex="-1"></a>    <span class="fu">data</span>(infections) <span class="op">*</span> position <span class="op">*</span> <span class="fu">visual</span>(Lines; color <span class="op">=</span> brick) <span class="op">+</span></span>
+<span id="cb3-49"><a href="#cb3-49" aria-hidden="true" tabindex="-1"></a>    <span class="fu">data</span>(paths) <span class="op">*</span> position <span class="op">*</span> colour <span class="op">*</span> <span class="fu">visual</span>(Lines) <span class="op">+</span></span>
+<span id="cb3-50"><a href="#cb3-50" aria-hidden="true" tabindex="-1"></a>    <span class="fu">data</span>(observed) <span class="op">*</span> position <span class="op">*</span> colour <span class="op">*</span> <span class="fu">visual</span>(Scatter; markersize <span class="op">=</span> <span class="fl">5</span>)</span>
+<span id="cb3-51"><a href="#cb3-51" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-52"><a href="#cb3-52" aria-hidden="true" tabindex="-1"></a>palette <span class="op">=</span> [</span>
+<span id="cb3-53"><a href="#cb3-53" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Instantaneous"</span> <span class="op">=&gt;</span> (slate, <span class="fl">0.45</span>),</span>
+<span id="cb3-54"><a href="#cb3-54" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Effective (adjusted for depletion)"</span> <span class="op">=&gt;</span> slate,</span>
+<span id="cb3-55"><a href="#cb3-55" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Expected reports"</span> <span class="op">=&gt;</span> (ink, <span class="fl">0.45</span>),</span>
+<span id="cb3-56"><a href="#cb3-56" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Reports"</span> <span class="op">=&gt;</span> teal,</span>
+<span id="cb3-57"><a href="#cb3-57" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb3-58"><a href="#cb3-58" aria-hidden="true" tabindex="-1"></a>figure <span class="op">=</span> <span class="fu">draw</span>(layers, <span class="fu">scales</span>(Color <span class="op">=</span> (; palette, categories <span class="op">=</span> <span class="fu">first</span>.(palette)));</span>
+<span id="cb3-59"><a href="#cb3-59" aria-hidden="true" tabindex="-1"></a>    figure <span class="op">=</span> (; size <span class="op">=</span> (<span class="fl">960</span>, <span class="fl">640</span>)),</span>
+<span id="cb3-60"><a href="#cb3-60" aria-hidden="true" tabindex="-1"></a>    axis <span class="op">=</span> (; xticks <span class="op">=</span> [<span class="fl">1</span>, <span class="fl">50</span>, <span class="fl">100</span>]),</span>
+<span id="cb3-61"><a href="#cb3-61" aria-hidden="true" tabindex="-1"></a>    facet <span class="op">=</span> (; linkxaxes <span class="op">=</span> <span class="op">:</span>all, linkyaxes <span class="op">=</span> <span class="op">:</span>rowwise),</span>
+<span id="cb3-62"><a href="#cb3-62" aria-hidden="true" tabindex="-1"></a>    legend <span class="op">=</span> (; position <span class="op">=</span> <span class="op">:</span>bottom, framevisible <span class="op">=</span> <span class="cn">false</span>))</span>
+<span id="cb3-63"><a href="#cb3-63" aria-hidden="true" tabindex="-1"></a><span class="fu">save_figure</span>(<span class="st">"draw"</span>, figure)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<p>Each stratum has its own path for the reproduction number. The contact matrix lets infections in one stratum seed the others, and imports add infections from outside the modelled strata. For the effective reproduction number in the figure, we scale <span class="math inline">\(R_{t,i}\)</span> by <span class="math inline">\(I_{t,i}/v_{t,i}\)</span>, the fraction of potential infections that occur after depletion.</p>
+<div class="recurrences-figure light-content">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="draw-light.svg" class="img-fluid figure-img" style="width:100.0%"></p>
+<figcaption>One draw from the model for four strata (columns). The top row shows the instantaneous reproduction number and the effective reproduction number after depletion, the middle row infections, and the bottom row expected reports (line) and reports drawn from them (points).</figcaption>
+</figure>
+</div>
+</div>
+<div class="recurrences-figure dark-content">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="draw-dark.svg" class="img-fluid figure-img" style="width:100.0%"></p>
+<figcaption>One draw from the model for four strata (columns). The top row shows the instantaneous reproduction number and the effective reproduction number after depletion, the middle row infections, and the bottom row expected reports (line) and reports drawn from them (points).</figcaption>
+</figure>
+</div>
+</div>
+</section>
+<section id="benchmarking-the-model" class="level2">
+<h2 class="anchored" data-anchor-id="benchmarking-the-model">Benchmarking the model</h2>
+<p>We can now time the log likelihood and its gradient with respect to the AR(1) innovations, starting with 100 days of data and varying the number of strata. I gave the robots another optimisation loop for this model, using the <a href="https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-08-composable-recurrences/bench/handwritten.jl#L34">robot-written loop for the log likelihood</a> and the separate <a href="https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-08-composable-recurrences/bench/handwritten.jl#L84">robot-written gradient</a> as CPU baselines. I ran the CPU and Metal benchmarks on a MacBook Pro with an Apple M4 Max, a 16-core CPU (12 performance and 4 efficiency cores), a 40-core GPU and 64 GB of unified memory. I ran the CUDA benchmarks on my 8 GB NVIDIA GeForce RTX 2070, a card from <a href="https://www.nvidia.com/en-us/geforce/news/geforce-rtx-2070-reviews/">2018</a> (so very old and rubbish). Both machines used Julia 1.13.4.</p>
+<details>
+<summary>
+Boring details
+</summary>
+<blockquote class="blockquote">
+<p>The robots managed this benchmark with minimal oversight from me, so sorry if it’s crazy!</p>
+</blockquote>
+<p>The <a href="https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-08-composable-recurrences/bench/run.jl">benchmark runner</a> builds the model above and uses the same backend functions for the ForwardDiff checks and timings. The forward runs share the same inputs, including the precomputed infection history. We report the fastest call after warm-up, with inputs already on the device. Compilation time varies across backends and model sizes. We focus on repeated evaluations, so the timings exclude compilation and setup.</p>
+<p>The CPU threading and GPU forward runs use Float32. For the CPU contact-matrix multiply, we try one BLAS thread with one or 12 Julia threads, and four BLAS threads with one or three Julia threads. The multi-threaded Julia runs use the package’s threaded executor. The CPU runs for Reactant and the robot-written loop use Float64, as do the CPU gradient runs, with one Julia and one BLAS thread. The RTX 2070 gradient runs use Float32. The larger Reactant runs on the Mac load CUDA.jl for kernel compilation and run on Reactant’s CPU backend.</p>
+</details>
+<p>At 1,000 strata, the Mac CPU with one Julia thread and four BLAS threads took 3.5 ms, compared with 6.7 ms on Metal and 8.1 ms on the RTX 2070. By 3,000 strata, all three runs took longer, but both GPUs had pulled ahead, with Metal at 11 ms and the RTX 2070 at 20 ms against 26 ms on the CPU. At 10,000 strata, the lead grew, with 88 ms on Metal and 190 ms on the RTX 2070 against 290 ms on the CPU.</p>
+<p>At the larger sizes, four BLAS threads made the likelihood faster on the Mac, while adding Julia threads made little difference. On the CPU, Enzyme on the package model tracked the robot-written gradient closely. Mooncake took longer than both, but it was still faster than Enzyme on the plain loop at those sizes. The gap between Enzyme on the package model and Enzyme on the plain loop widened as we added strata. On the RTX 2070, Reactant gave the fastest gradient at 1,000 and 3,000 strata.</p>
+<p>The package’s <a href="https://composablerecurrences.epiaware.org/dev/benchmarks/performance#Against-plain-AD">performance page</a> compares gradients with the custom adjoints turned on and off across a wider range of models. They made a bigger difference for Mooncake overall, but they helped Enzyme too.</p>
+<p><em>My GPU was also fine-tuning models for our <a href="https://samabbott.co.uk/bdbv-hub-modelling/">BDBV hub modelling project</a>. The CUDA timings are therefore noisier and likely understate the throughput I would see with the card to myself. Please, sir or madam, may I have some more GPU?</em></p>
+<div class="recurrences-figure light-content">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="benchmarks-light.svg" class="img-fluid figure-img" style="width:100.0%"></p>
+<figcaption>Time per call by number of strata, with CPU timings on the left and GPU timings on the right. The top panels show the log likelihood and the bottom panels show its gradient.</figcaption>
+</figure>
+</div>
+</div>
+<div class="recurrences-figure dark-content">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="benchmarks-dark.svg" class="img-fluid figure-img" style="width:100.0%"></p>
+<figcaption>Time per call by number of strata, with CPU timings on the left and GPU timings on the right. The top panels show the log likelihood and the bottom panels show its gradient.</figcaption>
+</figure>
+</div>
+</div>
+<p>In the next figure, we divide each time by the corresponding Float64 CPU baseline at the same number of strata. The baseline is the plain loop for the log likelihood and the robot-written gradient for the gradient. Values below 1× are faster than the baseline, and each panel has its own vertical scale.</p>
+<div class="recurrences-figure light-content">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="benchmarks-relative-light.svg" class="img-fluid figure-img" style="width:100.0%"></p>
+<figcaption>Runtime relative to the robot-written CPU baseline, with CPU timings on the left and GPU timings on the right. The top panels show the log likelihood and the bottom panels show its gradient.</figcaption>
+</figure>
+</div>
+</div>
+<div class="recurrences-figure dark-content">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="benchmarks-relative-dark.svg" class="img-fluid figure-img" style="width:100.0%"></p>
+<figcaption>Runtime relative to the robot-written CPU baseline, with CPU timings on the left and GPU timings on the right. The top panels show the log likelihood and the bottom panels show its gradient.</figcaption>
+</figure>
+</div>
+</div>
+<p>To see what happens as we increase the length of the time series, we can keep the number of strata fixed at 1,000 and time the log likelihood and its gradient for 100, 200 and 400 days of data. Across those lengths, Enzyme gave the fastest gradient on the Mac CPU and Reactant gave the fastest gradient on the RTX 2070.</p>
+<div class="recurrences-figure light-content">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="benchmarks-horizon-light.svg" class="img-fluid figure-img" style="width:100.0%"></p>
+<figcaption>Log likelihood and gradient timings at 100, 200 and 400 days with 1,000 strata.</figcaption>
+</figure>
+</div>
+</div>
+<div class="recurrences-figure dark-content">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="benchmarks-horizon-dark.svg" class="img-fluid figure-img" style="width:100.0%"></p>
+<figcaption>Log likelihood and gradient timings at 100, 200 and 400 days with 1,000 strata.</figcaption>
+</figure>
+</div>
+</div>
+<p>Mooncake crashed Julia while differentiating the plain loop, so the CPU gradient panel shows Enzyme on that loop and the robot-written gradient. We can compare that code with the <code>ComposableRecurrences.jl</code> version above, where the operators make the model a little more readable and, hopefully, a little more reliable.</p>
+<p>At 10,000 strata, the contact matrix exceeded Reactant’s 100 MiB limit for constants embedded during compilation. The matrix alone is 800 MB in Float64 and 400 MB in Float32. Passing it in as an input got both the forward pass and the gradient running on the Mac. I stopped the RTX 2070 retry during compilation to free GPU memory for the other benchmarks.</p>
+<p>The <a href="https://github.com/seabbs/seabbs.github.io/tree/main/posts/2026-12-08-composable-recurrences/bench">benchmark folder on GitHub</a> contains the model, plotting and benchmark code, a Julia environment, and a short README with commands to reproduce the figures.</p>
+<p>If you got this far, thank you! I’ve been worrying a lot about what the robots mean for outbreak response modelling (and other things, of course, but that’s my main obsession). At the same time, I’ve been embracing them because of what they let us do as a field. I really don’t know where this is headed, and I’m keen to think it through. I’d love to hear what others think. As I’ve mentioned throughout the post, I’m also keen to get some subsidies to spend more time on this, so any ideas on that would be great too (:))</p>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-EpiNow2" class="csl-entry" role="listitem">
+Abbott, Sam, Joel Hellewell, Katharine Sherratt, et al. 2026. <em><span>EpiNow2</span>: Estimate and Forecast Real-Time Infection Dynamics</em>. Released. <a href="https://doi.org/10.5281/zenodo.3957489">https://doi.org/10.5281/zenodo.3957489</a>.
+</div>
+<div id="ref-Abbott2020" class="csl-entry" role="listitem">
+Abbott, Sam, Joel Hellewell, Robin N. Thompson, et al. 2020. <span>“Estimating the Time-Varying Reproduction Number of <span>SARS-CoV-2</span> Using National and Subnational Case Counts.”</span> <em>Wellcome Open Research</em> 5: 112. <a href="https://doi.org/10.12688/wellcomeopenres.16006.1">https://doi.org/10.12688/wellcomeopenres.16006.1</a>.
+</div>
+<div id="ref-Abbott2026workflow" class="csl-entry" role="listitem">
+Abbott, Sam, Xiahui Li, Punya Alahakoon, et al. 2026. <em>A Workflow for Infectious Disease Modelling</em>. <a href="https://doi.org/10.5281/zenodo.19097427">https://doi.org/10.5281/zenodo.19097427</a>.
+</div>
+<div id="ref-epinowcast" class="csl-entry" role="listitem">
+Abbott, Sam, Adrian Lison, Sebastian Funk, et al. 2026. <em>Epinowcast: Flexible Hierarchical Nowcasting</em>. Released. <a href="https://doi.org/10.5281/zenodo.5637165">https://doi.org/10.5281/zenodo.5637165</a>.
+</div>
+<div id="ref-Andrieu2010" class="csl-entry" role="listitem">
+Andrieu, Christophe, Arnaud Doucet, and Roman Holenstein. 2010. <span>“Particle <span>Markov</span> Chain <span>Monte Carlo</span> Methods.”</span> <em>Journal of the Royal Statistical Society: Series B (Statistical Methodology)</em> 72 (3): 269–342. <a href="https://doi.org/10.1111/j.1467-9868.2009.00736.x">https://doi.org/10.1111/j.1467-9868.2009.00736.x</a>.
+</div>
+<div id="ref-Bhatt2023" class="csl-entry" role="listitem">
+Bhatt, Samir, Neil Ferguson, Seth Flaxman, Axel Gandy, Swapnil Mishra, and James A. Scott. 2023. <span>“Semi-Mechanistic <span>Bayesian</span> Modelling of <span>COVID-19</span> with Renewal Processes.”</span> <em>Journal of the Royal Statistical Society Series A: Statistics in Society</em> 186 (4): 601–15. <a href="https://doi.org/10.1093/jrsssa/qnad030">https://doi.org/10.1093/jrsssa/qnad030</a>.
+</div>
+<div id="ref-Charniga2024" class="csl-entry" role="listitem">
+Charniga, Kelly, Sang Woo Park, Andrei R. Akhmetzhanov, et al. 2024. <span>“Best Practices for Estimating and Reporting Epidemiological Delay Distributions of Infectious Diseases.”</span> <em>PLOS Computational Biology</em> 20 (10): e1012520. <a href="https://doi.org/10.1371/journal.pcbi.1012520">https://doi.org/10.1371/journal.pcbi.1012520</a>.
+</div>
+<div id="ref-Cori2013" class="csl-entry" role="listitem">
+Cori, Anne, Neil M. Ferguson, Christophe Fraser, and Simon Cauchemez. 2013. <span>“A New Framework and Software to Estimate Time-Varying Reproduction Numbers During Epidemics.”</span> <em>American Journal of Epidemiology</em> 178 (9): 1505–12. <a href="https://doi.org/10.1093/aje/kwt133">https://doi.org/10.1093/aje/kwt133</a>.
+</div>
+<div id="ref-Dalle2025" class="csl-entry" role="listitem">
+Dalle, Guillaume, and Adrian Hill. 2025. <em>A Common Interface for Automatic Differentiation</em>. <a href="https://doi.org/10.48550/arXiv.2505.05542">https://doi.org/10.48550/arXiv.2505.05542</a>.
+</div>
+<div id="ref-Fraser2007" class="csl-entry" role="listitem">
+Fraser, Christophe. 2007. <span>“Estimating Individual and Household Reproduction Numbers in an Emerging Epidemic.”</span> <em>PLoS ONE</em> 2 (8): e758. <a href="https://doi.org/10.1371/journal.pone.0000758">https://doi.org/10.1371/journal.pone.0000758</a>.
+</div>
+<div id="ref-Gelman2020" class="csl-entry" role="listitem">
+Gelman, Andrew, Aki Vehtari, Daniel Simpson, et al. 2020. <em>Bayesian Workflow</em>. <a href="https://doi.org/10.48550/arXiv.2011.01808">https://doi.org/10.48550/arXiv.2011.01808</a>.
+</div>
+<div id="ref-Gordon1993" class="csl-entry" role="listitem">
+Gordon, N. J., D. J. Salmond, and A. F. M. Smith. 1993. <span>“Novel Approach to Nonlinear/Non-<span>Gaussian</span> <span>Bayesian</span> State Estimation.”</span> <em>IEE Proceedings F (Radar and Signal Processing)</em> 140 (2): 107–13. <a href="https://doi.org/10.1049/ip-f-2.1993.0015">https://doi.org/10.1049/ip-f-2.1993.0015</a>.
+</div>
+<div id="ref-Gostic2020" class="csl-entry" role="listitem">
+Gostic, Katelyn M., Lauren McGough, Edward B. Baskerville, et al. 2020. <span>“Practical Considerations for Measuring the Effective Reproductive Number, <span>Rt</span>.”</span> <em>PLOS Computational Biology</em> 16 (12): e1008409. <a href="https://doi.org/10.1371/journal.pcbi.1008409">https://doi.org/10.1371/journal.pcbi.1008409</a>.
+</div>
+<div id="ref-Gressani2022" class="csl-entry" role="listitem">
+Gressani, Oswaldo, Jacco Wallinga, Christian L. Althaus, Niel Hens, and Christel Faes. 2022. <span>“<span>EpiLPS</span>: A Fast and Flexible <span>Bayesian</span> Tool for Estimation of the Time-Varying Reproduction Number.”</span> <em>PLOS Computational Biology</em> 18 (10): e1010618. <a href="https://doi.org/10.1371/journal.pcbi.1010618">https://doi.org/10.1371/journal.pcbi.1010618</a>.
+</div>
+<div id="ref-Gunther2021" class="csl-entry" role="listitem">
+Günther, Felix, Andreas Bender, Katharina Katz, Helmut Küchenhoff, and Michael Höhle. 2021. <span>“Nowcasting the <span>COVID-19</span> Pandemic in <span>Bavaria</span>.”</span> <em>Biometrical Journal</em> 63 (3): 490–502. <a href="https://doi.org/10.1002/bimj.202000112">https://doi.org/10.1002/bimj.202000112</a>.
+</div>
+<div id="ref-Hohle2014" class="csl-entry" role="listitem">
+Höhle, Michael, and Matthias an der Heiden. 2014. <span>“Bayesian Nowcasting During the <span>STEC</span> <span>O104:H4</span> Outbreak in <span>Germany</span>, 2011.”</span> <em>Biometrics</em> 70 (4): 993–1002. <a href="https://doi.org/10.1111/biom.12194">https://doi.org/10.1111/biom.12194</a>.
+</div>
+<div id="ref-Huisman2022" class="csl-entry" role="listitem">
+Huisman, Jana S., Jérémie Scire, Daniel C. Angst, et al. 2022. <span>“Estimation and Worldwide Monitoring of the Effective Reproductive Number of <span>SARS-CoV-2</span>.”</span> <em>eLife</em> 11: e71345. <a href="https://doi.org/10.7554/eLife.71345">https://doi.org/10.7554/eLife.71345</a>.
+</div>
+<div id="ref-Lison2024EpiSewer" class="csl-entry" role="listitem">
+Lison, Adrian. 2024. <em><span>EpiSewer</span>: Estimate Epidemiological Parameters from Wastewater Measurements</em>. Released. <a href="https://doi.org/10.5281/zenodo.10569101">https://doi.org/10.5281/zenodo.10569101</a>.
+</div>
+<div id="ref-Lison2024" class="csl-entry" role="listitem">
+Lison, Adrian, Sam Abbott, Jana Huisman, and Tanja Stadler. 2024. <span>“Generative <span>Bayesian</span> Modeling to Nowcast the Effective Reproduction Number from Line List Data with Missing Symptom Onset Dates.”</span> <em>PLOS Computational Biology</em> 20 (4): e1012021. <a href="https://doi.org/10.1371/journal.pcbi.1012021">https://doi.org/10.1371/journal.pcbi.1012021</a>.
+</div>
+<div id="ref-Liu2024" class="csl-entry" role="listitem">
+Liu, Jiaping, Zhenglun Cai, Paul Gustafson, and Daniel J. McDonald. 2024. <span>“Rtestim: Time-Varying Reproduction Number Estimation with Trend Filtering.”</span> <em>PLOS Computational Biology</em> 20 (8): e1012324. <a href="https://doi.org/10.1371/journal.pcbi.1012324">https://doi.org/10.1371/journal.pcbi.1012324</a>.
+</div>
+<div id="ref-McGough2020" class="csl-entry" role="listitem">
+McGough, Sarah F., Michael A. Johansson, Marc Lipsitch, and Nicolas A. Menzies. 2020. <span>“Nowcasting by <span>Bayesian</span> Smoothing: A Flexible, Generalizable Model for Real-Time Epidemic Tracking.”</span> <em>PLOS Computational Biology</em> 16 (4): e1007735. <a href="https://doi.org/10.1371/journal.pcbi.1007735">https://doi.org/10.1371/journal.pcbi.1007735</a>.
+</div>
+<div id="ref-Moses2020" class="csl-entry" role="listitem">
+Moses, William S., and Valentin Churavy. 2020. <span>“Instead of Rewriting Foreign Code for Machine Learning, Automatically Synthesize Fast Gradients.”</span> <em>Advances in Neural Information Processing Systems</em> 33: 12472–85.
+</div>
+<div id="ref-Mossong2008" class="csl-entry" role="listitem">
+Mossong, Joël, Niel Hens, Mark Jit, et al. 2008. <span>“Social Contacts and Mixing Patterns Relevant to the Spread of Infectious Diseases.”</span> <em>PLoS Medicine</em> 5 (3): e74. <a href="https://doi.org/10.1371/journal.pmed.0050074">https://doi.org/10.1371/journal.pmed.0050074</a>.
+</div>
+<div id="ref-Nemcova2026" class="csl-entry" role="listitem">
+Němcová, Barbora, Isaac H. Goldstein, Jessalyn Sebastian, Volodymyr M. Minin, and Johannes Bracher. 2026. <span>“Unjustified <span>Poisson</span> Assumptions Lead to Overconfident Estimates of the Effective Reproductive Number.”</span> <em>Epidemiology and Infection</em> 154: e79. <a href="https://doi.org/10.1017/S0950268826101605">https://doi.org/10.1017/S0950268826101605</a>.
+</div>
+<div id="ref-Scott2021" class="csl-entry" role="listitem">
+Scott, James A., Axel Gandy, Swapnil Mishra, et al. 2021. <em>Epidemia: An <span>R</span> Package for Semi-Mechanistic <span>Bayesian</span> Modelling of Infectious Diseases Using Point Processes</em>. <a href="https://arxiv.org/abs/2110.12461">https://arxiv.org/abs/2110.12461</a>.
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/samabbott\.co\.uk");
+      const newWindowLabel = "(opens in a new tab)";
+      const newWindowNoteId = "quarto-ext-newwindow-label";
+      // Links reference one hidden label through aria-describedby, so the
+      // announcement never changes their accessible name.
+      var describeNewWindow = (link) => {
+        if (!window.document.getElementById(newWindowNoteId)) {
+          var newWindowNote = window.document.createElement("span");
+          newWindowNote.id = newWindowNoteId;
+          newWindowNote.hidden = true;
+          newWindowNote.textContent = newWindowLabel;
+          window.document.body.appendChild(newWindowNote);
+        }
+        var describedBy = (link.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+        if (!describedBy.includes(newWindowNoteId)) {
+          describedBy.push(newWindowNoteId);
+          link.setAttribute("aria-describedby", describedBy.join(" "));
+        }
+      }
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+            describeNewWindow(link);
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<script src="https://utteranc.es/client.js" repo="seabbs/seabbs.github.io" issue-term="pathname" theme="github-light" crossorigin="anonymous" async="">
+</script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>If ever in Bristol let’s get a coffee.</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+<script src="../../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

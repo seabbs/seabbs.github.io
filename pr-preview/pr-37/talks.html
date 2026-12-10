@@ -1,0 +1,2364 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Slides from talks and seminars.">
+
+<title>Talks – Sam Abbott</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./images/party-hat.jpg" rel="icon" type="image/jpeg">
+<script src="site_libs/quarto-listing/list.min.js"></script>
+<script src="site_libs/quarto-listing/quarto-listing.js"></script>
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-3218d7d29a29f08bc4fdf3802c3e3ca5.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-b75905d4c648ae086f5e5bbc0c84a665.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-ecdeec589c028a7970e85d91654891f5.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-b75905d4c648ae086f5e5bbc0c84a665.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script>
+
+  window.document.addEventListener("DOMContentLoaded", function (_event) {
+    const listingTargetEl = window.document.querySelector('#listing-talks .list');
+    if (!listingTargetEl) {
+      // No listing discovered, do not attach.
+      return; 
+    }
+
+    const options = {
+      valueNames: ['listing-title','listing-description','listing-image','listing-repo','listing-kind','listing-venue','listing-day','listing-year','listing-recording',{ data: ['index'] },{ data: ['categories'] }],
+      page: 25,
+    pagination: { item: "<li class='page-item'><a class='page page-link' href='#'></a></li>" },
+      searchColumns: ["listing-title","listing-description","listing-image","listing-repo","listing-kind","listing-venue","listing-day","listing-year","listing-recording"],
+    };
+
+    window['quarto-listings'] = window['quarto-listings'] || {};
+    window['quarto-listings']['listing-talks'] = new List('listing-talks', options);
+
+    if (window['quarto-listing-loaded']) {
+      window['quarto-listing-loaded']();
+    }
+  });
+  </script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<meta property="og:title" content="Talks – Sam Abbott">
+<meta property="og:description" content="Slides from talks and seminars.">
+<meta property="og:image" content="https://samabbott.co.uk/images/share-card.png">
+<meta property="og:site_name" content="Sam Abbott">
+<meta property="og:image:height" content="630">
+<meta property="og:image:width" content="1200">
+<meta name="twitter:title" content="Talks – Sam Abbott">
+<meta name="twitter:description" content="Slides from talks and seminars.">
+<meta name="twitter:image" content="https://samabbott.co.uk/images/share-card.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      refreshSafariScrollbar();
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="./index.html" class="navbar-brand navbar-brand-logo">
+    <img src="./images/party-hat.jpg" alt="Sam Abbott" class="navbar-logo light-content">
+    <img src="./images/party-hat.jpg" alt="Sam Abbott" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">Sam Abbott</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="./research.html"> 
+<span class="menu-text">Research</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./software.html"> 
+<span class="menu-text">Software</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./analyses.html"> 
+<span class="menu-text">Analyses</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="./talks.html" aria-current="page"> 
+<span class="menu-text">Talks</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./teaching.html"> 
+<span class="menu-text">Teaching</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./posts.html"> 
+<span class="menu-text">Posts</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://scholar.google.co.uk/citations?user=GqZm90IAAAAJ"> <i class="bi bi-mortarboard" role="img" aria-label="Google Scholar">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/seabbs"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://bsky.app/profile/seabbs.bsky.social"> <i class="bi bi-bluesky" role="img" aria-label="Bluesky">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="mailto:contact@samabbott.co.uk"> <i class="bi bi-envelope" role="img" aria-label="Email">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="./index.xml"> <i class="bi bi-rss" role="img" aria-label="Posts feed">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content column-page" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Talks</h1>
+</div>
+
+<div>
+  <div class="description">
+    Slides from talks and seminars.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta column-page">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Most of my recent talks have their own site with the slides, abstract and code. Older slides are in my <a href="https://github.com/seabbs/presentations">presentations repository</a>. Workshops and courses are on the <a href="./teaching.html">teaching page</a>. If you would like me to give a talk at your institute or event, <a href="mailto:contact@samabbott.co.uk">get in touch</a>.</p>
+<div id="listing-talks" class="quarto-listing quarto-listing-container-custom">
+<div class="filter-wrap" data-filter-noun="talk">
+<p class="sw-summary"><span class="sw-row">
+  <span data-total="items" data-one="talk" data-many="talks">29 talks</span>
+
+  <span data-total="isKeynote" data-one="keynote" data-many="keynotes">1 keynote</span>
+
+  <span data-total="isInvited" data-one="invited talk" data-many="invited talks">9 invited talks</span>
+
+  <span data-total="isConference" data-one="conference talk" data-many="conference talks">6 conference talks</span>
+
+  <span data-total="isSeminar" data-one="seminar" data-many="seminars">2 seminars</span>
+
+  <span data-total="isMeeting" data-one="meeting talk" data-many="meeting talks">9 meeting talks</span>
+
+  <span data-total="recorded" data-one="recording" data-many="recordings">1 recording</span>
+
+</span></p>
+<svg class="pub-chart" data-key="kind" data-base="148" data-height="126" viewbox="0 0 720 170" role="img" aria-label="Talks per year by kind">
+
+  <g class="year-bar" data-year="2018" role="button" tabindex="0" aria-label="Show talks from 2018">
+
+  <rect class="seg" data-type="keynote" data-label="keynotes" x="33.266666666666666" y="148" width="52.577777777777776" height="0" rx="2" fill="#b5432f"><title>2018: 0 keynotes</title></rect>
+
+  <rect class="seg" data-type="invited" data-label="invited talks" x="33.266666666666666" y="148" width="52.577777777777776" height="0" rx="2" fill="#1f6f8b"><title>2018: 0 invited talks</title></rect>
+
+  <rect class="seg" data-type="conference" data-label="conference talks" x="33.266666666666666" y="148" width="52.577777777777776" height="0" rx="2" fill="#4a5899"><title>2018: 0 conference talks</title></rect>
+
+  <rect class="seg" data-type="seminar" data-label="seminars" x="33.266666666666666" y="148" width="52.577777777777776" height="0" rx="2" fill="#b7791f"><title>2018: 0 seminars</title></rect>
+
+  <rect class="seg" data-type="meeting" data-label="meeting talks" x="33.266666666666666" y="134" width="52.577777777777776" height="14" rx="2" fill="#8a94a6"><title>2018: 1 meeting talk</title></rect>
+
+  <rect class="seg" data-type="talk" data-label="other talks" x="33.266666666666666" y="134" width="52.577777777777776" height="0" rx="2" fill="#c8ccd4"><title>2018: 0 other talks</title></rect>
+
+  <text class="bar-total" x="59.55555555555556" y="130" text-anchor="middle">1</text>
+  <text x="59.55555555555556" y="164" text-anchor="middle">2018</text>
+  </g>
+
+  <g class="year-bar" data-year="2019" role="button" tabindex="0" aria-label="Show talks from 2019">
+
+  <rect class="seg" data-type="keynote" data-label="keynotes" x="108.37777777777778" y="148" width="52.577777777777776" height="0" rx="2" fill="#b5432f"><title>2019: 0 keynotes</title></rect>
+
+  <rect class="seg" data-type="invited" data-label="invited talks" x="108.37777777777778" y="148" width="52.577777777777776" height="0" rx="2" fill="#1f6f8b"><title>2019: 0 invited talks</title></rect>
+
+  <rect class="seg" data-type="conference" data-label="conference talks" x="108.37777777777778" y="106" width="52.577777777777776" height="42" rx="2" fill="#4a5899"><title>2019: 3 conference talks</title></rect>
+
+  <rect class="seg" data-type="seminar" data-label="seminars" x="108.37777777777778" y="106" width="52.577777777777776" height="0" rx="2" fill="#b7791f"><title>2019: 0 seminars</title></rect>
+
+  <rect class="seg" data-type="meeting" data-label="meeting talks" x="108.37777777777778" y="78" width="52.577777777777776" height="28" rx="2" fill="#8a94a6"><title>2019: 2 meeting talks</title></rect>
+
+  <rect class="seg" data-type="talk" data-label="other talks" x="108.37777777777778" y="78" width="52.577777777777776" height="0" rx="2" fill="#c8ccd4"><title>2019: 0 other talks</title></rect>
+
+  <text class="bar-total" x="134.66666666666666" y="74" text-anchor="middle">5</text>
+  <text x="134.66666666666666" y="164" text-anchor="middle">2019</text>
+  </g>
+
+  <g class="year-bar" data-year="2020" role="button" tabindex="0" aria-label="Show talks from 2020">
+
+  <rect class="seg" data-type="keynote" data-label="keynotes" x="183.4888888888889" y="148" width="52.577777777777776" height="0" rx="2" fill="#b5432f"><title>2020: 0 keynotes</title></rect>
+
+  <rect class="seg" data-type="invited" data-label="invited talks" x="183.4888888888889" y="148" width="52.577777777777776" height="0" rx="2" fill="#1f6f8b"><title>2020: 0 invited talks</title></rect>
+
+  <rect class="seg" data-type="conference" data-label="conference talks" x="183.4888888888889" y="148" width="52.577777777777776" height="0" rx="2" fill="#4a5899"><title>2020: 0 conference talks</title></rect>
+
+  <rect class="seg" data-type="seminar" data-label="seminars" x="183.4888888888889" y="148" width="52.577777777777776" height="0" rx="2" fill="#b7791f"><title>2020: 0 seminars</title></rect>
+
+  <rect class="seg" data-type="meeting" data-label="meeting talks" x="183.4888888888889" y="148" width="52.577777777777776" height="0" rx="2" fill="#8a94a6"><title>2020: 0 meeting talks</title></rect>
+
+  <rect class="seg" data-type="talk" data-label="other talks" x="183.4888888888889" y="148" width="52.577777777777776" height="0" rx="2" fill="#c8ccd4"><title>2020: 0 other talks</title></rect>
+
+  <text class="bar-total" x="209.7777777777778" y="144" text-anchor="middle"></text>
+  <text x="209.7777777777778" y="164" text-anchor="middle">2020</text>
+  </g>
+
+  <g class="year-bar" data-year="2021" role="button" tabindex="0" aria-label="Show talks from 2021">
+
+  <rect class="seg" data-type="keynote" data-label="keynotes" x="258.6" y="148" width="52.577777777777776" height="0" rx="2" fill="#b5432f"><title>2021: 0 keynotes</title></rect>
+
+  <rect class="seg" data-type="invited" data-label="invited talks" x="258.6" y="148" width="52.577777777777776" height="0" rx="2" fill="#1f6f8b"><title>2021: 0 invited talks</title></rect>
+
+  <rect class="seg" data-type="conference" data-label="conference talks" x="258.6" y="148" width="52.577777777777776" height="0" rx="2" fill="#4a5899"><title>2021: 0 conference talks</title></rect>
+
+  <rect class="seg" data-type="seminar" data-label="seminars" x="258.6" y="148" width="52.577777777777776" height="0" rx="2" fill="#b7791f"><title>2021: 0 seminars</title></rect>
+
+  <rect class="seg" data-type="meeting" data-label="meeting talks" x="258.6" y="120" width="52.577777777777776" height="28" rx="2" fill="#8a94a6"><title>2021: 2 meeting talks</title></rect>
+
+  <rect class="seg" data-type="talk" data-label="other talks" x="258.6" y="120" width="52.577777777777776" height="0" rx="2" fill="#c8ccd4"><title>2021: 0 other talks</title></rect>
+
+  <text class="bar-total" x="284.8888888888889" y="116" text-anchor="middle">2</text>
+  <text x="284.8888888888889" y="164" text-anchor="middle">2021</text>
+  </g>
+
+  <g class="year-bar" data-year="2022" role="button" tabindex="0" aria-label="Show talks from 2022">
+
+  <rect class="seg" data-type="keynote" data-label="keynotes" x="333.7111111111111" y="148" width="52.577777777777776" height="0" rx="2" fill="#b5432f"><title>2022: 0 keynotes</title></rect>
+
+  <rect class="seg" data-type="invited" data-label="invited talks" x="333.7111111111111" y="134" width="52.577777777777776" height="14" rx="2" fill="#1f6f8b"><title>2022: 1 invited talk</title></rect>
+
+  <rect class="seg" data-type="conference" data-label="conference talks" x="333.7111111111111" y="106" width="52.577777777777776" height="28" rx="2" fill="#4a5899"><title>2022: 2 conference talks</title></rect>
+
+  <rect class="seg" data-type="seminar" data-label="seminars" x="333.7111111111111" y="78" width="52.577777777777776" height="28" rx="2" fill="#b7791f"><title>2022: 2 seminars</title></rect>
+
+  <rect class="seg" data-type="meeting" data-label="meeting talks" x="333.7111111111111" y="22" width="52.577777777777776" height="56" rx="2" fill="#8a94a6"><title>2022: 4 meeting talks</title></rect>
+
+  <rect class="seg" data-type="talk" data-label="other talks" x="333.7111111111111" y="22" width="52.577777777777776" height="0" rx="2" fill="#c8ccd4"><title>2022: 0 other talks</title></rect>
+
+  <text class="bar-total" x="360" y="18" text-anchor="middle">9</text>
+  <text x="360" y="164" text-anchor="middle">2022</text>
+  </g>
+
+  <g class="year-bar" data-year="2023" role="button" tabindex="0" aria-label="Show talks from 2023">
+
+  <rect class="seg" data-type="keynote" data-label="keynotes" x="408.8222222222222" y="148" width="52.577777777777776" height="0" rx="2" fill="#b5432f"><title>2023: 0 keynotes</title></rect>
+
+  <rect class="seg" data-type="invited" data-label="invited talks" x="408.8222222222222" y="92" width="52.577777777777776" height="56" rx="2" fill="#1f6f8b"><title>2023: 4 invited talks</title></rect>
+
+  <rect class="seg" data-type="conference" data-label="conference talks" x="408.8222222222222" y="92" width="52.577777777777776" height="0" rx="2" fill="#4a5899"><title>2023: 0 conference talks</title></rect>
+
+  <rect class="seg" data-type="seminar" data-label="seminars" x="408.8222222222222" y="92" width="52.577777777777776" height="0" rx="2" fill="#b7791f"><title>2023: 0 seminars</title></rect>
+
+  <rect class="seg" data-type="meeting" data-label="meeting talks" x="408.8222222222222" y="92" width="52.577777777777776" height="0" rx="2" fill="#8a94a6"><title>2023: 0 meeting talks</title></rect>
+
+  <rect class="seg" data-type="talk" data-label="other talks" x="408.8222222222222" y="92" width="52.577777777777776" height="0" rx="2" fill="#c8ccd4"><title>2023: 0 other talks</title></rect>
+
+  <text class="bar-total" x="435.1111111111111" y="88" text-anchor="middle">4</text>
+  <text x="435.1111111111111" y="164" text-anchor="middle">2023</text>
+  </g>
+
+  <g class="year-bar" data-year="2024" role="button" tabindex="0" aria-label="Show talks from 2024">
+
+  <rect class="seg" data-type="keynote" data-label="keynotes" x="483.93333333333334" y="148" width="52.577777777777776" height="0" rx="2" fill="#b5432f"><title>2024: 0 keynotes</title></rect>
+
+  <rect class="seg" data-type="invited" data-label="invited talks" x="483.93333333333334" y="148" width="52.577777777777776" height="0" rx="2" fill="#1f6f8b"><title>2024: 0 invited talks</title></rect>
+
+  <rect class="seg" data-type="conference" data-label="conference talks" x="483.93333333333334" y="148" width="52.577777777777776" height="0" rx="2" fill="#4a5899"><title>2024: 0 conference talks</title></rect>
+
+  <rect class="seg" data-type="seminar" data-label="seminars" x="483.93333333333334" y="148" width="52.577777777777776" height="0" rx="2" fill="#b7791f"><title>2024: 0 seminars</title></rect>
+
+  <rect class="seg" data-type="meeting" data-label="meeting talks" x="483.93333333333334" y="148" width="52.577777777777776" height="0" rx="2" fill="#8a94a6"><title>2024: 0 meeting talks</title></rect>
+
+  <rect class="seg" data-type="talk" data-label="other talks" x="483.93333333333334" y="134" width="52.577777777777776" height="14" rx="2" fill="#c8ccd4"><title>2024: 1 other talk</title></rect>
+
+  <text class="bar-total" x="510.22222222222223" y="130" text-anchor="middle">1</text>
+  <text x="510.22222222222223" y="164" text-anchor="middle">2024</text>
+  </g>
+
+  <g class="year-bar" data-year="2025" role="button" tabindex="0" aria-label="Show talks from 2025">
+
+  <rect class="seg" data-type="keynote" data-label="keynotes" x="559.0444444444445" y="148" width="52.577777777777776" height="0" rx="2" fill="#b5432f"><title>2025: 0 keynotes</title></rect>
+
+  <rect class="seg" data-type="invited" data-label="invited talks" x="559.0444444444445" y="148" width="52.577777777777776" height="0" rx="2" fill="#1f6f8b"><title>2025: 0 invited talks</title></rect>
+
+  <rect class="seg" data-type="conference" data-label="conference talks" x="559.0444444444445" y="148" width="52.577777777777776" height="0" rx="2" fill="#4a5899"><title>2025: 0 conference talks</title></rect>
+
+  <rect class="seg" data-type="seminar" data-label="seminars" x="559.0444444444445" y="148" width="52.577777777777776" height="0" rx="2" fill="#b7791f"><title>2025: 0 seminars</title></rect>
+
+  <rect class="seg" data-type="meeting" data-label="meeting talks" x="559.0444444444445" y="148" width="52.577777777777776" height="0" rx="2" fill="#8a94a6"><title>2025: 0 meeting talks</title></rect>
+
+  <rect class="seg" data-type="talk" data-label="other talks" x="559.0444444444445" y="148" width="52.577777777777776" height="0" rx="2" fill="#c8ccd4"><title>2025: 0 other talks</title></rect>
+
+  <text class="bar-total" x="585.3333333333334" y="144" text-anchor="middle"></text>
+  <text x="585.3333333333334" y="164" text-anchor="middle">2025</text>
+  </g>
+
+  <g class="year-bar" data-year="2026" role="button" tabindex="0" aria-label="Show talks from 2026">
+
+  <rect class="seg" data-type="keynote" data-label="keynotes" x="634.1555555555556" y="134" width="52.577777777777776" height="14" rx="2" fill="#b5432f"><title>2026: 1 keynote</title></rect>
+
+  <rect class="seg" data-type="invited" data-label="invited talks" x="634.1555555555556" y="78" width="52.577777777777776" height="56" rx="2" fill="#1f6f8b"><title>2026: 4 invited talks</title></rect>
+
+  <rect class="seg" data-type="conference" data-label="conference talks" x="634.1555555555556" y="64" width="52.577777777777776" height="14" rx="2" fill="#4a5899"><title>2026: 1 conference talk</title></rect>
+
+  <rect class="seg" data-type="seminar" data-label="seminars" x="634.1555555555556" y="64" width="52.577777777777776" height="0" rx="2" fill="#b7791f"><title>2026: 0 seminars</title></rect>
+
+  <rect class="seg" data-type="meeting" data-label="meeting talks" x="634.1555555555556" y="64" width="52.577777777777776" height="0" rx="2" fill="#8a94a6"><title>2026: 0 meeting talks</title></rect>
+
+  <rect class="seg" data-type="talk" data-label="other talks" x="634.1555555555556" y="50" width="52.577777777777776" height="14" rx="2" fill="#c8ccd4"><title>2026: 1 other talk</title></rect>
+
+  <text class="bar-total" x="660.4444444444445" y="46" text-anchor="middle">7</text>
+  <text x="660.4444444444445" y="164" text-anchor="middle">2026</text>
+  </g>
+
+</svg>
+<p class="chart-key"><span style="--key:#b5432f">Keynotes</span><span style="--key:#1f6f8b">Invited</span><span style="--key:#4a5899">Conference</span><span style="--key:#b7791f">Seminars</span><span style="--key:#8a94a6">Meetings</span><span style="--key:#c8ccd4">Other</span></p>
+<div class="filter-controls">
+  <input type="search" class="filter-search" placeholder="Search talks" aria-label="Search talks" data-filter-param="q">
+  <div class="filter-buttons" role="group" aria-label="Filter by type" data-filter-key="kind" data-filter-param="type" data-filter-toggle="">
+    <button type="button" class="filter-btn is-active" data-value="all">Everything</button>
+
+    <button type="button" class="filter-btn" data-value="keynote">Keynotes</button>
+
+    <button type="button" class="filter-btn" data-value="invited">Invited</button>
+
+    <button type="button" class="filter-btn" data-value="conference">Conference</button>
+
+    <button type="button" class="filter-btn" data-value="seminar">Seminars</button>
+
+    <button type="button" class="filter-btn" data-value="meeting">Meetings</button>
+
+    <button type="button" class="filter-btn" data-value="talk">Other</button>
+
+  </div>
+  <div class="filter-buttons" role="group" aria-label="Filter by period" data-filter-key="era" data-filter-param="period">
+    <button type="button" class="filter-btn is-active" data-value="all">Any time</button>
+
+    <button type="button" class="filter-btn" data-value="era0">Since 2025</button>
+
+    <button type="button" class="filter-btn" data-value="era1">2020 to 2024</button>
+
+    <button type="button" class="filter-btn" data-value="era2">Before 2020</button>
+
+  </div>
+  <select class="filter-select" aria-label="Filter by year" data-filter-key="year" data-filter-param="year">
+    <option value="all">Any year</option>
+
+    <option value="2026">2026</option>
+
+    <option value="2024">2024</option>
+
+    <option value="2023">2023</option>
+
+    <option value="2022">2022</option>
+
+    <option value="2021">2021</option>
+
+    <option value="2019">2019</option>
+
+    <option value="2018">2018</option>
+
+  </select>
+</div>
+<p class="filter-count" role="status" aria-live="polite"></p>
+
+<section class="filter-group">
+<h2 class="year-label anchored">2026</h2>
+<div class="card-grid">
+
+  <article class="x-card filter-item" data-kind="invited" data-era="era0" data-year="2026" data-is-keynote="0" data-is-invited="1" data-is-conference="0" data-is-seminar="0" data-is-meeting="0" data-is-talk="0" data-recorded="0">
+    <div class="thumb">
+
+      <img src="https://samabbott.co.uk/WHOisAI/figures/whoisai-title.png" alt="" loading="lazy">
+
+    </div>
+    <div class="card-meta">
+      <span>10 December 2026</span>
+
+      <span class="tag tag-invited">Invited</span>
+
+    </div>
+    <h3 class="anchored"><a href="https://samabbott.co.uk/WHOisAI/">What works when working with AI?</a></h3>
+
+    <p class="card-meta">Reusable AI for Pandemic and Epidemic Intelligence Open Agent Skills Hackathon, Berlin</p>
+
+    <p class="desc">What works when working with AI agents in infectious disease modelling.</p>
+
+    <p class="card-links">
+      <a href="https://samabbott.co.uk/WHOisAI/">Slides</a>
+
+      · <a href="https://github.com/seabbs/WHOisAI">Source</a>
+
+    </p>
+  </article>
+
+  <article class="x-card filter-item" data-kind="invited" data-era="era0" data-year="2026" data-is-keynote="0" data-is-invited="1" data-is-conference="0" data-is-seminar="0" data-is-meeting="0" data-is-talk="0" data-recorded="0">
+    <div class="thumb">
+
+      <img src="https://samabbott.co.uk/MunsterHowILLM/figures/munster-title.png" alt="" loading="lazy">
+
+    </div>
+    <div class="card-meta">
+      <span>7 December 2026</span>
+
+      <span class="tag tag-invited">Invited</span>
+
+    </div>
+    <h3 class="anchored"><a href="https://samabbott.co.uk/MunsterHowILLM/">How I am LLM</a></h3>
+
+    <p class="card-meta">IESM and IMMIDD, University of Münster</p>
+
+    <p class="desc">Four short talks on how I use AI agents in infectious disease modelling research, what works and what does not, and how I set it up.</p>
+
+    <p class="card-links">
+      <a href="https://samabbott.co.uk/MunsterHowILLM/">Slides</a>
+
+      · <a href="https://github.com/seabbs/MunsterHowILLM">Source</a>
+
+    </p>
+  </article>
+
+  <article class="x-card filter-item" data-kind="invited" data-era="era0" data-year="2026" data-is-keynote="0" data-is-invited="1" data-is-conference="0" data-is-seminar="0" data-is-meeting="0" data-is-talk="0" data-recorded="0">
+    <div class="thumb">
+
+      <img src="https://samabbott.co.uk/HPRUNetworkAgentsandIDM/figures/agents-title.png" alt="" loading="lazy">
+
+    </div>
+    <div class="card-meta">
+      <span>2 November 2026</span>
+
+      <span class="tag tag-invited">Invited</span>
+
+    </div>
+    <h3 class="anchored"><a href="https://samabbott.co.uk/HPRUNetworkAgentsandIDM/">AI agents in infectious disease modelling</a></h3>
+
+    <p class="card-meta">HPRU network launch event</p>
+
+    <p class="desc">What infectious disease modelling is and is used for, what an agent is, where agents can be used in modelling, the challenges, and how to collaborate when agents write the code.</p>
+
+    <p class="card-links">
+      <a href="https://samabbott.co.uk/HPRUNetworkAgentsandIDM/">Slides</a>
+
+      · <a href="https://github.com/seabbs/HPRUNetworkAgentsandIDM">Source</a>
+
+    </p>
+  </article>
+
+  <article class="x-card filter-item" data-kind="keynote" data-era="era0" data-year="2026" data-is-keynote="1" data-is-invited="0" data-is-conference="0" data-is-seminar="0" data-is-meeting="0" data-is-talk="0" data-recorded="0">
+    <div class="thumb">
+
+      <img src="https://samabbott.co.uk/AIandIDVUB/figures/og-card.png" alt="" loading="lazy">
+
+    </div>
+    <div class="card-meta">
+      <span>14 September 2026</span>
+
+      <span class="tag tag-keynote">Keynote</span>
+
+    </div>
+    <h3 class="anchored"><a href="https://samabbott.co.uk/AIandIDVUB/">Modelling and AI, Brussels 2026</a></h3>
+
+    <p class="card-meta">Combining Infectious Disease Modelling and AI, VUB, Brussels</p>
+
+    <p class="desc">Two talks, a panel, and a research exchange on infectious disease modelling and AI</p>
+
+    <p class="card-links">
+      <a href="https://samabbott.co.uk/AIandIDVUB/">Slides</a>
+
+      · <a href="https://github.com/seabbs/AIandIDVUB">Source</a>
+
+    </p>
+  </article>
+
+  <article class="x-card filter-item" data-kind="conference" data-era="era0" data-year="2026" data-is-keynote="0" data-is-invited="0" data-is-conference="1" data-is-seminar="0" data-is-meeting="0" data-is-talk="0" data-recorded="0">
+    <div class="thumb">
+
+      <img src="https://samabbott.co.uk/JuliaCon2026/figures/og-card.png" alt="" loading="lazy">
+
+    </div>
+    <div class="card-meta">
+      <span>10 August 2026</span>
+
+      <span class="tag tag-conference">Conference</span>
+
+    </div>
+    <h3 class="anchored"><a href="https://samabbott.co.uk/JuliaCon2026/">JuliaCon 2026</a></h3>
+
+    <p class="card-meta">JuliaCon 2026</p>
+
+    <p class="desc">Three talks on composable infectious disease modelling in Julia</p>
+
+    <p class="card-links">
+      <a href="https://samabbott.co.uk/JuliaCon2026/">Slides</a>
+
+      · <a href="https://github.com/seabbs/JuliaCon2026">Source</a>
+
+    </p>
+  </article>
+
+  <article class="x-card filter-item" data-kind="talk" data-era="era0" data-year="2026" data-is-keynote="0" data-is-invited="0" data-is-conference="0" data-is-seminar="0" data-is-meeting="0" data-is-talk="1" data-recorded="0">
+    <div class="thumb">
+
+      <span class="thumb-title">How I am LLM</span>
+
+    </div>
+    <div class="card-meta">
+      <span>30 July 2026</span>
+
+    </div>
+    <h3 class="anchored"><a href="https://samabbott.co.uk/how-I-llm/">How I am LLM</a></h3>
+
+    <p class="desc">Coding agents in a research workflow.</p>
+
+    <p class="card-links">
+      <a href="https://samabbott.co.uk/how-I-llm/">Slides</a>
+
+      · <a href="https://github.com/seabbs/how-I-llm">Source</a>
+
+    </p>
+  </article>
+
+  <article class="x-card filter-item" data-kind="invited" data-era="era0" data-year="2026" data-is-keynote="0" data-is-invited="1" data-is-conference="0" data-is-seminar="0" data-is-meeting="0" data-is-talk="0" data-recorded="0">
+    <div class="thumb">
+
+      <span class="thumb-title">How to serial interval?</span>
+
+    </div>
+    <div class="card-meta">
+      <span>16 June 2026</span>
+
+      <span class="tag tag-invited">Invited</span>
+
+    </div>
+    <h3 class="anchored"><a href="https://samabbott.co.uk/how-to-serial-interval/">How to serial interval?</a></h3>
+
+    <p class="card-meta">Lorentz Center workshop on survival analysis and infectious disease modelling, Leiden</p>
+
+    <p class="desc">How to serial interval? — slides for the Lorentz Center workshop connecting survival analysis and infectious disease modelling (Leiden, 16 June 2026)</p>
+
+    <p class="card-links">
+      <a href="https://samabbott.co.uk/how-to-serial-interval/">Slides</a>
+
+      · <a href="https://github.com/seabbs/how-to-serial-interval">Source</a>
+
+    </p>
+  </article>
+
+</div>
+</section>
+
+<section class="filter-group">
+<h2 class="year-label anchored">2024</h2>
+<div class="card-grid">
+
+  <article class="x-card filter-item" data-kind="talk" data-era="era1" data-year="2024" data-is-keynote="0" data-is-invited="0" data-is-conference="0" data-is-seminar="0" data-is-meeting="0" data-is-talk="1" data-recorded="0">
+    <div class="thumb archive">
+
+      <span class="thumb-title">Why am I so late?</span>
+
+    </div>
+    <div class="card-meta">
+      <span>January 2024</span>
+
+    </div>
+    <h3 class="anchored"><a href="https://samabbott.co.uk/presentations/2024/why-am-i-so-late.pdf">Why am I so late?</a></h3>
+
+    <p class="card-links">
+      <a href="https://samabbott.co.uk/presentations/2024/why-am-i-so-late.pdf">Slides</a>
+
+    </p>
+  </article>
+
+</div>
+</section>
+
+<section class="filter-group">
+<h2 class="year-label anchored">2023</h2>
+<div class="card-grid">
+
+  <article class="x-card filter-item" data-kind="invited" data-era="era1" data-year="2023" data-is-keynote="0" data-is-invited="1" data-is-conference="0" data-is-seminar="0" data-is-meeting="0" data-is-talk="0" data-recorded="0">
+    <div class="thumb archive">
+
+      <span class="thumb-title">The UK COVID-19 modelling response</span>
+
+    </div>
+    <div class="card-meta">
+      <span>28 July 2023</span>
+
+      <span class="tag tag-invited">Invited</span>
+
+    </div>
+    <h3 class="anchored"><a href="https://samabbott.co.uk/presentations/2023/2023-07-28-the-uk-COVID-19-modelling-response.pdf">The UK COVID-19 modelling response</a></h3>
+
+    <p class="card-meta">US CDC Center for Forecasting and Outbreak Analytics team meeting</p>
+
+    <p class="card-links">
+      <a href="https://samabbott.co.uk/presentations/2023/2023-07-28-the-uk-COVID-19-modelling-response.pdf">Slides</a>
+
+    </p>
+  </article>
+
+  <article class="x-card filter-item" data-kind="invited" data-era="era1" data-year="2023" data-is-keynote="0" data-is-invited="1" data-is-conference="0" data-is-seminar="0" data-is-meeting="0" data-is-talk="0" data-recorded="0">
+    <div class="thumb archive">
+
+      <span class="thumb-title">Real-time analysis of infectious disease</span>
+
+    </div>
+    <div class="card-meta">
+      <span>June 2023</span>
+
+      <span class="tag tag-invited">Invited</span>
+
+    </div>
+    <h3 class="anchored"><a href="https://samabbott.co.uk/presentations/2023/mmed-2023-real-time-analysis-of-infectious-disease.pdf">Real-time analysis of infectious disease</a></h3>
+
+    <p class="card-meta">Clinic on Meaningful Modeling of Epidemiological Data</p>
+
+    <p class="desc">An overview of my COVID-19 research.</p>
+
+    <p class="card-links">
+      <a href="https://samabbott.co.uk/presentations/2023/mmed-2023-real-time-analysis-of-infectious-disease.pdf">Slides</a>
+
+    </p>
+  </article>
+
+  <article class="x-card filter-item" data-kind="invited" data-era="era1" data-year="2023" data-is-keynote="0" data-is-invited="1" data-is-conference="0" data-is-seminar="0" data-is-meeting="0" data-is-talk="0" data-recorded="0">
+    <div class="thumb archive">
+
+      <span class="thumb-title">My pandemic</span>
+
+    </div>
+    <div class="card-meta">
+      <span>March 2023</span>
+
+      <span class="tag tag-invited">Invited</span>
+
+    </div>
+    <h3 class="anchored"><a href="https://samabbott.co.uk/presentations/2023/covid-reflections-my-pandemic.pdf">My pandemic</a></h3>
+
+    <p class="card-meta">COVID-19 Reflections event</p>
+
+    <p class="card-links">
+      <a href="https://samabbott.co.uk/presentations/2023/covid-reflections-my-pandemic.pdf">Slides</a>
+
+    </p>
+  </article>
+
+  <article class="x-card filter-item" data-kind="invited" data-era="era1" data-year="2023" data-is-keynote="0" data-is-invited="1" data-is-conference="0" data-is-seminar="0" data-is-meeting="0" data-is-talk="0" data-recorded="0">
+    <div class="thumb archive">
+
+      <span class="thumb-title">Epinowcast: flexible hierarchical nowcasting</span>
+
+    </div>
+    <div class="card-meta">
+      <span>February 2023</span>
+
+      <span class="tag tag-invited">Invited</span>
+
+    </div>
+    <h3 class="anchored"><a href="https://samabbott.co.uk/presentations/2023/royal-society-epinowcast.pdf">Epinowcast: flexible hierarchical nowcasting</a></h3>
+
+    <p class="card-meta">Royal Society meeting on forecasting infectious disease incidence for public health</p>
+
+    <p class="card-links">
+      <a href="https://samabbott.co.uk/presentations/2023/royal-society-epinowcast.pdf">Slides</a>
+
+    </p>
+  </article>
+
+</div>
+</section>
+
+<section class="filter-group">
+<h2 class="year-label anchored">2022</h2>
+<div class="card-grid">
+
+  <article class="x-card filter-item" data-kind="conference" data-era="era1" data-year="2022" data-is-keynote="0" data-is-invited="0" data-is-conference="1" data-is-seminar="0" data-is-meeting="0" data-is-talk="0" data-recorded="1">
+    <div class="thumb archive">
+
+      <span class="thumb-title">Evaluating an epidemiologically motivated surrogate model of a multi-model ensemble</span>
+
+    </div>
+    <div class="card-meta">
+      <span>28 December 2022</span>
+
+      <span class="tag tag-conference">Conference</span>
+
+    </div>
+    <h3 class="anchored"><a href="https://samabbott.co.uk/presentations/2023/iisa-surrogate-ecdc-ensemble-model.pdf">Evaluating an epidemiologically motivated surrogate model of a multi-model ensemble</a></h3>
+
+    <p class="card-meta">International Indian Statistical Association 2022 meeting</p>
+
+    <p class="card-links">
+      <a href="https://samabbott.co.uk/presentations/2023/iisa-surrogate-ecdc-ensemble-model.pdf">Slides</a>
+
+      · <a href="https://youtu.be/58_opCa2hWQ">Recording</a>
+
+    </p>
+  </article>
+
+  <article class="x-card filter-item" data-kind="meeting" data-era="era1" data-year="2022" data-is-keynote="0" data-is-invited="0" data-is-conference="0" data-is-seminar="0" data-is-meeting="1" data-is-talk="0" data-recorded="0">
+    <div class="thumb archive">
+
+      <span class="thumb-title">Evaluating an epidemiologically motivated surrogate model of a multi-model ensemble</span>
+
+    </div>
+    <div class="card-meta">
+      <span>November 2022</span>
+
+      <span class="tag tag-meeting">Meeting</span>
+
+    </div>
+    <h3 class="anchored"><a href="https://samabbott.co.uk/presentations/2022/surrogate-ensemble-forecasting-hub.pdf">Evaluating an epidemiologically motivated surrogate model of a multi-model ensemble</a></h3>
+
+    <p class="card-meta">European COVID-19 Forecast Hub meeting</p>
+
+    <p class="card-links">
+      <a href="https://samabbott.co.uk/presentations/2022/surrogate-ensemble-forecasting-hub.pdf">Slides</a>
+
+    </p>
+  </article>
+
+  <article class="x-card filter-item" data-kind="meeting" data-era="era1" data-year="2022" data-is-keynote="0" data-is-invited="0" data-is-conference="0" data-is-seminar="0" data-is-meeting="1" data-is-talk="0" data-recorded="0">
+    <div class="thumb archive">
+
+      <span class="thumb-title">Training experts to be forecasters</span>
+
+    </div>
+    <div class="card-meta">
+      <span>August 2022</span>
+
+      <span class="tag tag-meeting">Meeting</span>
+
+    </div>
+    <h3 class="anchored"><a href="https://samabbott.co.uk/presentations/2022/experts-as-forecasters.pdf">Training experts to be forecasters</a></h3>
+
+    <p class="card-meta">Effective Altruism lightning talks</p>
+
+    <p class="card-links">
+      <a href="https://samabbott.co.uk/presentations/2022/experts-as-forecasters.pdf">Slides</a>
+
+    </p>
+  </article>
+
+  <article class="x-card filter-item" data-kind="meeting" data-era="era1" data-year="2022" data-is-keynote="0" data-is-invited="0" data-is-conference="0" data-is-seminar="0" data-is-meeting="1" data-is-talk="0" data-recorded="0">
+    <div class="thumb archive">
+
+      <span class="thumb-title">Evaluating a simplified forecast model in comparison to the ECDC forecasting hub ensemble</span>
+
+    </div>
+    <div class="card-meta">
+      <span>30 June 2022</span>
+
+      <span class="tag tag-meeting">Meeting</span>
+
+    </div>
+    <h3 class="anchored"><a href="https://samabbott.co.uk/presentations/2022/epiforecasts-surrogate-ecdc-ensemble-model.pdf">Evaluating a simplified forecast model in comparison to the ECDC forecasting hub ensemble</a></h3>
+
+    <p class="card-meta">Epiforecasts group meeting</p>
+
+    <p class="card-links">
+      <a href="https://samabbott.co.uk/presentations/2022/epiforecasts-surrogate-ecdc-ensemble-model.pdf">Slides</a>
+
+    </p>
+  </article>
+
+  <article class="x-card filter-item" data-kind="conference" data-era="era1" data-year="2022" data-is-keynote="0" data-is-invited="0" data-is-conference="1" data-is-seminar="0" data-is-meeting="0" data-is-talk="0" data-recorded="0">
+    <div class="thumb archive">
+
+      <span class="thumb-title">Hierarchical nowcasting of counts with an application to COVID-19 hospitalisations in Germany</span>
+
+    </div>
+    <div class="card-meta">
+      <span>22 June 2022</span>
+
+      <span class="tag tag-conference">Conference</span>
+
+    </div>
+    <h3 class="anchored"><a href="https://samabbott.co.uk/presentations/2022/nowcasting_useR.pdf">Hierarchical nowcasting of counts with an application to COVID-19 hospitalisations in Germany</a></h3>
+
+    <p class="card-meta">useR! 2022</p>
+
+    <p class="card-links">
+      <a href="https://samabbott.co.uk/presentations/2022/nowcasting_useR.pdf">Slides</a>
+
+    </p>
+  </article>
+
+  <article class="x-card filter-item" data-kind="seminar" data-era="era1" data-year="2022" data-is-keynote="0" data-is-invited="0" data-is-conference="0" data-is-seminar="1" data-is-meeting="0" data-is-talk="0" data-recorded="0">
+    <div class="thumb archive">
+
+      <span class="thumb-title">Hierarchical nowcasting of counts with an application to COVID-19 hospitalisations in Germany</span>
+
+    </div>
+    <div class="card-meta">
+      <span>15 May 2022</span>
+
+      <span class="tag tag-seminar">Seminar</span>
+
+    </div>
+    <h3 class="anchored"><a href="https://samabbott.co.uk/presentations/2022/nowcasting-sacema.pdf">Hierarchical nowcasting of counts with an application to COVID-19 hospitalisations in Germany</a></h3>
+
+    <p class="card-meta">SACEMA, Stellenbosch</p>
+
+    <p class="card-links">
+      <a href="https://samabbott.co.uk/presentations/2022/nowcasting-sacema.pdf">Slides</a>
+
+    </p>
+  </article>
+
+  <article class="x-card filter-item" data-kind="seminar" data-era="era1" data-year="2022" data-is-keynote="0" data-is-invited="0" data-is-conference="0" data-is-seminar="1" data-is-meeting="0" data-is-talk="0" data-recorded="0">
+    <div class="thumb archive">
+
+      <span class="thumb-title">Real-time estimation of the effective reproduction number</span>
+
+    </div>
+    <div class="card-meta">
+      <span>April 2022</span>
+
+      <span class="tag tag-seminar">Seminar</span>
+
+    </div>
+    <h3 class="anchored"><a href="https://samabbott.co.uk/presentations/2022/CNVAC-real-time-estimation-of-the-reproduction-number.pdf">Real-time estimation of the effective reproduction number</a></h3>
+
+    <p class="card-meta">CNVAC 2022 seminar series</p>
+
+    <p class="card-links">
+      <a href="https://samabbott.co.uk/presentations/2022/CNVAC-real-time-estimation-of-the-reproduction-number.pdf">Slides</a>
+
+    </p>
+  </article>
+
+  <article class="x-card filter-item" data-kind="invited" data-era="era1" data-year="2022" data-is-keynote="0" data-is-invited="1" data-is-conference="0" data-is-seminar="0" data-is-meeting="0" data-is-talk="0" data-recorded="0">
+    <div class="thumb archive">
+
+      <span class="thumb-title">How can governments plan for the next pandemic?</span>
+
+    </div>
+    <div class="card-meta">
+      <span>15 February 2022</span>
+
+      <span class="tag tag-invited">Invited</span>
+
+    </div>
+    <h3 class="anchored"><a href="https://www.samabbott.co.uk/presentations/2022/how-can-governments-prepare-for-the-next-pandemic.pdf">How can governments plan for the next pandemic?</a></h3>
+
+    <p class="card-meta">LSHTM symposium on models, big data and pandemic response</p>
+
+    <p class="card-links">
+      <a href="https://www.samabbott.co.uk/presentations/2022/how-can-governments-prepare-for-the-next-pandemic.pdf">Slides</a>
+
+    </p>
+  </article>
+
+  <article class="x-card filter-item" data-kind="meeting" data-era="era1" data-year="2022" data-is-keynote="0" data-is-invited="0" data-is-conference="0" data-is-seminar="0" data-is-meeting="1" data-is-talk="0" data-recorded="0">
+    <div class="thumb archive">
+
+      <span class="thumb-title">Stan, an introduction without the scary parts</span>
+
+    </div>
+    <div class="card-meta">
+      <span>February 2022</span>
+
+      <span class="tag tag-meeting">Meeting</span>
+
+    </div>
+    <h3 class="anchored"><a href="https://www.samabbott.co.uk/presentations/2022/stan-an-introduction-without-the-scary-parts.pdf">Stan, an introduction without the scary parts</a></h3>
+
+    <p class="card-meta">LSHTM CMMID statistical inference meeting</p>
+
+    <p class="card-links">
+      <a href="https://www.samabbott.co.uk/presentations/2022/stan-an-introduction-without-the-scary-parts.pdf">Slides</a>
+
+    </p>
+  </article>
+
+</div>
+</section>
+
+<section class="filter-group">
+<h2 class="year-label anchored">2021</h2>
+<div class="card-grid">
+
+  <article class="x-card filter-item" data-kind="meeting" data-era="era1" data-year="2021" data-is-keynote="0" data-is-invited="0" data-is-conference="0" data-is-seminar="0" data-is-meeting="1" data-is-talk="0" data-recorded="0">
+    <div class="thumb archive">
+
+      <span class="thumb-title">Understanding the effectiveness of government interventions in Europe's second wave of COVID-19</span>
+
+    </div>
+    <div class="card-meta">
+      <span>June 2021</span>
+
+      <span class="tag tag-meeting">Meeting</span>
+
+    </div>
+    <h3 class="anchored"><a href="https://www.samabbott.co.uk/presentations/2021/real-time-journal-club/sharma-npis/presentation.pdf">Understanding the effectiveness of government interventions in Europe's second wave of COVID-19</a></h3>
+
+    <p class="card-meta">LSHTM real-time analysis journal club</p>
+
+    <p class="card-links">
+      <a href="https://www.samabbott.co.uk/presentations/2021/real-time-journal-club/sharma-npis/presentation.pdf">Slides</a>
+
+    </p>
+  </article>
+
+  <article class="x-card filter-item" data-kind="meeting" data-era="era1" data-year="2021" data-is-keynote="0" data-is-invited="0" data-is-conference="0" data-is-seminar="0" data-is-meeting="1" data-is-talk="0" data-recorded="0">
+    <div class="thumb archive">
+
+      <span class="thumb-title">EpiNow2 for the ECDC forecasting hub</span>
+
+    </div>
+    <div class="card-meta">
+      <span>March 2021</span>
+
+      <span class="tag tag-meeting">Meeting</span>
+
+    </div>
+    <h3 class="anchored"><a href="https://www.samabbott.co.uk/presentations/2021/EpiNow2-ecdc-forecasting-hub.pdf">EpiNow2 for the ECDC forecasting hub</a></h3>
+
+    <p class="card-meta">European COVID-19 Forecast Hub meeting</p>
+
+    <p class="card-links">
+      <a href="https://www.samabbott.co.uk/presentations/2021/EpiNow2-ecdc-forecasting-hub.pdf">Slides</a>
+
+    </p>
+  </article>
+
+</div>
+</section>
+
+<section class="filter-group">
+<h2 class="year-label anchored">2019</h2>
+<div class="card-grid">
+
+  <article class="x-card filter-item" data-kind="conference" data-era="era2" data-year="2019" data-is-keynote="0" data-is-invited="0" data-is-conference="1" data-is-seminar="0" data-is-meeting="0" data-is-talk="0" data-recorded="0">
+    <div class="thumb archive">
+
+      <span class="thumb-title">idmodelr: a library of infectious disease models and utilities</span>
+
+    </div>
+    <div class="card-meta">
+      <span>16 November 2019</span>
+
+      <span class="tag tag-conference">Conference</span>
+
+    </div>
+    <h3 class="anchored"><a href="https://www.samabbott.co.uk/presentations/2020/packages/idmodelr/satrday-cardiff/presentation.html">idmodelr: a library of infectious disease models and utilities</a></h3>
+
+    <p class="card-meta">satRday Cardiff 2019</p>
+
+    <p class="card-links">
+      <a href="https://www.samabbott.co.uk/presentations/2020/packages/idmodelr/satrday-cardiff/presentation.html">Slides</a>
+
+    </p>
+  </article>
+
+  <article class="x-card filter-item" data-kind="meeting" data-era="era2" data-year="2019" data-is-keynote="0" data-is-invited="0" data-is-conference="0" data-is-seminar="0" data-is-meeting="1" data-is-talk="0" data-recorded="0">
+    <div class="thumb archive">
+
+      <span class="thumb-title">CV generation in R: a useful use of time?</span>
+
+    </div>
+    <div class="card-meta">
+      <span>12 November 2019</span>
+
+      <span class="tag tag-meeting">Meeting</span>
+
+    </div>
+    <h3 class="anchored"><a href="https://www.samabbott.co.uk/presentations/2020/other/useR/CVinR/presentation.html">CV generation in R: a useful use of time?</a></h3>
+
+    <p class="card-meta">BristolR</p>
+
+    <p class="card-links">
+      <a href="https://www.samabbott.co.uk/presentations/2020/other/useR/CVinR/presentation.html">Slides</a>
+
+    </p>
+  </article>
+
+  <article class="x-card filter-item" data-kind="conference" data-era="era2" data-year="2019" data-is-keynote="0" data-is-invited="0" data-is-conference="1" data-is-seminar="0" data-is-meeting="0" data-is-talk="0" data-recorded="0">
+    <div class="thumb archive">
+
+      <span class="thumb-title">getTBinR: accessing and summarising WHO tuberculosis data</span>
+
+    </div>
+    <div class="card-meta">
+      <span>14 September 2019</span>
+
+      <span class="tag tag-conference">Conference</span>
+
+    </div>
+    <h3 class="anchored"><a href="https://www.samabbott.co.uk/presentations/2020/packages/getTBinR/r-medicine/presentation.html">getTBinR: accessing and summarising WHO tuberculosis data</a></h3>
+
+    <p class="card-meta">R/Medicine, Boston</p>
+
+    <p class="card-links">
+      <a href="https://www.samabbott.co.uk/presentations/2020/packages/getTBinR/r-medicine/presentation.html">Slides</a>
+
+    </p>
+  </article>
+
+  <article class="x-card filter-item" data-kind="conference" data-era="era2" data-year="2019" data-is-keynote="0" data-is-invited="0" data-is-conference="1" data-is-seminar="0" data-is-meeting="0" data-is-talk="0" data-recorded="0">
+    <div class="thumb">
+
+      <span class="thumb-title">What do we really know about BCG?</span>
+
+    </div>
+    <div class="card-meta">
+      <span>14 June 2019</span>
+
+      <span class="tag tag-conference">Conference</span>
+
+    </div>
+    <h3 class="anchored"><a href="https://samabbott.co.uk/what-do-we-really-know-about-bcg/">What do we really know about BCG?</a></h3>
+
+    <p class="card-meta">UK Clinical Vaccine Network conference</p>
+
+    <p class="desc">What the evidence says about BCG vaccination, from my PhD work.</p>
+
+    <p class="card-links">
+      <a href="https://samabbott.co.uk/what-do-we-really-know-about-bcg/">Slides</a>
+
+      · <a href="https://github.com/seabbs/what-do-we-really-know-about-bcg">Source</a>
+
+    </p>
+  </article>
+
+  <article class="x-card filter-item" data-kind="meeting" data-era="era2" data-year="2019" data-is-keynote="0" data-is-invited="0" data-is-conference="0" data-is-seminar="0" data-is-meeting="1" data-is-talk="0" data-recorded="0">
+    <div class="thumb archive">
+
+      <span class="thumb-title">My essential R resources</span>
+
+    </div>
+    <div class="card-meta">
+      <span>23 April 2019</span>
+
+      <span class="tag tag-meeting">Meeting</span>
+
+    </div>
+    <h3 class="anchored"><a href="http://bit.ly/MyEssentialR">My essential R resources</a></h3>
+
+    <p class="card-meta">BristolR</p>
+
+    <p class="card-links">
+      <a href="http://bit.ly/MyEssentialR">Slides</a>
+
+    </p>
+  </article>
+
+</div>
+</section>
+
+<section class="filter-group">
+<h2 class="year-label anchored">2018</h2>
+<div class="card-grid">
+
+  <article class="x-card filter-item" data-kind="meeting" data-era="era2" data-year="2018" data-is-keynote="0" data-is-invited="0" data-is-conference="0" data-is-seminar="0" data-is-meeting="1" data-is-talk="0" data-recorded="0">
+    <div class="thumb archive">
+
+      <span class="thumb-title">Docker for data analysis</span>
+
+    </div>
+    <div class="card-meta">
+      <span>25 May 2018</span>
+
+      <span class="tag tag-meeting">Meeting</span>
+
+    </div>
+    <h3 class="anchored"><a href="https://www.samabbott.co.uk/DockerAtFC/presentation.html">Docker for data analysis</a></h3>
+
+    <p class="card-meta">Funding Circle</p>
+
+    <p class="card-links">
+      <a href="https://www.samabbott.co.uk/DockerAtFC/presentation.html">Slides</a>
+
+    </p>
+  </article>
+
+</div>
+</section>
+
+<p class="filter-empty" hidden="">No talks match those filters.</p>
+</div>
+<div class="listing-no-matching d-none">No matching items</div>
+<nav id="talks-pagination" class="listing-pagination" aria-label="Page Navigation">
+  <ul class="pagination"></ul>
+</nav>
+</div>
+
+
+
+
+</main> <!-- /main -->
+<script>
+// Search and button filters for the talks, software and research lists.
+// Adapted from the epinowcast.org showcase filters.
+// Each .filter-buttons group or select.filter-select names the item data
+// attribute it filters on in data-filter-key. An item matches if the
+// attribute, split on spaces, contains the selected value. data-filter-param
+// names a URL query parameter that preselects a value, e.g.
+// software.html?org=EpiAware, or several for a multi-select or toggle
+// group, e.g. research.html?with=sebastian-funk,nikos-i-bosse&type=paper,preprint.
+// A .filter-group (e.g. a year of papers) hides when none of its items
+// are shown.
+document.querySelectorAll(".filter-wrap").forEach((wrap) => {
+  const search = wrap.querySelector(".filter-search");
+  const groups = [...wrap.querySelectorAll(".filter-buttons, .filter-select")];
+  const items = [...wrap.querySelectorAll(".filter-item")];
+  const blocks = [...wrap.querySelectorAll(".filter-group")];
+  const count = wrap.querySelector(".filter-count");
+  const empty = wrap.querySelector(".filter-empty");
+  const noun = wrap.dataset.filterNoun || "item";
+  const plural = wrap.dataset.filterPlural || `${noun}s`;
+  // Each group holds a list of chosen values. Single filters hold one value
+  // or none. A select with data-filter-multi adds each pick to its list, shows
+  // it as a removable chip, and items must match every pick.
+  const selected = new Map(groups.map((group) => [group, []]));
+
+  const apply = () => {
+    const query = search ? search.value.trim().toLowerCase() : "";
+    let shown = 0;
+    for (const item of items) {
+      // inChart ignores the year filter, so a chart can show every year and
+      // mark the one picked.
+      const matchesGroup = (group) => {
+        const values = selected.get(group);
+        if (!values.length) return true;
+        // A value can be the whole attribute (e.g. "US CDC") or one of its
+        // space-separated parts.
+        const raw = item.dataset[group.dataset.filterKey] || "";
+        const has = (value) => raw === value || raw.split(" ").includes(value);
+        // Toggle groups match any pick, multi-selects match every pick.
+        return "filterToggle" in group.dataset ?
+          values.some(has) : values.every(has);
+      };
+      const inGroups = groups.every(matchesGroup);
+      const text = item.textContent.toLowerCase();
+      const matches = query === "" || text.includes(query);
+      item.hidden = !(inGroups && matches);
+      item.inChart = matches && groups.every((group) =>
+        group.dataset.filterKey === "year" || matchesGroup(group));
+      if (!item.hidden) shown++;
+    }
+    for (const block of blocks) {
+      block.hidden = !block.querySelector(".filter-item:not([hidden])");
+    }
+    if (count) count.textContent = `${shown} ${shown === 1 ? noun : plural}`;
+    // Totals marked data-total sum that attribute over the items shown.
+    // Ones marked data-total-unfiltered cannot be split by item, so they
+    // only show when nothing is filtered out.
+    for (const el of wrap.querySelectorAll("[data-total]")) {
+      const key = el.dataset.total;
+      // "items" counts the items shown, anything else sums that attribute.
+      const n = items.reduce((sum, item) => sum + (item.hidden ? 0 :
+        key === "items" ? 1 : Number(item.dataset[key]) || 0), 0);
+      el.textContent = `${n.toLocaleString("en-GB")} ${n === 1 ? el.dataset.one : el.dataset.many}`;
+      el.hidden = n === 0;
+    }
+    for (const el of wrap.querySelectorAll("[data-total-unfiltered]")) {
+      el.hidden = shown !== items.length;
+    }
+    wrap.dispatchEvent(new CustomEvent("filter-change"));
+    // Keep the address in step with the filters, so a filtered view can be
+    // shared. Other query parameters and the hash are left alone.
+    const url = new URLSearchParams(window.location.search);
+    for (const group of groups) {
+      const param = group.dataset.filterParam;
+      if (!param) continue;
+      const values = selected.get(group);
+      if (values.length) url.set(param, values.join(","));
+      else url.delete(param);
+    }
+    if (search && search.dataset.filterParam) {
+      if (query) url.set(search.dataset.filterParam, search.value.trim());
+      else url.delete(search.dataset.filterParam);
+    }
+    const qs = url.toString().replace(/%2C/g, ",");
+    history.replaceState(history.state, "",
+      `${window.location.pathname}${qs ? `?${qs}` : ""}${window.location.hash}`);
+    if (empty) empty.hidden = shown !== 0;
+  };
+
+  // Buttons pick one value, or with data-filter-toggle on the group each
+  // button turns on and off and items match any that are on. "All" clears.
+  const choose = (group, button) => {
+    const value = button.dataset.value;
+    const all = group.querySelector('.filter-btn[data-value="all"]');
+    let values = selected.get(group);
+    if (value === "all") values = [];
+    else if ("filterToggle" in group.dataset) {
+      values = values.includes(value) ?
+        values.filter((v) => v !== value) : [...values, value];
+    } else values = [value];
+    selected.set(group, values);
+    group.querySelectorAll(".filter-btn").forEach((b) => {
+      const on = b === all ? values.length === 0 : values.includes(b.dataset.value);
+      b.classList.toggle("is-active", on);
+      b.setAttribute("aria-pressed", on);
+    });
+  };
+
+  // Chips for a multi-select, each removing its pick when clicked.
+  const drawChips = (group) => {
+    const box = group.nextElementSibling;
+    box.replaceChildren();
+    // Once something is picked, the reset option offers to add another, so
+    // the select no longer reads as if nothing is filtered.
+    const first = group.options[0];
+    first.dataset.label ??= first.textContent;
+    first.textContent = selected.get(group).length ? "Add another" : first.dataset.label;
+    for (const value of selected.get(group)) {
+      const option = [...group.options].find((o) => o.value === value);
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "filter-chip";
+      chip.textContent = `${option ? option.textContent.replace(/ \(\d+\)$/, "") : value} ×`;
+      chip.setAttribute("aria-label", `Remove ${chip.textContent.slice(0, -2)}`);
+      chip.addEventListener("click", () => {
+        selected.set(group, selected.get(group).filter((v) => v !== value));
+        drawChips(group);
+        apply();
+      });
+      box.append(chip);
+    }
+  };
+
+  const params = new URLSearchParams(window.location.search);
+  for (const group of groups) {
+    const param = group.dataset.filterParam;
+    if (group.tagName === "SELECT") {
+      const values = [...group.options].map((o) => o.value);
+      const asked = param && params.has(param) ?
+        params.get(param).split(",").filter((v) => values.includes(v) && v !== "all") : [];
+      if ("filterMulti" in group.dataset) {
+        const box = document.createElement("div");
+        box.className = "filter-chips";
+        group.after(box);
+        selected.set(group, asked);
+        drawChips(group);
+        group.addEventListener("change", () => {
+          const value = group.value;
+          if (value !== "all" && !selected.get(group).includes(value)) {
+            selected.set(group, [...selected.get(group), value]);
+            drawChips(group);
+          }
+          group.value = "all";
+          apply();
+        });
+        continue;
+      }
+      if (asked.length) group.value = asked[0];
+      selected.set(group, group.value === "all" ? [] : [group.value]);
+      group.addEventListener("change", () => {
+        selected.set(group, group.value === "all" ? [] : [group.value]);
+        apply();
+      });
+      continue;
+    }
+    const buttons = [...group.querySelectorAll(".filter-btn")];
+    buttons.forEach((button) => button.addEventListener("click", () => {
+      choose(group, button);
+      apply();
+    }));
+    if (param && params.has(param)) {
+      for (const value of params.get(param).split(",")) {
+        const match = buttons.find((b) => b.dataset.value === value);
+        if (match) choose(group, match);
+      }
+    }
+  }
+  if (search) {
+    const param = search.dataset.filterParam;
+    if (param && params.has(param)) search.value = params.get(param);
+    search.addEventListener("input", apply);
+  }
+  apply();
+});
+
+// Year charts follow the filters around them: each bar counts only the
+// items still shown, split by the item attribute named in data-key, and the
+// scale fits the tallest bar. The year filter is left out of the counts, so
+// every year keeps its bar and the picked year is marked. Clicking a bar
+// picks that year, and clicking it again clears it.
+document.querySelectorAll(".pub-chart").forEach((chart) => {
+  const wrap = chart.closest(".filter-wrap");
+  if (!wrap) return;
+  const key = chart.dataset.key || "type";
+  const base = Number(chart.dataset.base), height = Number(chart.dataset.height);
+  const bars = [...chart.querySelectorAll(".year-bar")];
+  const items = [...wrap.querySelectorAll(".filter-item")];
+  const yearSelect = wrap.querySelector('select[data-filter-key="year"]');
+  const redraw = () => {
+    const counts = new Map(bars.map((bar) => [bar.dataset.year, {}]));
+    for (const item of items) {
+      if (!item.inChart) continue;
+      const c = counts.get(item.dataset.year);
+      if (c) c[item.dataset[key]] = (c[item.dataset[key]] || 0) + 1;
+    }
+    const totals = [...counts.values()].map((c) =>
+      Object.values(c).reduce((a, b) => a + b, 0));
+    const max = Math.max(1, ...totals);
+    const picked = yearSelect && yearSelect.value !== "all" ? yearSelect.value : null;
+    bars.forEach((bar, i) => {
+      const c = counts.get(bar.dataset.year);
+      const year = bar.dataset.year;
+      let top = base;
+      for (const seg of bar.querySelectorAll(".seg")) {
+        const n = c[seg.dataset.type] || 0;
+        const h = (n / max) * height;
+        top -= h;
+        seg.setAttribute("y", top);
+        seg.setAttribute("height", h);
+        const label = n === 1 ? seg.dataset.label.replace(/s$/, "") : seg.dataset.label;
+        seg.querySelector("title").textContent = `${year}: ${n} ${label}`;
+      }
+      const total = bar.querySelector(".bar-total");
+      total.setAttribute("y", top - 4);
+      total.textContent = totals[i] > 0 ? totals[i] : "";
+      bar.classList.toggle("is-dim", picked !== null && picked !== year);
+      bar.setAttribute("aria-pressed", picked === year);
+    });
+  };
+  const pick = (bar) => {
+    if (!yearSelect) return;
+    const year = bar.dataset.year;
+    yearSelect.value = yearSelect.value === year ? "all" : year;
+    yearSelect.dispatchEvent(new Event("change"));
+  };
+  for (const bar of bars) {
+    bar.addEventListener("click", () => pick(bar));
+    bar.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(bar); }
+    });
+  }
+  wrap.addEventListener("filter-change", redraw);
+  redraw();
+});
+
+// Charts of totals over time add up the monthly counts of the items shown,
+// e.g. stars or CRAN downloads, and draw the running total as a line. The
+// y-axis rescales to the items shown, with labelled gridlines so the change
+// of scale is visible. Each chart's caption shows its total for the items
+// shown.
+document.querySelectorAll(".time-chart .stars-chart").forEach((chart) => {
+  const wrap = chart.closest(".filter-wrap");
+  if (!wrap) return;
+  const d = chart.dataset;
+  const id = d.series;
+  const from = Number(d.from), to = Number(d.to);
+  const x0 = Number(d.x0), x1 = Number(d.x1), y0 = Number(d.y0), y1 = Number(d.y1);
+  const n = to - from + 1;
+  const monthIndex = (m) => {
+    const [y, mo] = m.split("-").map(Number);
+    return y * 12 + mo - 1;
+  };
+  const items = [...wrap.querySelectorAll(".filter-item")].map((item) => ({
+    item,
+    months: (item.dataset[`${id}Months`] || "").split(" ").filter(Boolean)
+      .map((pair) => pair.split(":"))
+      .map(([m, c]) => [monthIndex(m) - from, Number(c)]),
+  }));
+  const line = chart.querySelector(".stars-line");
+  const area = chart.querySelector(".stars-area");
+  const runningTotal = (keep) => {
+    const perMonth = new Array(n).fill(0);
+    for (const { item, months } of items) {
+      if (!keep(item)) continue;
+      for (const [i, c] of months) if (i >= 0 && i < n) perMonth[i] += c;
+    }
+    let sum = 0;
+    return perMonth.map((c) => (sum += c));
+  };
+  const svgNS = "http://www.w3.org/2000/svg";
+  const grid = document.createElementNS(svgNS, "g");
+  grid.setAttribute("class", "stars-grid");
+  chart.insertBefore(grid, chart.querySelector(".stars-area"));
+  // Gridlines at round values, e.g. 50k and 100k, labelled compactly.
+  const niceStep = (top) => {
+    const raw = top / 3;
+    const p = 10 ** Math.floor(Math.log10(raw));
+    return [1, 2, 2.5, 5, 10].map((m) => m * p).find((step) => step >= raw);
+  };
+  const short = (v) => v >= 1e6 ? `${+(v / 1e6).toFixed(1)}M` :
+    v >= 1e3 ? `${+(v / 1e3).toFixed(1)}k` : String(v);
+  const x = (i) => x0 + (n === 1 ? 0 : i / (n - 1)) * (x1 - x0);
+  const totalEl = chart.closest(".time-panel").querySelector(".series-total");
+  const plural = wrap.dataset.filterPlural || `${wrap.dataset.filterNoun}s`;
+  const redraw = () => {
+    const running = runningTotal((item) => !item.hidden);
+    const total = running[n - 1];
+    const step = total >= 2 ? niceStep(total) : 1;
+    const max = Math.max(1, total, step);
+    const y = (v) => y1 - (v / max) * (y1 - y0);
+    grid.replaceChildren();
+    for (let v = step; v <= max; v += step) {
+      const rule = document.createElementNS(svgNS, "line");
+      rule.setAttribute("class", "stars-rule");
+      rule.setAttribute("x1", x0); rule.setAttribute("x2", x1);
+      rule.setAttribute("y1", y(v)); rule.setAttribute("y2", y(v));
+      const label = document.createElementNS(svgNS, "text");
+      label.setAttribute("x", x0 + 2); label.setAttribute("y", y(v) - 2);
+      label.textContent = short(v);
+      grid.append(rule, label);
+    }
+    const points = running.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`);
+    line.setAttribute("d", `M${points.join("L")}`);
+    area.setAttribute("d", `M${x(0)},${y1}L${points.join("L")}L${x(n - 1)},${y1}Z`);
+    const unit = total === 1 ? totalEl.dataset.one : totalEl.dataset.many;
+    totalEl.textContent = total.toLocaleString("en-GB");
+    line.querySelector("title").textContent =
+      `${total.toLocaleString("en-GB")} ${unit} for the ${plural} shown`;
+  };
+  wrap.addEventListener("filter-change", redraw);
+  redraw();
+});
+
+// The totals above the papers chart also count only the works shown.
+document.querySelectorAll(".pub-stats").forEach((stats) => {
+  const wrap = stats.closest(".filter-wrap");
+  if (!wrap) return;
+  const items = [...wrap.querySelectorAll(".filter-item")];
+  // Full organisation names come from the used-by filter options.
+  const orgs = Object.fromEntries([...wrap.querySelectorAll('[data-filter-key="used"] option[data-full]')]
+    .map((option) => [option.value, option.dataset.full]));
+  const stat = (name) => stats.querySelector(`[data-stat="${name}"]`);
+  const fmt = (n) => n.toLocaleString("en-GB");
+  const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : many}`;
+  const update = () => {
+    const shown = items.filter((item) => !item.hidden);
+    const cites = shown.map((item) => Number(item.dataset.citations) || 0)
+      .sort((a, b) => b - a);
+    const used = shown.filter((item) => item.dataset.used);
+    // Listed in the filter's order, most used first.
+    const seen = new Set(used.flatMap((item) => item.dataset.used.split(" ")));
+    const names = Object.keys(orgs).filter((u) => seen.has(u));
+    const set = (name, text) => { const el = stat(name); if (el) el.textContent = text; };
+    set("works", plural(shown.length, "work", "works"));
+    set("citations", plural(cites.reduce((a, b) => a + b, 0), "citation", "citations"));
+    set("h-index", `h-index ${cites.filter((n, i) => n >= i + 1).length}`);
+    const link = stat("used");
+    if (link) {
+      link.hidden = used.length === 0;
+      link.textContent = `${plural(used.length, "work", "works")} used by ` +
+        plural(names.length, "organisation", "organisations");
+      link.title = names.map((u) => orgs[u] || u).join("; ");
+    }
+  };
+  wrap.addEventListener("filter-change", update);
+  update();
+});
+
+// Software tiles show their details in a pop-up. Keep it on screen for
+// tiles near the edge, and open it on tap for touch screens.
+document.querySelectorAll(".sw-tile").forEach((tile) => {
+  const pop = tile.querySelector(".sw-pop");
+  const place = () => {
+    tile.style.setProperty("--shift", "0px");
+    const box = pop.getBoundingClientRect();
+    const margin = 8;
+    let shift = 0;
+    if (box.right > window.innerWidth - margin) shift = window.innerWidth - margin - box.right;
+    if (box.left + shift < margin) shift = margin - box.left;
+    tile.style.setProperty("--shift", `${shift}px`);
+  };
+  tile.addEventListener("mouseenter", place);
+  tile.addEventListener("focusin", place);
+  tile.addEventListener("click", (e) => {
+    if (!e.target.closest("a")) tile.focus();
+  });
+});
+
+// Hide package logos that fail to load and show the initial instead.
+document.querySelectorAll("img.pkg-logo").forEach((img) => {
+  const swap = () => {
+    const blank = document.createElement("span");
+    blank.className = "pkg-logo blank";
+    blank.textContent = img.alt.charAt(0).toUpperCase();
+    img.replaceWith(blank);
+  };
+  if (img.complete && img.naturalWidth === 0) swap();
+  else img.addEventListener("error", swap);
+});
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/samabbott\.co\.uk");
+      const newWindowLabel = "(opens in a new tab)";
+      const newWindowNoteId = "quarto-ext-newwindow-label";
+      // Links reference one hidden label through aria-describedby, so the
+      // announcement never changes their accessible name.
+      var describeNewWindow = (link) => {
+        if (!window.document.getElementById(newWindowNoteId)) {
+          var newWindowNote = window.document.createElement("span");
+          newWindowNote.id = newWindowNoteId;
+          newWindowNote.hidden = true;
+          newWindowNote.textContent = newWindowLabel;
+          window.document.body.appendChild(newWindowNote);
+        }
+        var describedBy = (link.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+        if (!describedBy.includes(newWindowNoteId)) {
+          describedBy.push(newWindowNoteId);
+          link.setAttribute("aria-describedby", describedBy.join(" "));
+        }
+      }
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+            describeNewWindow(link);
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>If ever in Bristol let’s get a coffee.</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+<script src="site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>
