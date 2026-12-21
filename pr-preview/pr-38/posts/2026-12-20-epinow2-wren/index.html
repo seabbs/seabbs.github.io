@@ -1,0 +1,1923 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Sam Abbott">
+<meta name="dcterms.date" content="2026-12-20">
+<meta name="description" content="I rebuilt EpiNow2 in Wren.jl from small composable pieces. It is the same model, a bit faster on the CPU, and much easier to change.">
+
+<title>EpiNow2 in Wren.jl – Sam Abbott</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../images/party-hat.jpg" rel="icon" type="image/jpeg">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-7b1528b1cba7e9f63f59baa7408a6f56.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-3db608c3aac2db220582703da11e8ac9.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-7b1528b1cba7e9f63f59baa7408a6f56.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-e761555b15bfd218179332751078af03.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-6a7cc5531084b4cc5475d787e824f3fb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-e761555b15bfd218179332751078af03.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<meta property="og:title" content="EpiNow2 in Wren.jl – Sam Abbott">
+<meta property="og:description" content="I rebuilt EpiNow2 in Wren.jl from small composable pieces. It is the same model, a bit faster on the CPU, and much easier to change.">
+<meta property="og:image" content="https://samabbott.co.uk/posts/2026-12-20-epinow2-wren/fit.png">
+<meta property="og:site_name" content="Sam Abbott">
+<meta property="og:image:height" content="1720">
+<meta property="og:image:width" content="1800">
+<meta name="twitter:title" content="EpiNow2 in Wren.jl – Sam Abbott">
+<meta name="twitter:description" content="I rebuilt EpiNow2 in Wren.jl from small composable pieces. It is the same model, a bit faster on the CPU, and much easier to change.">
+<meta name="twitter:image" content="https://samabbott.co.uk/posts/2026-12-20-epinow2-wren/fit.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      refreshSafariScrollbar();
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../../images/party-hat.jpg" alt="Sam Abbott" class="navbar-logo light-content">
+    <img src="../../images/party-hat.jpg" alt="Sam Abbott" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Sam Abbott</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../research.html"> 
+<span class="menu-text">Research</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../software.html"> 
+<span class="menu-text">Software</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../analyses.html"> 
+<span class="menu-text">Analyses</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../talks.html"> 
+<span class="menu-text">Talks</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../teaching.html"> 
+<span class="menu-text">Teaching</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../posts.html"> 
+<span class="menu-text">Posts</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://scholar.google.co.uk/citations?user=GqZm90IAAAAJ"> <i class="bi bi-mortarboard" role="img" aria-label="Google Scholar">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/seabbs"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://bsky.app/profile/seabbs.bsky.social"> <i class="bi bi-bluesky" role="img" aria-label="Bluesky">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="mailto:contact@samabbott.co.uk"> <i class="bi bi-envelope" role="img" aria-label="Email">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="../../index.xml"> <i class="bi bi-rss" role="img" aria-label="Posts feed">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#a-potted-history-of-epinow2" id="toc-a-potted-history-of-epinow2" class="nav-link active" data-scroll-target="#a-potted-history-of-epinow2">A potted history of EpiNow2</a></li>
+  <li><a href="#why-rewrite-it" id="toc-why-rewrite-it" class="nav-link" data-scroll-target="#why-rewrite-it">Why rewrite it?</a></li>
+  <li><a href="#the-model" id="toc-the-model" class="nav-link" data-scroll-target="#the-model">The model</a></li>
+  <li><a href="#the-baseline-epinow2-with-stan" id="toc-the-baseline-epinow2-with-stan" class="nav-link" data-scroll-target="#the-baseline-epinow2-with-stan">The baseline: EpiNow2 with Stan</a></li>
+  <li><a href="#the-same-model-in-wren" id="toc-the-same-model-in-wren" class="nav-link" data-scroll-target="#the-same-model-in-wren">The same model in Wren</a>
+  <ul class="collapse">
+  <li><a href="#simulating-from-the-model-before-we-fit-it" id="toc-simulating-from-the-model-before-we-fit-it" class="nav-link" data-scroll-target="#simulating-from-the-model-before-we-fit-it">Simulating from the model before we fit it</a></li>
+  </ul></li>
+  <li><a href="#fitting-on-cpu" id="toc-fitting-on-cpu" class="nav-link" data-scroll-target="#fitting-on-cpu">Fitting on CPU</a></li>
+  <li><a href="#fitting-on-gpu" id="toc-fitting-on-gpu" class="nav-link" data-scroll-target="#fitting-on-gpu">Fitting on GPU</a></li>
+  <li><a href="#swapping-the-reproduction-number-model" id="toc-swapping-the-reproduction-number-model" class="nav-link" data-scroll-target="#swapping-the-reproduction-number-model">Swapping the reproduction number model</a></li>
+  <li><a href="#many-locations-with-mixing" id="toc-many-locations-with-mixing" class="nav-link" data-scroll-target="#many-locations-with-mixing">Many locations, with mixing</a>
+  <ul class="collapse">
+  <li><a href="#scaling-up" id="toc-scaling-up" class="nav-link" data-scroll-target="#scaling-up">Scaling up</a></li>
+  </ul></li>
+  <li><a href="#what-this-could-be" id="toc-what-this-could-be" class="nav-link" data-scroll-target="#what-this-could-be">What this could be</a>
+  <ul class="collapse">
+  <li><a href="#what-is-still-hard" id="toc-what-is-still-hard" class="nav-link" data-scroll-target="#what-is-still-hard">What is still hard</a></li>
+  </ul></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">EpiNow2 in Wren.jl</h1>
+</div>
+
+<div>
+  <div class="description">
+    <p>I rebuilt EpiNow2 in Wren.jl from small composable pieces. It is the same model, a bit faster on the CPU, and much easier to change.</p>
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p><a href="https://samabbott.co.uk">Sam Abbott</a> </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 20, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<style>
+/* Output panels in the style of the JuliaBayes posts: a light tint, no border. */
+main div.cell-output:has(> pre),
+main pre.output {
+  background-color: color-mix(in srgb, #4063D8 8%, transparent);
+  border: none;
+  border-radius: 0.5rem;
+}
+
+.epinow2-figure {
+  max-width: 920px;
+  margin-inline: auto;
+}
+</style>
+<p>EpiNow2 gets used a lot in outbreak response, but it is hard to change. In this post I rebuild the model behind <a href="https://epiforecasts.io/EpiNow2/">EpiNow2</a> <span class="citation" data-cites="Abbott2020 EpiNow2">(<a href="#ref-Abbott2020" role="doc-biblioref">Abbott, Hellewell, Thompson, et al. 2020</a>; <a href="#ref-EpiNow2" role="doc-biblioref">Abbott, Hellewell, et al. 2026</a>)</span> in <a href="https://juliabayes.org/Wren.jl/">Wren.jl</a>, out of small submodels, with <a href="https://composablerecurrences.epiaware.org/dev/"><code>ComposableRecurrences.jl</code></a> doing the epidemiology. It comes out as the same model, and on my laptop it fits a bit faster than the Stan <span class="citation" data-cites="Carpenter2017">(<a href="#ref-Carpenter2017" role="doc-biblioref">Carpenter et al. 2017</a>)</span> original. <!-- check: once the Wren dense seeds are in. --> Simulating from it, swapping in a new reproduction number model and fitting many locations with mixing between them each take a few lines. The GPU is less of a win, for now. It follows on from my <a href="https://samabbott.co.uk/posts/2026-12-08-composable-recurrences/">post on <code>ComposableRecurrences.jl</code></a>, which ended with how keen I was to try it with Wren. <!-- check: the swap claim waits on the Rt swap section's results. --></p>
+<section id="a-potted-history-of-epinow2" class="level2">
+<h2 class="anchored" data-anchor-id="a-potted-history-of-epinow2">A potted history of EpiNow2</h2>
+<!-- check: start date. The IISA 2022 notes say I started at LSHTM on 6 January 2020 and moved to COVID on 12 January. Sam's prompt says 3 January. -->
+<p>I started working on real-time modelling of infectious disease outbreaks on the 3rd of January 2020. The plan was cholera. Within a couple of weeks that had become nCoV, as it was then called. I spent the next few months estimating reproduction numbers, first for China and then for a growing list of countries.</p>
+<p>The first tool for this was <a href="https://github.com/epiforecasts/EpiNow">EpiNow</a> <span class="citation" data-cites="EpiNow">(<a href="#ref-EpiNow" role="doc-biblioref">Abbott, Hellewell, Munday, et al. 2020</a>)</span>. It was wrong. Gostic et al. <span class="citation" data-cites="Gostic2020">(<a href="#ref-Gostic2020" role="doc-biblioref">Gostic et al. 2020</a>)</span> set out, kindly but clearly, the problems with approaches like it. In particular, what happens when you ignore or poorly handle delays and try to recover infections by shifting cases back in time. Oh dear.</p>
+<p>So I went full monk and lived in a cave for a while (well, my flat during lockdown) writing a model that did it properly. That became EpiNow2, a renewal model in Stan with delays, reporting effects and a latent infection process, fit to reported cases. <!-- check: "a year or so" without support, and the dates. --> For a year or so I developed it without any dedicated support, alongside running <a href="https://samabbott.co.uk/posts/2022-03-25-rt-reflections/">daily estimates for thousands of locations</a>. That ended, as these things often do, in burnout and a lack of development.</p>
+<p>EpiNow2 then joined the <a href="https://epiverse-trace.github.io/">Epiverse</a>, so others worked on it. I moved away from it, mostly because there was no funding for me to work on it. Instead I went off to develop <a href="https://package.epinowcast.org">epinowcast</a> <span class="citation" data-cites="epinowcast">(<a href="#ref-epinowcast" role="doc-biblioref">Abbott, Lison, et al. 2026</a>)</span>, to try and make a flexible model for the biases in surveillance and line list data. It is used, but not as widely as EpiNow2, which is a shame as its methods are more robust and more flexible. I continued to support EpiNow2 and add features. I added more when we were contracting with the US CDC, who used it for their weekly Rt estimates (via their <a href="https://github.com/CDCgov/cfa-epinow2-pipeline">EpiNow2 pipeline</a>) and other modelling tasks. <!-- check: how to describe the CDC contract. --> When the Epiverse ended and the people working on it moved on, I kept supporting EpiNow2.</p>
+<p>More recently, LLMs have let us make it a lot faster. Most of this has come from custom adjoints, for example for the <a href="https://github.com/epiforecasts/EpiNow2/pull/1561">delay convolution and renewal equation</a>, and from searching for more efficient parameterisations (for example, <a href="https://github.com/epiforecasts/EpiNow2/pull/1429">centring the random walk</a>). <!-- check: "Seb" is Sebastian Funk (Sam's prompt says "SB"). Link a PR or two from that work. --> It has been a good test case for LLM-driven development between Seb Funk and me, as we are both leaning heavily on LLMs to make up for a lack of resources and time. I have written about how I use them <a href="https://samabbott.co.uk/MunsterHowILLM/">elsewhere</a>.</p>
+</section>
+<section id="why-rewrite-it" class="level2">
+<h2 class="anchored" data-anchor-id="why-rewrite-it">Why rewrite it?</h2>
+<p>EpiNow2 is used by public health agencies in outbreak response. Chris Whitty’s line that “an 80% right paper before a policy decision is made is worth ten 95% right papers afterwards” gets quoted a lot in our field, and I have <a href="https://samabbott.co.uk/posts/2022-09-19-80-percent-good-enough/">written about it before</a>. The trouble is that 80% is a moving target. People use it to mean whatever they have done, or whatever they can offer, when in reality we could be doing so much better. A tool like EpiNow2 is often good enough as defined by what is available, but it is hard to adapt to the problem in front of you.</p>
+<p>When a tool doesn’t fit, people often fall back to ad hoc modelling, and ad hoc models commonly contain mistakes. These can bias inference and so, perhaps, lead to the wrong decisions being made. I want to be kind here, as everyone is doing their best under a lot of pressure. For example, I think a <a href="https://doi.org/10.1126/science.aej4586">recent paper in Science</a> on the 2026 Bundibugyo virus outbreak makes a fairly common mistake when imputing symptom onsets.</p>
+<details>
+<summary>
+The example in more detail
+</summary>
+<p>The paper is a nice write-up of a lot of work. Noodling through the code, I think missing symptom onsets have been imputed by sampling backwards from report dates. I have raised the same concern about the <a href="https://github.com/InsightNet-US/BDBV-Modeling-Hub/issues/61">BDBV modelling hub’s</a> data. Like imputing all reports back to onsets, it tends to over-smooth growth rate and reproduction number estimates. It also biases them in real time, which is exactly when they are needed. Adrian Lison has a nice paper on a better way to do this <span class="citation" data-cites="Lison2024">(<a href="#ref-Lison2024" role="doc-biblioref">Lison et al. 2024</a>)</span>, which we then implemented in <a href="https://package.epinowcast.org">epinowcast</a>. I made an <a href="https://samabbott.co.uk/EpidemicDates/interactive/">interactive</a> to show this.</p>
+</details>
+<!-- check: wording on the Science paper. Sam's Bluesky thread (13 Nov 2026) is the source. Is naming it OK, or keep it general? -->
+<p>The other route is to make one tool much more flexible, which is what we tried with epinowcast. The major issue with epinowcast is the complexity of its API. Several papers in the last few years have added some “novel” feature and compared against tools like it, when the tools already supported that feature. The complexity also puts off users and developers, so extending it is hard. LLMs don’t seem to have changed this. To me this suggests we need a different way of building these tools.</p>
+<p>I hope that composable tools can help here, by letting people build the model their problem needs from pieces that have already been tested. That is the pitch for <a href="https://epiaware.org">EpiAware</a>, and we make the case at more length in our paper on composable probabilistic models <span class="citation" data-cites="placeholder">(<a href="#ref-placeholder" role="doc-biblioref"><strong>placeholder?</strong></a>)</span>. <!-- check: composable models paper. The repo is private, so cite or link once public. --> Julia is a good language for this.</p>
+</section>
+<section id="the-model" class="level2">
+<h2 class="anchored" data-anchor-id="the-model">The model</h2>
+<p>For days <span class="math inline">\(t = 1, \dots, T\)</span> (with <span class="math inline">\(T = 120\)</span>) the model is</p>
+<p><span class="math display">\[
+\begin{aligned}
+\log R_t &amp;= \log R_1 + \sum_{k=1}^{\lfloor t/7 \rfloor} \epsilon_k, \qquad \epsilon_k \sim \operatorname{Normal}(0, \sigma), \\
+I_s &amp;= \rho^{-1} \exp\big(\iota + r (s - 1)\big), \qquad s = -13, \dots, 0, \qquad R_1 \sum_{l=1}^{L} g_l e^{-r l} = 1, \\
+\lambda_t &amp;= R_t \sum_{l=1}^{L} g_l \, I_{t-l}, \qquad S_t = \max\Big(N - \sum_{u &lt; t} I_u, \; S_{\min}\Big), \\
+I_t &amp;= S_t \big(1 - e^{-\lambda_t / S_t}\big), \\
+\mu_t &amp;= \rho \, \omega_{\operatorname{dow}(t)} \sum_{d=0}^{D} w_d \, I_{t-d}, \\
+C_t &amp;\sim \operatorname{NegBin}\big(F_{\tau}(T - t) \, \mu_t, \; \phi\big).
+\end{aligned}
+\]</span></p>
+<p>Here <span class="math inline">\(R_t\)</span> is the reproduction number, which takes a step <span class="math inline">\(\epsilon_k\)</span> each week, with step size <span class="math inline">\(\sigma\)</span>. Infections <span class="math inline">\(I_s\)</span> before the first day grow at the rate <span class="math inline">\(r\)</span> that <span class="math inline">\(R_1\)</span> and the generation interval <span class="math inline">\(g_l\)</span> imply, from a level <span class="math inline">\(\iota\)</span> on the scale of reports. After that, the renewal gives the pressure <span class="math inline">\(\lambda_t\)</span>, and depletion of the susceptible population <span class="math inline">\(S_t\)</span> (out of <span class="math inline">\(N\)</span>, never below a floor <span class="math inline">\(S_{\min}\)</span>) turns it into infections <span class="math inline">\(I_t\)</span>. The delay <span class="math inline">\(w_d\)</span> from infection to report is the incubation period convolved with the reporting delay. A share <span class="math inline">\(\rho\)</span> of infections is reported, scaled by a day-of-the-week effect <span class="math inline">\(\omega\)</span> that averages to one over a week, to give expected reports <span class="math inline">\(\mu_t\)</span>. Finally, the recent days are right truncated by the truncation delay’s cumulative distribution <span class="math inline">\(F_{\tau}\)</span>, and we observe reported cases <span class="math inline">\(C_t\)</span> with <span class="math inline">\(\phi = 1/\kappa^2\)</span> for overdispersion <span class="math inline">\(\kappa\)</span>. The generation interval, incubation period, reporting delay and truncation are all distributions with uncertain parameters, discretised with double interval censoring <span class="citation" data-cites="Charniga2024">(<a href="#ref-Charniga2024" role="doc-biblioref">Charniga et al. 2024</a>)</span>.</p>
+<p>We use EpiNow2’s random walk model for the reproduction number rather than its default Gaussian process. I am not sure Gaussian processes are GPU friendly in Wren yet, and a random walk is a common choice in practice. Otherwise it is EpiNow2’s default model (including its day-of-the-week effect) plus ascertainment, right truncation and depletion of susceptibles <span class="citation" data-cites="Bhatt2023">(<a href="#ref-Bhatt2023" role="doc-biblioref">Bhatt et al. 2023</a>)</span>.</p>
+<p>We take the delays from EpiNow2’s examples, with uncertain parameters in both models. In practice you would estimate them first, and for now the tools for that are better in R than in Julia. In R there is <a href="https://epidist.epinowcast.org">epidist</a> and <a href="https://epidisttree.epinowcast.org">epidisttree</a> <span class="citation" data-cites="Charniga2024">(<a href="#ref-Charniga2024" role="doc-biblioref">Charniga et al. 2024</a>)</span>. I am working on building these up within <a href="https://epiaware.org">EpiAware</a>, starting with <a href="https://censoreddistributions.epiaware.org/dev/"><code>CensoredDistributions.jl</code></a>, which we use below to discretise the delays. <!-- check: epidisttree link and citation, and the CensoredDistributions docs URL. --></p>
+</section>
+<section id="the-baseline-epinow2-with-stan" class="level2">
+<h2 class="anchored" data-anchor-id="the-baseline-epinow2-with-stan">The baseline: EpiNow2 with Stan</h2>
+<p>We start with EpiNow2 itself, from GitHub main, fitting the last 120 days of the Italian example data that ships with the package (March to June 2020). The delays are EpiNow2’s own examples, and the truncation is a guess in the style of its prior choice guide.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(EpiNow2)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>cases <span class="ot">&lt;-</span> <span class="fu">tail</span>(example_confirmed, <span class="dv">120</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>est <span class="ot">&lt;-</span> <span class="fu">estimate_infections</span>(</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  cases,</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">generation_time =</span> <span class="fu">gt_opts</span>(example_generation_time),</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">delays =</span> <span class="fu">delay_opts</span>(example_incubation_period <span class="sc">+</span> example_reporting_delay),</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">truncation =</span> <span class="fu">trunc_opts</span>(</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">LogNormal</span>(<span class="at">meanlog =</span> <span class="fu">Normal</span>(<span class="fl">0.9</span>, <span class="fl">0.1</span>), <span class="at">sdlog =</span> <span class="fu">Normal</span>(<span class="fl">0.6</span>, <span class="fl">0.1</span>), <span class="at">max =</span> <span class="dv">10</span>)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">rt =</span> <span class="fu">rt_opts</span>(</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">prior =</span> <span class="fu">LogNormal</span>(<span class="at">mean =</span> <span class="dv">2</span>, <span class="at">sd =</span> <span class="fl">0.1</span>), <span class="at">rw =</span> <span class="dv">7</span>,</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">pop =</span> <span class="fu">Fixed</span>(<span class="fl">60e6</span>), <span class="at">pop_period =</span> <span class="st">"all"</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">gp =</span> <span class="cn">NULL</span>,</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">obs =</span> <span class="fu">obs_opts</span>(<span class="at">scale =</span> <span class="fu">Normal</span>(<span class="at">mean =</span> <span class="fl">0.4</span>, <span class="at">sd =</span> <span class="fl">0.05</span>)),</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>  <span class="at">forecast =</span> <span class="cn">NULL</span>,</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>  <span class="at">stan =</span> <span class="fu">stan_opts</span>(<span class="at">backend =</span> <span class="st">"cmdstanr"</span>, <span class="at">cores =</span> <span class="dv">4</span>)</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>EpiNow2 main currently needs a one-line patch for this setup (see the boring details below). Setting <code>rw = 7</code> with <code>gp = NULL</code> gives a weekly random walk on the reproduction number. <code>pop</code> turns on depletion, and <code>scale</code> is the share of infections that end up as reported cases. The day-of-the-week effect and negative binomial reports are on by default.</p>
+<p>With EpiNow2’s default sampler settings (4 chains of 500 warmup and 500 sampling iterations) this fits in well under a minute on my laptop, with no divergences (the runtimes are in a table further down, next to Wren’s). A lot of that speed is down to <a href="https://github.com/epiforecasts/EpiNow2/pull/1561">recent work</a> on custom adjoints and parameterisations.</p>
+<details>
+<summary>
+Boring details
+</summary>
+<p>EpiNow2 1.9.0.9000 at <a href="https://github.com/epiforecasts/EpiNow2/commit/13fdbce63f4a231018dadd6651ec161b5b16d642"><code>13fdbce</code></a>, CmdStan 2.40.0 and cmdstanr 0.9.0.9001, with R 4.6.0 on a MacBook Pro with an Apple M4 Max. The four chains ran in parallel, one core each, with <code>adapt_delta = 0.9</code> and <code>max_treedepth = 12</code> (the EpiNow2 defaults). The time is the wall time of the <code>estimate_infections()</code> call, so it includes data preparation but not compilation. Warmup took between 10 and 29 seconds per chain and sampling about 10, so the slowest chain’s warmup sets the total.</p>
+<p>With a delay made of two parts plus truncation, EpiNow2 main currently stops with an error when it sets the prior weights for the delays (<a href="https://github.com/epiforecasts/EpiNow2/issues/1671">EpiNow2#1671</a>). The <a href="https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/epinow2/fit.R">fit script</a> patches that one line before fitting.</p>
+<p>By default EpiNow2 also multiplies the log prior of each delay parameter by the number of observed days (120 here), apart from truncation. This makes the delay priors much tighter than they look. For a normal prior it is the same as dividing the standard deviation by <span class="math inline">\(\sqrt{120}\)</span>, which is what the Wren model does (in <a href="https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/inputs.jl"><code>inputs.jl</code></a>), so the two match.</p>
+</details>
+</section>
+<section id="the-same-model-in-wren" class="level2">
+<h2 class="anchored" data-anchor-id="the-same-model-in-wren">The same model in Wren</h2>
+<p>I am particularly interested in <a href="https://juliabayes.org/">JuliaBayes</a> because it is community driven, as much of my work aims to be. Now that LLMs spam out so much code, community engagement and interaction are a real superpower for open source, so I think projects that put them right at the centre are really important.</p>
+<p>We write the model as a set of Wren submodels, one for each part of EpiNow2. Each can be simulated from, checked and swapped on its own. That lets us follow a <a href="https://samabbott.co.uk/a-workflow-for-infectious-disease-modelling/">workflow for infectious disease modelling</a> <span class="citation" data-cites="Abbott2026workflow">(<a href="#ref-Abbott2026workflow" role="doc-biblioref">Abbott, Li, et al. 2026</a>)</span>, where modularising the model is one of the stages. We reuse the same pieces for many locations later on. <code>ComposableRecurrences.jl</code> does the epidemiology (the renewal, the delays, the random walk), and Wren does the probability. Every series is a matrix of strata by days, with one stratum for now.</p>
+<p>We start with the delays. A delay is a distribution with uncertain parameters, which we turn into masses on each day with double interval censoring (via <a href="https://censoreddistributions.epiaware.org/dev/"><code>CensoredDistributions.jl</code></a>). The generation interval is the same thing without lag zero, and the reporting delay is the incubation period convolved with the delay from onset to report.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="pp">@wren</span> <span class="kw">function</span> <span class="fu">delay_pmf</span>(prior, n)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    a <span class="op">~</span> prior.a</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    b <span class="op">~</span> prior.b</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="fu">normalise</span>(<span class="fu">delay_masses</span>(prior.<span class="fu">family</span>(a, b), n))</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="pp">@wren</span> <span class="kw">function</span> <span class="fu">generation_interval</span>(prior, n)</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    pmf <span class="op">=</span> (gt <span class="op">~</span> <span class="fu">delay_pmf</span>(prior, n))</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="fu">normalise</span>(pmf[<span class="fl">2</span><span class="op">:</span><span class="kw">end</span>])</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="pp">@wren</span> <span class="kw">function</span> <span class="fu">reporting_delay</span>(prior, n)</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    incubation <span class="op">=</span> (inc <span class="op">~</span> <span class="fu">delay_pmf</span>(prior.incubation, n.incubation))</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    reporting <span class="op">=</span> (rep <span class="op">~</span> <span class="fu">delay_pmf</span>(prior.reporting, n.reporting))</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="fu">delay_masses</span>((incubation, reporting), n.total)</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>gt ~ delay_pmf(...)</code> is a submodel. Its parameters live under the prefix <code>gt</code>, and it gives back its return value, here the masses.</p>
+<p>Each submodel is a Wren model in its own right, so we can simulate from it on its own and see what its prior implies.</p>
+<div class="epinow2-figure light-content">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="submodel-delays-light.svg" class="img-fluid figure-img" style="width:100.0%"></p>
+<figcaption>200 prior draws (thin lines) and their median for the generation interval, the incubation and reporting delay, and the right truncation delay.</figcaption>
+</figure>
+</div>
+</div>
+<div class="epinow2-figure dark-content">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="submodel-delays-dark.svg" class="img-fluid figure-img" style="width:100.0%"></p>
+<figcaption>200 prior draws (thin lines) and their median for the generation interval, the incubation and reporting delay, and the right truncation delay.</figcaption>
+</figure>
+</div>
+</div>
+<p>The generation interval and truncation delay are uncertain. The incubation and reporting delays barely move, because EpiNow2 weights their priors by the number of days.</p>
+<details>
+<summary>
+Speed: submodels return what the parent needs
+</summary>
+<p>The parent model only ever uses what a submodel returns, never its parameters. The <a href="https://juliabayes.org/Wren.jl/stable/tutorials/submodels/">Wren submodels tutorial</a> shows this makes gradients a lot faster, as Wren never has to build the submodel’s parameters back up for the parent.</p>
+</details>
+<p>The reproduction number is a weekly random walk on the log scale. A random walk is a recurrence that carries a value forward and adds a step each day, so it is a one-lag <code>Recurrence</code> from <code>ComposableRecurrences.jl</code>. The weekly steps reach the days they apply to through a fixed indicator matrix.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> RANDOM_WALK <span class="op">=</span> <span class="fu">Recurrence</span>([<span class="fl">1.0</span>])</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="pp">@wren</span> <span class="kw">function</span> <span class="fu">centred_random_walk_log_R</span>(prior, knot_to_day, strata)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    step_sd <span class="op">~</span> prior.step_sd</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="pp">@iid</span> steps <span class="op">~</span> <span class="fu">Normal</span>(<span class="fl">0.0</span>, step_sd) size <span class="op">=</span> (strata, <span class="fu">size</span>(knot_to_day, <span class="fl">1</span>))</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    walk <span class="op">=</span> <span class="fu">RANDOM_WALK</span>(; history <span class="op">=</span> <span class="fu">zeros</span>(strata, <span class="fl">1</span>), add <span class="op">=</span> steps <span class="op">*</span> knot_to_day)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    shift <span class="op">=</span> <span class="fu">vec</span>(<span class="fu">sum</span>(walk; dims <span class="op">=</span> <span class="fl">2</span>)) <span class="op">./</span> <span class="fu">size</span>(walk, <span class="fl">2</span>)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    log_R_mean <span class="op">~</span> <span class="fu">MvNormalScale</span>(prior.log_R1.μ <span class="op">.+</span> shift, prior.log_R1.σ <span class="op">*</span> I)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> log_R_mean <span class="op">.+</span> walk <span class="op">.-</span> shift</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The parameter here is the mean of log <span class="math inline">\(R_t\)</span> over the 120 days, rather than its starting value, and the walk is centred on it. Drawing the mean given the steps keeps the prior on <span class="math inline">\(R_1\)</span> exactly as before, so it is the same model. EpiNow2 does the same, as it makes the posterior much easier to sample.</p>
+<div class="epinow2-figure light-content">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="submodel-random-walk-light.svg" class="img-fluid figure-img" style="width:100.0%"></p>
+<figcaption>200 prior draws of the reproduction number from the weekly random walk, on a log scale.</figcaption>
+</figure>
+</div>
+</div>
+<div class="epinow2-figure dark-content">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="submodel-random-walk-dark.svg" class="img-fluid figure-img" style="width:100.0%"></p>
+<figcaption>200 prior draws of the reproduction number from the weekly random walk, on a log scale.</figcaption>
+</figure>
+</div>
+</div>
+<p>The prior is centred on a reproduction number of about 2 and fans out week by week. By July a few draws are above 8 or below 0.5.</p>
+<details>
+<summary>
+Speed: one statement per array, and no indexing
+</summary>
+<p><code>@iid</code> draws a whole array in one statement rather than one <code>~</code> per element in a loop (see <a href="https://juliabayes.org/Wren.jl/stable/tutorials/defining_models/">defining models</a>). Multiplying by an indicator matrix, rather than indexing days into weeks, keeps the model free of scalar indexing. That lets one model run under both Enzyme and <a href="https://juliabayes.org/Wren.jl/stable/explanations/reactant/">Reactant</a>, which we need for the GPU. The random walk operator is built once outside the model.</p>
+</details>
+<p>Infections before the first day grow at the rate the first reproduction number implies. <code>growth</code> solves for that rate, and <code>exponential_history</code> lays out the seed.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="pp">@wren</span> <span class="kw">function</span> <span class="fu">seed_infections</span>(mean, sd, g, R1, fraction_observed, days,</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>        coupling <span class="op">=</span> I)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    log_I0 <span class="op">~</span> <span class="fu">MvNormalScale</span>(mean, sd <span class="op">*</span> I)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    rate <span class="op">=</span> <span class="fu">growth</span>(<span class="fu">Recurrence</span>(g; coupling), <span class="fu">PerStratum</span>(R1)).rate</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    I0 <span class="op">=</span> <span class="fu">exp</span>.(log_I0 <span class="op">.-</span> rate) <span class="op">./</span> fraction_observed</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="fu">exponential_history</span>(I0, rate, days)</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>log_I0</code> is the only new parameter. Everything else follows from <span class="math inline">\(R_1\)</span> and the generation interval.</p>
+<div class="epinow2-figure light-content">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="submodel-seed-infections-light.svg" class="img-fluid figure-img" style="width:100.0%"></p>
+<figcaption>Prior draws of infections over the 14 seeding days, growing at the rate implied by the initial reproduction number and the generation interval.</figcaption>
+</figure>
+</div>
+</div>
+<div class="epinow2-figure dark-content">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="submodel-seed-infections-dark.svg" class="img-fluid figure-img" style="width:100.0%"></p>
+<figcaption>Prior draws of infections over the 14 seeding days, growing at the rate implied by the initial reproduction number and the generation interval.</figcaption>
+</figure>
+</div>
+</div>
+<p>The starting level is very uncertain, anywhere from about 1 to 100,000 infections by the first reported day.</p>
+<p>The renewal is a <code>Recurrence</code> over the generation interval with depletion. EpiNow2 floors the susceptible population so that it never runs out. <code>ComposableRecurrences.jl</code> didn’t have that exact form. So we add one, which takes a few lines. The <code>coupling</code> argument mixes infections between strata, and it does nothing for now (<code>I</code> is the identity). We’ll use it later.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> FlooredHazard{F}</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    floor<span class="op">::</span><span class="dt">F</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> ComposableRecurrences.<span class="fu">step</span>(<span class="op">::</span><span class="dt">FlooredHazard</span>, θ, v, s)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    S <span class="op">=</span> <span class="fu">max</span>(s, θ.floor)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    y <span class="op">=</span> <span class="op">-</span>S <span class="op">*</span> <span class="fu">expm1</span>(<span class="op">-</span>v <span class="op">/</span> S)</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> y, s <span class="op">-</span> y</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">renewal</span>(g, seed, population, floor, coupling <span class="op">=</span> I)</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    S0 <span class="op">=</span> <span class="fu">max</span>.(population <span class="op">.-</span> <span class="fu">vec</span>(<span class="fu">sum</span>(seed; dims <span class="op">=</span> <span class="fl">2</span>)), floor)</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    pool <span class="op">=</span> <span class="fu">Depletion</span>(<span class="fu">PerStratum</span>(population), <span class="fu">FlooredHazard</span>(floor);</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>        pools <span class="op">=</span> (S <span class="op">=</span> <span class="fu">PerStratum</span>(S0),))</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="fu">Recurrence</span>(g; coupling, modifiers <span class="op">=</span> (pool,))</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="epinow2-figure light-content">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="submodel-renewal-light.svg" class="img-fluid figure-img" style="width:100.0%"></p>
+<figcaption>Infections from the renewal with depletion, pairing draws of the reproduction number, seed and generation interval from the submodels above, on a log scale.</figcaption>
+</figure>
+</div>
+</div>
+<div class="epinow2-figure dark-content">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="submodel-renewal-dark.svg" class="img-fluid figure-img" style="width:100.0%"></p>
+<figcaption>Infections from the renewal with depletion, pairing draws of the reproduction number, seed and generation interval from the submodels above, on a log scale.</figcaption>
+</figure>
+</div>
+</div>
+<p>The renewal has no parameters of its own, so here it runs on draws from the submodels above. With a reproduction number near 2, most prior epidemics infect nearly everyone by April and then collapse. We will see this again in the full prior predictive.</p>
+<details>
+<summary>
+Speed: operators that carry their own gradients
+</summary>
+<p>The renewal, the delays and the random walk are <code>ComposableRecurrences.jl</code> operators, which come with their own gradient rules (see the <a href="https://composablerecurrences.epiaware.org/dev/benchmarks/performance">performance page</a>). A new depletion form is just a <code>step</code> method, and the package differentiates it with dual numbers, so we didn’t have to write a gradient for it.</p>
+</details>
+<p>The day-of-the-week effect, the truncation and the observation model finish it off. The truncation is the share of each day’s reports that have arrived by the last day. That is the transpose of the truncation delay’s convolution applied to ones.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="pp">@wren</span> <span class="kw">function</span> <span class="fu">day_of_week</span>(dow_to_day)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> <span class="fu">size</span>(dow_to_day, <span class="fl">1</span>)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="pp">@iid</span> weight <span class="op">~</span> <span class="fu">Exponential</span>(<span class="fl">1.0</span>) size <span class="op">=</span> n</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> n <span class="op">.*</span> ((weight <span class="op">./</span> <span class="fu">sum</span>(weight))<span class="ch">' * dow_to_day)</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="pp">@wren</span> <span class="kw">function</span> <span class="fu">truncation</span>(prior, n, strata, days)</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    pmf <span class="op">=</span> (trunc <span class="op">~</span> <span class="fu">delay_pmf</span>(prior, n))</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="fu">Convolution</span>(pmf)<span class="ch">'(ones(strata, days))</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="pp">@wren</span> <span class="kw">function</span> <span class="fu">negative_binomial</span>(expected, prior)</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>    dispersion <span class="op">~</span> prior</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>    cases <span class="op">~</span> <span class="fu">NegativeBinomial2</span>(expected, <span class="fu">inv</span>(dispersion<span class="op">^</span><span class="fl">2</span>))</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> cases</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>cases</code> is a parameter here, not data. We condition the model on the data when we fit it, which is what lets the same model simulate cases too.</p>
+<div class="epinow2-figure light-content">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="submodel-day-of-week-light.svg" class="img-fluid figure-img" style="width:100.0%"></p>
+<figcaption>Prior draws of the seven day-of-week multipliers for the first week, on a log scale.</figcaption>
+</figure>
+</div>
+</div>
+<div class="epinow2-figure dark-content">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="submodel-day-of-week-dark.svg" class="img-fluid figure-img" style="width:100.0%"></p>
+<figcaption>Prior draws of the seven day-of-week multipliers for the first week, on a log scale.</figcaption>
+</figure>
+</div>
+</div>
+<p>The day-of-week prior is weak, with multipliers anywhere from under 0.1 to about 4.</p>
+<div class="epinow2-figure light-content">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="submodel-truncation-light.svg" class="img-fluid figure-img" style="width:100.0%"></p>
+<figcaption>Prior draws of the share of each day’s reports made by the last day, by days before the last day.</figcaption>
+</figure>
+</div>
+</div>
+<div class="epinow2-figure dark-content">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="submodel-truncation-dark.svg" class="img-fluid figure-img" style="width:100.0%"></p>
+<figcaption>Prior draws of the share of each day’s reports made by the last day, by days before the last day.</figcaption>
+</figure>
+</div>
+</div>
+<p>Almost nothing from the last day has been reported, about half is in after two days and nearly all after ten.</p>
+<div class="epinow2-figure light-content">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="submodel-observation-light.svg" class="img-fluid figure-img" style="width:100.0%"></p>
+<figcaption>Negative binomial counts drawn around a fixed expected curve, with the 90% interval of 200 draws and two single draws as points.</figcaption>
+</figure>
+</div>
+</div>
+<div class="epinow2-figure dark-content">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="submodel-observation-dark.svg" class="img-fluid figure-img" style="width:100.0%"></p>
+<figcaption>Negative binomial counts drawn around a fixed expected curve, with the 90% interval of 200 draws and two single draws as points.</figcaption>
+</figure>
+</div>
+</div>
+<p>Most prior draws of the overdispersion are close to Poisson, but the tail allows a lot of noise at the peak.</p>
+<details>
+<summary>
+Two things that differ from EpiNow2 on paper but not in practice
+</summary>
+<p>EpiNow2 puts a Dirichlet prior on the day-of-the-week effect. Normalised independent Exponential(1) weights have the same distribution, and Reactant can trace them, which it can’t yet do for Wren’s simplex transform.</p>
+<p><code>NegativeBinomial2</code> is Stan’s <code>neg_binomial_2</code> written as a small distribution type over the whole array. That gives one statement for all 120 days, and it sidesteps a Reactant problem with the log beta function for large counts. The <a href="https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/model.jl">code</a> has both.</p>
+</details>
+<p>Then we put them together.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="pp">@wren</span> <span class="kw">function</span> <span class="fu">epinow2</span>(population, log_I0_mean, knot_to_day, dow_to_day,</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>        priors, lags, seeding_time)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    strata, days <span class="op">=</span> <span class="fu">length</span>(population), <span class="fu">size</span>(knot_to_day, <span class="fl">2</span>)</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    R <span class="op">=</span> <span class="fu">exp</span>.(rt <span class="op">~</span> <span class="fu">centred_random_walk_log_R</span>(priors.rt, knot_to_day,</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>        strata))</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    g <span class="op">=</span> (gt <span class="op">~</span> <span class="fu">generation_interval</span>(priors.generation_time, lags.generation))</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    fraction_observed <span class="op">~</span> priors.fraction_observed</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    seed <span class="op">=</span> (seed <span class="op">~</span> <span class="fu">seed_infections</span>(log_I0_mean, priors.log_I0_sd, g, R[<span class="op">:</span>, <span class="fl">1</span>],</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>        fraction_observed, seeding_time))</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    infections <span class="op">=</span> <span class="fu">renewal</span>(g, seed, population, priors.pop_floor)(R;</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>        history <span class="op">=</span> seed)</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>    dow <span class="op">=</span> (dow <span class="op">~</span> <span class="fu">day_of_week</span>(dow_to_day))</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>    kernel <span class="op">=</span> (delay <span class="op">~</span> <span class="fu">reporting_delay</span>(priors.reporting, lags))</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>    reports <span class="op">=</span> <span class="fu">Convolution</span>(kernel)(infections; history <span class="op">=</span> seed,</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>        gain <span class="op">=</span> fraction_observed <span class="op">.*</span> dow)</span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>    share <span class="op">=</span> (trunc <span class="op">~</span> <span class="fu">truncation</span>(priors.truncation, lags.truncation,</span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>        strata, days))</span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>    expected <span class="op">=</span> reports <span class="op">.*</span> share</span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>    obs <span class="op">~</span> <span class="fu">negative_binomial</span>(expected, priors.dispersion)</span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>    <span class="pp">@track</span> Rt <span class="op">=</span> R</span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>    <span class="pp">@track</span> latent_infections <span class="op">=</span> <span class="fu">hcat</span>(seed, infections)</span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a>    <span class="pp">@track</span> expected_reports <span class="op">=</span> reports</span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>    <span class="pp">@track</span> expected_observed <span class="op">=</span> expected</span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="cn">nothing</span></span>
+<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>@track</code> keeps quantities we want to look at afterwards, and Wren doesn’t recompute them for every gradient. The model reads in the same order as the maths above.</p>
+<p>Given the same parameters as five EpiNow2 posterior draws, it gives the same reproduction numbers, infections and reports as EpiNow2 (<a href="https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/check.jl"><code>check.jl</code></a>).</p>
+<section id="simulating-from-the-model-before-we-fit-it" class="level3">
+<h3 class="anchored" data-anchor-id="simulating-from-the-model-before-we-fit-it">Simulating from the model before we fit it</h3>
+<p>We can also see what the model thinks could happen. The fitted model is conditioned on the cases. If we decondition it, simulating it draws every parameter from its prior and then the cases themselves.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>prior_model <span class="op">=</span> <span class="fu">decondition</span>(<span class="fu">epinow2</span>(data), <span class="pp">@vn</span>(obs.cases))</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>draws <span class="op">=</span> [<span class="fu">simulate</span>(prior_model, <span class="fu">Xoshiro</span>(i)) for i <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">200</span>]</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="fu">tracked_quantities</span>(draws[<span class="fl">1</span>])[<span class="op">:</span>Rt]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="epinow2-figure light-content">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="prior-predictive-light.svg" class="img-fluid figure-img" style="width:100.0%"></p>
+<figcaption>Prior predictive reproduction number and reported cases (log scale) from the Wren model, with the median, 50% and 90% intervals, 20 prior draws and the observed cases.</figcaption>
+</figure>
+</div>
+</div>
+<div class="epinow2-figure dark-content">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="prior-predictive-dark.svg" class="img-fluid figure-img" style="width:100.0%"></p>
+<figcaption>Prior predictive reproduction number and reported cases (log scale) from the Wren model, with the median, 50% and 90% intervals, 20 prior draws and the observed cases.</figcaption>
+</figure>
+</div>
+</div>
+<p>The prior on the initial reproduction number is centred on 2 with not much room either side, so most prior epidemics grow fast, burn through Italy’s 60 million people by May and then collapse. The data do nothing of the sort. The posterior moves well away from this, so it does no harm here, but it is a strong prior and I wouldn’t have spotted it without looking. <!-- check: the Rt prior. The baseline uses LogNormal(mean = 2, sd = 0.1), set by the agent, not an EpiNow2 default. Keep it (and this paragraph) or switch to EpiNow2's default prior and refit both? --></p>
+</section>
+</section>
+<section id="fitting-on-cpu" class="level2">
+<h2 class="anchored" data-anchor-id="fitting-on-cpu">Fitting on CPU</h2>
+<p><code>epinow2(data)</code> builds the model from the data and priors (in <a href="https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/inputs.jl"><code>inputs.jl</code></a>) and conditions it on the cases. Fitting is then one call to <code>nuts</code>, with Enzyme for the gradients by default.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> <span class="fu">epinow2</span>(data)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>chain <span class="op">=</span> <span class="fu">nuts</span>(model, <span class="fl">500</span>, <span class="fl">4</span>; algorithm <span class="op">=</span> DynamicHMC.<span class="fu">NUTS</span>(; max_depth <span class="op">=</span> <span class="fl">12</span>),</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    warmup_stages <span class="op">=</span> <span class="fu">warmup</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>warmup()</code> sets up the same warmup windows and target acceptance as Stan’s defaults in EpiNow2 (see <a href="https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/fit.jl"><code>fit.jl</code></a>). The posteriors match EpiNow2’s. Every scalar parameter’s posterior mean is within 0.08 posterior standard deviations of EpiNow2’s, and the standard deviations agree too.</p>
+<div class="epinow2-figure light-content">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="fit-light.svg" class="img-fluid figure-img" style="width:100.0%"></p>
+<figcaption>Posterior reproduction number, infections and reported cases over the 120 observed days, with EpiNow2 as filled bands and Wren as outlines (median, 50% and 90% intervals) and observed cases as points. The two fits are nearly indistinguishable.</figcaption>
+</figure>
+</div>
+</div>
+<div class="epinow2-figure dark-content">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="fit-dark.svg" class="img-fluid figure-img" style="width:100.0%"></p>
+<figcaption>Posterior reproduction number, infections and reported cases over the 120 observed days, with EpiNow2 as filled bands and Wren as outlines (median, 50% and 90% intervals) and observed cases as points. The two fits are nearly indistinguishable.</figcaption>
+</figure>
+</div>
+</div>
+<p>The two fits overlap throughout, including the last couple of weeks, where the reproduction number is least certain. The reported cases are before truncation, as in EpiNow2’s own plots, so the last few observed points sit below them.</p>
+<p>Posterior predictions are the same <code>simulate</code> call as for the prior, now with the chain.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>predicted <span class="op">=</span> <span class="fu">simulate</span>(<span class="fu">decondition</span>(model, <span class="pp">@vn</span>(obs.cases)), chain)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="epinow2-figure light-content">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="posterior-predictive-light.svg" class="img-fluid figure-img" style="width:100.0%"></p>
+<figcaption>Posterior predictive reported cases from the Wren model (median, 50% and 90% intervals), with the observed cases as points.</figcaption>
+</figure>
+</div>
+</div>
+<div class="epinow2-figure dark-content">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="posterior-predictive-dark.svg" class="img-fluid figure-img" style="width:100.0%"></p>
+<figcaption>Posterior predictive reported cases from the Wren model (median, 50% and 90% intervals), with the observed cases as points.</figcaption>
+</figure>
+</div>
+</div>
+<p>The observed cases sit inside the predictions throughout, including the last few days, where both fall away because of right truncation.</p>
+<p>In Stan that takes separate code. EpiNow2 has its own <a href="https://epiforecasts.io/EpiNow2/reference/simulate_infections.html"><code>simulate_infections()</code></a> with its own Stan model, and generated quantities for the predictions, all of which need to be kept in step with the model. Other Julia probabilistic programming languages, such as Turing, work the same way as Wren.</p>
+<p>With the same sampler settings, Wren and EpiNow2 get about the same number of effective samples a second on the CPU. Both use a diagonal mass matrix by default. A dense one learns how the parameters move together during warmup, and it makes both a lot faster here. With a dense mass matrix and the delays written in closed form, Wren is a bit faster than EpiNow2.</p>
+<table class="caption-top table">
+<caption>Fitting the model on the CPU with a diagonal and a dense mass matrix, from <a href="https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/tables.jl"><code>tables.jl</code></a>. The dense EpiNow2 fits vary a lot by seed, because one chain often settles on a small step size.</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Fit</th>
+<th style="text-align: left;">Mass matrix</th>
+<th style="text-align: left;">Delays</th>
+<th style="text-align: right;">Fit time</th>
+<th style="text-align: right;">Min ESS (Rt)</th>
+<th style="text-align: right;">ESS per second</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">EpiNow2 (Stan)</td>
+<td style="text-align: left;">Diagonal</td>
+<td style="text-align: left;">EpiNow2</td>
+<td style="text-align: right;">40 s</td>
+<td style="text-align: right;">1035</td>
+<td style="text-align: right;">25.8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">EpiNow2 (Stan)</td>
+<td style="text-align: left;">Dense</td>
+<td style="text-align: left;">EpiNow2</td>
+<td style="text-align: right;">34 s</td>
+<td style="text-align: right;">1507</td>
+<td style="text-align: right;">43.9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">EpiNow2 (Stan), seed 2</td>
+<td style="text-align: left;">Dense</td>
+<td style="text-align: left;">EpiNow2</td>
+<td style="text-align: right;">13 s</td>
+<td style="text-align: right;">1453</td>
+<td style="text-align: right;">112.6</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">EpiNow2 (Stan), seed 3</td>
+<td style="text-align: left;">Dense</td>
+<td style="text-align: left;">EpiNow2</td>
+<td style="text-align: right;">20 s</td>
+<td style="text-align: right;">1690</td>
+<td style="text-align: right;">84.0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Wren, Enzyme</td>
+<td style="text-align: left;">Diagonal</td>
+<td style="text-align: left;">CensoredDistributions</td>
+<td style="text-align: right;">44 s</td>
+<td style="text-align: right;">1019</td>
+<td style="text-align: right;">23.4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Wren, Enzyme</td>
+<td style="text-align: left;">Diagonal</td>
+<td style="text-align: left;">Closed form</td>
+<td style="text-align: right;">28 s</td>
+<td style="text-align: right;">910</td>
+<td style="text-align: right;">32.2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Wren, Enzyme</td>
+<td style="text-align: left;">Dense</td>
+<td style="text-align: left;">CensoredDistributions</td>
+<td style="text-align: right;">15 s</td>
+<td style="text-align: right;">1660</td>
+<td style="text-align: right;">114.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Wren, Enzyme</td>
+<td style="text-align: left;">Dense</td>
+<td style="text-align: left;">Closed form</td>
+<td style="text-align: right;">11 s</td>
+<td style="text-align: right;">1815</td>
+<td style="text-align: right;">161.1</td>
+</tr>
+</tbody>
+</table>
+<!-- todo: Wren dense runs at two more seeds; revisit "a bit faster" once they are in. -->
+<details>
+<summary>
+Boring details
+</summary>
+<p>Wren 0.3.1 with Enzyme 0.13.220 and DynamicHMC 3.6.2, <code>ComposableRecurrences.jl</code> from its <code>dev</code> branch at <a href="https://github.com/EpiAware/ComposableRecurrences.jl/commit/16b5e65f65f72495c45ef1c0318c9b1c0a9db114"><code>16b5e65</code></a> and <code>CensoredDistributions.jl</code> from its <code>dev</code> branch at <a href="https://github.com/EpiAware/CensoredDistributions.jl/commit/83943ff01d5d826a6d6f40854882eb0f3898687d"><code>83943ff</code></a>, with Julia 1.13.5 on the same MacBook Pro. The timings exclude compilation, which took about three minutes for Enzyme (including a short warm-up run). We time the log density and its gradient with Wren’s <a href="https://juliabayes.org/Wren.jl/stable/howtos/benchmarking/"><code>@bmodel</code></a>, at the EpiNow2 posterior mean, and report the fastest call. The chains ran on four Julia threads with one BLAS thread.</p>
+</details>
+</section>
+<section id="fitting-on-gpu" class="level2">
+<h2 class="anchored" data-anchor-id="fitting-on-gpu">Fitting on GPU</h2>
+<p>Moving to the GPU is mostly a change to the gradient backend. Wren uses <a href="https://github.com/EnzymeAD/Reactant.jl">Reactant</a> to compile the model and its gradient for the GPU.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">Reactant</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>Reactant.<span class="fu">set_default_backend</span>(<span class="st">"gpu"</span>)</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>data <span class="op">=</span> <span class="fu">epinow2_data</span>(; families <span class="op">=</span> (;</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    gamma <span class="op">=</span> censored_gamma_by_rate, lognormal <span class="op">=</span> censored_lognormal))</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>chain <span class="op">=</span> <span class="fu">nuts</span>(<span class="fu">epinow2</span>(data), <span class="fl">500</span>, <span class="fl">4</span>; adtype <span class="op">=</span> <span class="fu">AutoReactant</span>(DEFAULT_AD),</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    algorithm <span class="op">=</span> DynamicHMC.<span class="fu">NUTS</span>(; max_depth <span class="op">=</span> <span class="fl">12</span>),</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    warmup_stages <span class="op">=</span> <span class="fu">warmup</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Reactant can’t use Apple GPUs yet, so these runs are on my RTX 2070 (the very old and rubbish card from the <a href="https://samabbott.co.uk/posts/2026-12-08-composable-recurrences/">last post</a>).</p>
+<p>For the GPU we wrote the delays in closed form and a custom negative binomial, for reasons I get into <a href="#what-is-still-hard">at the end</a>.</p>
+<p>My first attempt was very slow, thousands of times slower than the CPU. The robots dug into the compiled code and found that my closed-form gamma delay (used for the generation interval) ran a 256-term series as a loop for each lag, about 15,800 loop steps per call in all. On a GPU each of those steps costs a few microseconds, so it added up. Writing the series over the whole array instead cut that to about 340 steps for the whole model.</p>
+<details>
+<summary>
+How we found it
+</summary>
+<p>Reactant compiles the model to <a href="https://openxla.org/stablehlo">StableHLO</a>, and <code>Reactant.@code_hlo</code> prints it. Counting the <code>while</code> loops and their trip counts pointed straight at the gamma delay. Before the fix, the log density had 11 loops and about 15,800 iterations (21 loops and 31,400 iterations with its gradient). After, it had 3 loops and 339 iterations (5 loops and 579 with its gradient). These are the random walk (120 days), the growth rate’s Newton solve (up to 100 iterations) and the renewal (120 days). <a href="https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/hlo-loops.jl"><code>hlo-loops.jl</code></a> counts them, with the old delay kept for comparison. The <a href="https://juliabayes.org/Wren.jl/stable/explanations/reactant/">Reactant page in the Wren docs</a> covers what does and doesn’t compile well.</p>
+</details>
+<p>With that fixed, the GPU is still a lot slower than the CPU for one location, and Reactant on the CPU sits in between.</p>
+<table class="caption-top table">
+<caption>Runtimes for one location, from <a href="https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/tables.jl"><code>tables.jl</code></a>. Gradient is one log density with its gradient on one thread. Fit time is four chains of 500 warmup and 500 sampling iterations, excluding compilation. ESS is the smallest bulk effective sample size across the reproduction numbers.</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Fit</th>
+<th style="text-align: left;">Device</th>
+<th style="text-align: right;">Gradient</th>
+<th style="text-align: right;">Compile</th>
+<th style="text-align: right;">Fit time</th>
+<th style="text-align: right;">Min ESS (Rt)</th>
+<th style="text-align: right;">ESS per second</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">EpiNow2 (Stan)</td>
+<td style="text-align: left;">CPU</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">40 s</td>
+<td style="text-align: right;">1035</td>
+<td style="text-align: right;">25.8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Wren, Enzyme</td>
+<td style="text-align: left;">CPU</td>
+<td style="text-align: right;">72 µs</td>
+<td style="text-align: right;">3 min</td>
+<td style="text-align: right;">44 s</td>
+<td style="text-align: right;">1019</td>
+<td style="text-align: right;">23.4</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Wren, Reactant</td>
+<td style="text-align: left;">CPU</td>
+<td style="text-align: right;">111 µs</td>
+<td style="text-align: right;">62 s</td>
+<td style="text-align: right;">3 min</td>
+<td style="text-align: right;">1081</td>
+<td style="text-align: right;">6.2</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Wren, Reactant</td>
+<td style="text-align: left;">GPU (RTX 2070)</td>
+<td style="text-align: right;">7.3 ms</td>
+<td style="text-align: right;">11 min</td>
+<td style="text-align: right;">4.3 h</td>
+<td style="text-align: right;">1110</td>
+<td style="text-align: right;">0.072</td>
+</tr>
+</tbody>
+</table>
+<p>This is what I expected for one location. The model is a 120-day recurrence, where each day needs the one before it, so the GPU spends most of its time waiting to launch the next small step. The GPU should pay off when each step has a lot of work in it, which is what we get with many locations.</p>
+<details>
+<summary>
+Boring details
+</summary>
+<p>NVIDIA GeForce RTX 2070 (8 GB) with an AMD Ryzen Threadripper 1950X, Julia 1.13.5 and Reactant 0.2.318. This machine is also my agent hub, and other jobs were running on it at the time, including another GPU job using most of the card’s memory, so these timings are noisy and likely pessimistic. The GPU chains ran one after another on one Julia thread.</p>
+</details>
+</section>
+<section id="swapping-the-reproduction-number-model" class="level2">
+<h2 class="anchored" data-anchor-id="swapping-the-reproduction-number-model">Swapping the reproduction number model</h2>
+<p>EpiNow2 offers a few models for the reproduction number: a Gaussian process (the default), random walks of any step length, or a fixed value. In Stan each of these is a code path in one program, switched on and off by flags in its data. In Wren the reproduction number model is just a submodel, so we can pass a different one in.</p>
+<p>The obvious first swap is a daily random walk in place of the weekly one, which in EpiNow2 is <code>rw = 1</code>. It doesn’t sample well in either tool. There are 119 steps rather than 17, and the size of the steps and the steps themselves form a funnel that NUTS finds hard (EpiNow2 warns about low E-BFMI in every chain). So we ran it for longer, with 1,000 warmup and 2,000 sampling iterations per chain. That is why it isn’t EpiNow2’s default. <!-- todo: Wren daily walk fit. --></p>
+<p>The default is an approximate Gaussian process on the daily changes in log <span class="math inline">\(R_t\)</span>, using a Hilbert space basis <span class="citation" data-cites="Riutort-Mayol2023">(<a href="#ref-Riutort-Mayol2023" role="doc-biblioref">Riutort-Mayol et al. 2023</a>)</span>. The basis is fixed, so we build it once outside the model, and the submodel is a few lines.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Square root of the Matérn 3/2 spectral density at frequencies ω.</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">matern32</span>(α, ρ, ω) <span class="op">=</span> @. <span class="fl">2</span>α <span class="op">*</span> (√<span class="fl">3</span> <span class="op">/</span> ρ)<span class="op">^</span><span class="fl">1.5</span> <span class="op">/</span> (<span class="fl">3</span> <span class="op">/</span> ρ<span class="op">^</span><span class="fl">2</span> <span class="op">+</span> ω<span class="op">^</span><span class="fl">2</span>)</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="pp">@wren</span> <span class="kw">function</span> <span class="fu">centred_gp_log_R</span>(prior, basis, strata)</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    α <span class="op">~</span> prior.α</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    ρ <span class="op">~</span> prior.ρ</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>    <span class="pp">@iid</span> η <span class="op">~</span> <span class="fu">Normal</span>(<span class="fl">0.0</span>, <span class="fl">1.0</span>) size <span class="op">=</span> (strata, <span class="fu">length</span>(basis.ω))</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>    walk <span class="op">=</span> (η <span class="op">.*</span> <span class="fu">matern32</span>(α, ρ, basis.ω)<span class="ch">') * basis.ϕ</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>    shift <span class="op">=</span> <span class="fu">vec</span>(<span class="fu">mean</span>(walk; dims <span class="op">=</span> <span class="fl">2</span>))</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>    log_R_mean <span class="op">~</span> <span class="fu">MvNormalScale</span>(prior.log_R1.μ <span class="op">.+</span> shift, prior.log_R1.σ <span class="op">*</span> I)</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> log_R_mean <span class="op">.+</span> walk <span class="op">.-</span> shift</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>It is centred in the same way as the random walk, and swapping it in is one argument.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> <span class="fu">epinow2</span>(data; rt_model <span class="op">=</span> <span class="fu">centred_gp_log_R</span>(gp.prior, gp.basis, <span class="fl">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>As before, it gives the same reproduction numbers, infections and reports as EpiNow2 with its default Gaussian process (<a href="https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/gp-check.jl"><code>gp-check.jl</code></a>). A Hilbert space Gaussian process is a matrix product with a fixed basis, so it should be as happy on a GPU as anything else in the model, and it compiles with Reactant.</p>
+<table class="caption-top table">
+<caption>Fitting each reproduction number model in EpiNow2 and in Wren (Enzyme, CPU), from <a href="https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/tables.jl"><code>tables.jl</code></a>. The daily random walk ran for 1,000 warmup and 2,000 sampling iterations per chain, the others for 500 of each.</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Rt model</th>
+<th style="text-align: left;">Fit</th>
+<th style="text-align: right;">Fit time</th>
+<th style="text-align: right;">Min ESS (Rt)</th>
+<th style="text-align: right;">ESS per second</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Weekly random walk</td>
+<td style="text-align: left;">EpiNow2</td>
+<td style="text-align: right;">40 s</td>
+<td style="text-align: right;">1035</td>
+<td style="text-align: right;">25.8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Weekly random walk</td>
+<td style="text-align: left;">Wren</td>
+<td style="text-align: right;">44 s</td>
+<td style="text-align: right;">1019</td>
+<td style="text-align: right;">23.4</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Daily random walk</td>
+<td style="text-align: left;">EpiNow2</td>
+<td style="text-align: right;">114 s</td>
+<td style="text-align: right;">1244</td>
+<td style="text-align: right;">10.9</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Daily random walk</td>
+<td style="text-align: left;">Wren</td>
+<td style="text-align: right;">not yet run</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Gaussian process</td>
+<td style="text-align: left;">EpiNow2</td>
+<td style="text-align: right;">39 s</td>
+<td style="text-align: right;">1815</td>
+<td style="text-align: right;">46.4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Gaussian process</td>
+<td style="text-align: left;">Wren</td>
+<td style="text-align: right;">81 s</td>
+<td style="text-align: right;">1225</td>
+<td style="text-align: right;">15.1</td>
+</tr>
+</tbody>
+</table>
+<p>With the Gaussian process, EpiNow2 is a lot faster than Wren. The Gaussian process submodel itself is cheap. Stan’s Gaussian process model costs less per gradient than its random walk model, where ours costs a bit more, so I think the gap is in the rest of our model rather than the Gaussian process. <!-- todo: revisit once the model speed-up lands. --></p>
+<p>The random walks could also come from <a href="https://github.com/EpiAware/ComposableTimeSeries.jl"><code>ComposableTimeSeries.jl</code></a>, a new package of time series blocks built on <code>ComposableRecurrences.jl</code>. Its blocks work inside a Wren submodel as they are, with Wren drawing the noise.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>walk <span class="op">=</span> CTS.<span class="fu">simulate</span>(<span class="fu">RandomWalk</span>(), (; σ <span class="op">=</span> step_sd), ε <span class="op">*</span> knot_to_day;</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>    history <span class="op">=</span> <span class="fu">zeros</span>(strata, <span class="fl">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>An autoregressive process on the weekly changes is then a different block, <a href="https://github.com/EpiAware/ComposableTimeSeries.jl"><code>AR(1)</code></a>, followed by a <code>Difference(1)</code>. It is very early days for the package, and we found a <a href="https://github.com/EpiAware/ComposableTimeSeries.jl/issues/25">couple</a> of <a href="https://github.com/EpiAware/ComposableTimeSeries.jl/issues/26">rough edges</a>.</p>
+</section>
+<section id="many-locations-with-mixing" class="level2">
+<h2 class="anchored" data-anchor-id="many-locations-with-mixing">Many locations, with mixing</h2>
+<p>Fitting many locations at once, with infections mixing between them, is really hard to add to a model written in Stan. Every option has to be built into one program up front, with its own flags and indexing, and every combination of options has to work. That is a lot of what drove the complexity of epinowcast, both its interface and its internals. With submodels we reuse what we have and add one new piece. Each location <span class="math inline">\(k\)</span> gets its own reproduction number, initial infections, population and ascertainment. Everything else is shared. The renewal now takes its pressure from every location through a mixing matrix <span class="math inline">\(K\)</span>,</p>
+<p><span class="math display">\[
+\lambda_{k,t} = R_{k,t} \sum_{j} K_{kj} \sum_{l=1}^{L} g_l \, I_{j,t-l}, \qquad K = (1 - m)\,\mathbb{1} + m P,
+\]</span></p>
+<p>where a share <span class="math inline">\(m\)</span> of each location’s pressure comes from a fixed contact pattern <span class="math inline">\(P\)</span> (here in proportion to population, with rows summing to one) and the rest from itself.</p>
+<p>Every series in the single-location model is already locations by days, so the submodels carry over as they are. The only new piece is the mixing matrix.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="pp">@wren</span> <span class="kw">function</span> <span class="fu">mixing</span>(prior, contacts, identity)</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    m <span class="op">~</span> prior</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (<span class="fl">1</span> <span class="op">-</span> m) <span class="op">.*</span> identity <span class="op">.+</span> m <span class="op">.*</span> contacts</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The top-level model then changes in four lines and gains one.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>K <span class="op">=</span> (mix <span class="op">~</span> <span class="fu">mixing</span>(priors.mixing, contacts, identity))</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="pp">@iid</span> fraction_observed <span class="op">~</span> priors.fraction_observed size <span class="op">=</span> strata</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>seed <span class="op">=</span> (seed <span class="op">~</span> <span class="fu">seed_infections</span>(log_I0_mean, priors.log_I0_sd, g, R[<span class="op">:</span>, <span class="fl">1</span>],</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>    fraction_observed, seeding_time, K))</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>infections <span class="op">=</span> <span class="fu">renewal</span>(g, seed, population, priors.pop_floor, K)(R;</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>    history <span class="op">=</span> seed)</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>share <span class="op">=</span> (trunc <span class="op">~</span> <span class="fu">truncation</span>(priors.truncation, lags.truncation, <span class="fl">1</span>, days))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The <code>coupling</code> argument we left in the renewal earlier is where <span class="math inline">\(K\)</span> goes. The truncation is the same for every location, so it is one row that broadcasts. With one location this is exactly the model above, which <a href="https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/multi-check.jl"><code>multi-check.jl</code></a> checks.</p>
+<p>We simulate ten locations from the model itself, with <span class="math inline">\(m = 0.2\)</span> and populations between a hundred thousand and three million, and then fit it. Simulating and fitting are the same calls as for one location.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>sim <span class="op">=</span> <span class="fu">simulate</span>(<span class="fu">epinow2_multi</span>(data), <span class="fu">FromValues</span>(truth, <span class="fu">FromPrior</span>()))</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>cases <span class="op">=</span> <span class="fu">parameters</span>(sim)[<span class="pp">@vn</span>(obs.cases)]</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> <span class="fu">epinow2_multi</span>(<span class="fu">multi_data</span>(population; cases))</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>chain <span class="op">=</span> <span class="fu">nuts</span>(model, <span class="fl">500</span>, <span class="fl">4</span>; algorithm <span class="op">=</span> DynamicHMC.<span class="fu">NUTS</span>(; max_depth <span class="op">=</span> <span class="fl">12</span>),</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>    warmup_stages <span class="op">=</span> <span class="fu">warmup</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>My first go drew the true reproduction numbers from somewhere sensible and then fit with EpiNow2’s prior on <span class="math inline">\(R_1\)</span>, which is tuned to Italy in early 2020. That pulled everything off, and the mixing came out at 0.45 rather than 0.2. With the truth and the prior drawn from the same place (a prior on <span class="math inline">\(R_1\)</span> centred near 1), it recovers what we put in.</p>
+<div class="epinow2-figure light-content">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="multi-recovery-light.svg" class="img-fluid figure-img" style="width:100.0%"></p>
+<figcaption>Posterior reproduction number for each of ten simulated locations (median, 50% and 90% intervals) against the true values, and the posterior for the mixing share, the random walk step size and the reporting overdispersion against their true values.</figcaption>
+</figure>
+</div>
+</div>
+<div class="epinow2-figure dark-content">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="multi-recovery-dark.svg" class="img-fluid figure-img" style="width:100.0%"></p>
+<figcaption>Posterior reproduction number for each of ten simulated locations (median, 50% and 90% intervals) against the true values, and the posterior for the mixing share, the random walk step size and the reporting overdispersion against their true values.</figcaption>
+</figure>
+</div>
+</div>
+<p>The mixing share comes back as 0.19 (90% interval 0.12 to 0.27), and the 90% intervals for the reproduction number cover the truth on 97% of location-days. The fraction observed is only really identified in location 2, where the epidemic infects nearly everyone and depletion pins it down. Elsewhere it sits near its prior.</p>
+<table class="caption-top table">
+<caption>Fitting ten locations with the same sampler settings as for one.</caption>
+<colgroup>
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Locations</th>
+<th style="text-align: right;">Parameters</th>
+<th style="text-align: left;">Fit</th>
+<th style="text-align: right;">Fit time</th>
+<th style="text-align: right;">Min ESS</th>
+<th style="text-align: right;">ESS per second</th>
+<th style="text-align: right;">Divergences</th>
+<th style="text-align: right;">Tree depth</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">218</td>
+<td style="text-align: left;">Enzyme, CPU</td>
+<td style="text-align: right;">11 min</td>
+<td style="text-align: right;">394</td>
+<td style="text-align: right;">0.59</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">10.5</td>
+</tr>
+</tbody>
+</table>
+<p>This is a lot slower than one location, partly because the mixing ties the locations together and NUTS needs deeper trees.</p>
+<section id="scaling-up" class="level3">
+<h3 class="anchored" data-anchor-id="scaling-up">Scaling up</h3>
+<p>To see where the GPU might pay off, we time the log density and its gradient as the number of locations grows.</p>
+<div class="epinow2-figure light-content">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="multi-scaling-light.svg" class="img-fluid figure-img" style="width:100.0%"></p>
+<figcaption>Time for one log density and gradient evaluation against the number of locations, for Enzyme and Reactant on the CPU, with the seed grown at the coupled rate (solid) or at each location’s own rate (dashed), and linear scaling for reference (dotted).</figcaption>
+</figure>
+</div>
+</div>
+<div class="epinow2-figure dark-content">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="multi-scaling-dark.svg" class="img-fluid figure-img" style="width:100.0%"></p>
+<figcaption>Time for one log density and gradient evaluation against the number of locations, for Enzyme and Reactant on the CPU, with the seed grown at the coupled rate (solid) or at each location’s own rate (dashed), and linear scaling for reference (dotted).</figcaption>
+</figure>
+</div>
+</div>
+<p>On the CPU, Enzyme is faster up to a few hundred locations, and Reactant is faster after that. The mixing matrix is dense, so the renewal costs the square of the number of locations each day. The bigger problem is the seed. Growing it at the rate of the coupled renewal needs <code>growth</code> to solve a system the size of the number of locations for its gradient, which costs the cube (<a href="https://github.com/EpiAware/ComposableRecurrences.jl/issues/1177">CR#1177</a>). At a thousand locations that is nearly all of the gradient’s cost. So the scaling runs past a hundred locations also use a cheaper option, which grows each location’s seed at its own rate as the single-location model does. With that, the cost grows roughly in line with the number of locations, up to three thousand. A contact pattern with structure (a few groups, or rank one as here) could be a coupling that costs far less, but that is more code than I wanted for this post. <!-- todo: GPU scaling and the GPU fit of ten locations, once the archie runs finish. --></p>
+<details>
+<summary>
+Things that got in the way
+</summary>
+<p>These are the rough edges we hit, each with a small reproducer.</p>
+<ul>
+<li>Wren’s <code>AutoReactant</code> doesn’t pass Reactant’s <code>raise</code> options, which an Enzyme gradient through <code>ComposableRecurrences.jl</code>’s kernels needs, so <a href="https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/reactant-raise.jl"><code>reactant-raise.jl</code></a> patches them in. This is a monkeypatch, and Wren needs a hook for compile options.</li>
+<li>Without KernelAbstractions loaded, <code>ComposableRecurrences.jl</code> writes its loops out per location under Reactant, which runs into Reactant’s cap on unique function names at a hundred locations (<a href="https://github.com/EpiAware/ComposableRecurrences.jl/issues/1179">CR#1179</a>).</li>
+<li>Under Reactant, a transposed <code>Convolution</code> builds each location’s row separately, which overflows the stack at about a thousand locations (<a href="https://github.com/EpiAware/ComposableRecurrences.jl/issues/1178">CR#1178</a>). That is why the truncation is one shared row.</li>
+<li>Reactant fails on a broadcast into a one-row view of a traced matrix, which <code>growth</code> uses with a coupling, so the coupled seed doesn’t compile for a single location (where it is the same as the independent one anyway, <a href="https://github.com/EpiAware/ComposableRecurrences.jl/issues/1181">CR#1181</a>).</li>
+<li>A throw inside the log density stops NUTS. Distributions’ <code>Gamma</code> and the growth rate’s log (<a href="https://github.com/EpiAware/ComposableRecurrences.jl/issues/1180">CR#1180</a>) can both throw for wild proposals, which DynamicHMC’s initial step size search makes. The closed-form delays return <code>NaN</code> instead, which the sampler just rejects.</li>
+<li>CR’s built-in hazard gives <code>NaN</code> once a location’s susceptible pool is exactly empty (<a href="https://github.com/EpiAware/ComposableRecurrences.jl/issues/1183">CR#1183</a>), so we keep EpiNow2’s floor on the pool.</li>
+</ul>
+</details>
+</section>
+</section>
+<section id="what-this-could-be" class="level2">
+<h2 class="anchored" data-anchor-id="what-this-could-be">What this could be</h2>
+<!-- check: closing section drafted from Sam's prompt. -->
+<p>For me, the point of this post is how much easier the modelling workflow gets when a probabilistic programming language meets a composable domain-specific layer. We built EpiNow2 out of submodels that each read like a line of the maths. We simulated from each piece, and from the whole model, before fitting anything. The same model gave us prior and posterior predictions without any extra code. We extended it to many locations by adding one submodel and changing a few lines. And it all runs as fast as a heavily optimised Stan model.</p>
+<p>That combination makes models easier to read and cheaper in tokens for LLMs to write. It also gives us a way to encode expert domain knowledge, and to check it.</p>
+<p>Wren also gives us access to a growing, though for now limited, set of inference methods beyond NUTS. That could include online learning methods on the GPU, which would let us update a model one day of data at a time rather than refitting it from scratch. That is a post for another day. Julia’s new trimming support helps with deployment too, as it lets us compile Julia code into a self-contained C++ library and wrap it in an R or Python package. <!-- check: trimming gives a native library with a C interface. "C++" follows Sam's Bluesky post. --> I think we might be heading for a world where we can make <a href="https://bsky.app/profile/seabbs.bsky.social/post/3n4xkawxsmk2l">custom packages on demand</a>, built from a maintained core, tuned to someone’s precise setting.</p>
+<section id="what-is-still-hard" class="level3">
+<h3 class="anchored" data-anchor-id="what-is-still-hard">What is still hard</h3>
+<p>The first problem is distributions. Wren needs its own distributions, so none of our tooling for distributions works well with it, especially if you want the GPU. <code>CensoredDistributions.jl</code> builds on Distributions.jl and works with Wren on the CPU through Enzyme. It doesn’t support Wren’s own distributions or Reactant, because it isn’t clear yet which way the ecosystem is going. Under Reactant it fails at the first step, because Distributions.jl’s <code>Gamma</code> and <code>LogNormal</code> only take real numbers, and Reactant’s traced numbers aren’t. Ideally, updates to <a href="https://github.com/JuliaStats/Distributions.jl">Distributions.jl</a> would unlock this, so it can stay the core of the ecosystem. Otherwise, the ecosystem needs to find a new package to centre on, and perhaps something like <a href="https://github.com/JuliaMath/MeasureBase.jl">MeasureBase.jl</a> could be that. <!-- check: MeasureBase as a possible common base is Sam's maybe. --></p>
+<p>The second is automatic differentiation. It is a big deal for making these models fast, and it is still where most of the bugs and errors are. Most of the rough edges in this post were in Enzyme or Reactant rather than in the model. <code>ComposableRecurrences.jl</code> is fast largely because it hand-writes the gradients for its operators, rather than leaving them to the AD tools. That is a lot of work.</p>
+<p>The third is composability itself. In Wren we can condition on or fix any value, but we can’t easily swap out a submodel in the same way. To try a different reproduction number model, say a Gaussian process in place of the random walk, we have to either edit the model or write it to take its submodels as arguments up front. That limits how composable it is, as whoever writes the model decides what can be swapped.</p>
+<p>What is not clear to me is what level of abstraction is right for domain tools these days. Working at the level of the probabilistic programming language carries quite a lot of lock-in risk. <a href="https://composableturingidmodels.epiaware.org/dev/"><code>ComposableTuringIDModels.jl</code></a> is an example, as it is locked into Turing. <code>ComposableRecurrences.jl</code> is likely too low level on its own. So we need to experiment with other levels of abstraction. <a href="https://epiaware.org">EpiAware</a> is where I am doing that, as well as trialling heavily agentic workflows. Those are there to make up for a lack of resources, which is down to a lack of funding, or at least of focus on preparing the tools we will need in the future.</p>
+<p>If you got this far, thank you! As ever, if you have ideas for how to fund any of this, please do get in touch (:)). <!-- check: sign-off drafted in the style of the CR post. --></p>
+</section>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-EpiNow" class="csl-entry" role="listitem">
+Abbott, Sam, Joel Hellewell, James Munday, Robin Thompson, and Sebastian Funk. 2020. <em>EpiNow: Estimate Realtime Case Counts and Time-Varying Epidemiological Parameters</em>. Released. <a href="https://doi.org/10.5281/zenodo.3746392">https://doi.org/10.5281/zenodo.3746392</a>.
+</div>
+<div id="ref-EpiNow2" class="csl-entry" role="listitem">
+Abbott, Sam, Joel Hellewell, Katharine Sherratt, et al. 2026. <em><span>EpiNow2</span>: Estimate and Forecast Real-Time Infection Dynamics</em>. Released. <a href="https://doi.org/10.5281/zenodo.3957489">https://doi.org/10.5281/zenodo.3957489</a>.
+</div>
+<div id="ref-Abbott2020" class="csl-entry" role="listitem">
+Abbott, Sam, Joel Hellewell, Robin N. Thompson, et al. 2020. <span>“Estimating the Time-Varying Reproduction Number of <span>SARS-CoV-2</span> Using National and Subnational Case Counts.”</span> <em>Wellcome Open Research</em> 5: 112. <a href="https://doi.org/10.12688/wellcomeopenres.16006.1">https://doi.org/10.12688/wellcomeopenres.16006.1</a>.
+</div>
+<div id="ref-Abbott2026workflow" class="csl-entry" role="listitem">
+Abbott, Sam, Xiahui Li, Punya Alahakoon, et al. 2026. <em>A Workflow for Infectious Disease Modelling</em>. <a href="https://doi.org/10.5281/zenodo.19097427">https://doi.org/10.5281/zenodo.19097427</a>.
+</div>
+<div id="ref-epinowcast" class="csl-entry" role="listitem">
+Abbott, Sam, Adrian Lison, Sebastian Funk, et al. 2026. <em>Epinowcast: Flexible Hierarchical Nowcasting</em>. Released. <a href="https://doi.org/10.5281/zenodo.5637165">https://doi.org/10.5281/zenodo.5637165</a>.
+</div>
+<div id="ref-Bhatt2023" class="csl-entry" role="listitem">
+Bhatt, Samir, Neil Ferguson, Seth Flaxman, Axel Gandy, Swapnil Mishra, and James A. Scott. 2023. <span>“Semi-Mechanistic <span>Bayesian</span> Modelling of <span>COVID-19</span> with Renewal Processes.”</span> <em>Journal of the Royal Statistical Society Series A: Statistics in Society</em> 186 (4): 601–15. <a href="https://doi.org/10.1093/jrsssa/qnad030">https://doi.org/10.1093/jrsssa/qnad030</a>.
+</div>
+<div id="ref-Carpenter2017" class="csl-entry" role="listitem">
+Carpenter, Bob, Andrew Gelman, Matthew D. Hoffman, et al. 2017. <span>“Stan: A Probabilistic Programming Language.”</span> <em>Journal of Statistical Software</em> 76 (1): 1–32. <a href="https://doi.org/10.18637/jss.v076.i01">https://doi.org/10.18637/jss.v076.i01</a>.
+</div>
+<div id="ref-Charniga2024" class="csl-entry" role="listitem">
+Charniga, Kelly, Sang Woo Park, Andrei R. Akhmetzhanov, et al. 2024. <span>“Best Practices for Estimating and Reporting Epidemiological Delay Distributions of Infectious Diseases.”</span> <em>PLOS Computational Biology</em> 20 (10): e1012520. <a href="https://doi.org/10.1371/journal.pcbi.1012520">https://doi.org/10.1371/journal.pcbi.1012520</a>.
+</div>
+<div id="ref-Gostic2020" class="csl-entry" role="listitem">
+Gostic, Katelyn M., Lauren McGough, Edward B. Baskerville, et al. 2020. <span>“Practical Considerations for Measuring the Effective Reproductive Number, <span>Rt</span>.”</span> <em>PLOS Computational Biology</em> 16 (12): e1008409. <a href="https://doi.org/10.1371/journal.pcbi.1008409">https://doi.org/10.1371/journal.pcbi.1008409</a>.
+</div>
+<div id="ref-Lison2024" class="csl-entry" role="listitem">
+Lison, Adrian, Sam Abbott, Jana Huisman, and Tanja Stadler. 2024. <span>“Generative <span>Bayesian</span> Modeling to Nowcast the Effective Reproduction Number from Line List Data with Missing Symptom Onset Dates.”</span> <em>PLOS Computational Biology</em> 20 (4): e1012021. <a href="https://doi.org/10.1371/journal.pcbi.1012021">https://doi.org/10.1371/journal.pcbi.1012021</a>.
+</div>
+<div id="ref-Riutort-Mayol2023" class="csl-entry" role="listitem">
+Riutort-Mayol, Gabriel, Paul-Christian Bürkner, Michael R. Andersen, Arno Solin, and Aki Vehtari. 2023. <span>“Practical <span>Hilbert</span> Space Approximate <span>Bayesian</span> <span>Gaussian</span> Processes for Probabilistic Programming.”</span> <em>Statistics and Computing</em> 33 (1): 17. <a href="https://doi.org/10.1007/s11222-022-10167-2">https://doi.org/10.1007/s11222-022-10167-2</a>.
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/samabbott\.co\.uk");
+      const newWindowLabel = "(opens in a new tab)";
+      const newWindowNoteId = "quarto-ext-newwindow-label";
+      // Links reference one hidden label through aria-describedby, so the
+      // announcement never changes their accessible name.
+      var describeNewWindow = (link) => {
+        if (!window.document.getElementById(newWindowNoteId)) {
+          var newWindowNote = window.document.createElement("span");
+          newWindowNote.id = newWindowNoteId;
+          newWindowNote.hidden = true;
+          newWindowNote.textContent = newWindowLabel;
+          window.document.body.appendChild(newWindowNote);
+        }
+        var describedBy = (link.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+        if (!describedBy.includes(newWindowNoteId)) {
+          describedBy.push(newWindowNoteId);
+          link.setAttribute("aria-describedby", describedBy.join(" "));
+        }
+      }
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+            describeNewWindow(link);
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<script src="https://utteranc.es/client.js" repo="seabbs/seabbs.github.io" issue-term="pathname" theme="github-light" crossorigin="anonymous" async="">
+</script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>If ever in Bristol let’s get a coffee.</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+<script src="../../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

@@ -1,0 +1,52 @@
+[
+  {
+    "listing": "/teaching.html",
+    "items": []
+  },
+  {
+    "listing": "/software.html",
+    "items": []
+  },
+  {
+    "listing": "/posts.html",
+    "items": [
+      "/posts/2026-12-08-composable-recurrences/index.html",
+      "/posts/2024-01-15-estimating-epidemiological-delay-distributions-for-infectious-diseases/index.html",
+      "/posts/2023-01-04-iisa-data-models-and-modellers-during-a-global-pandemic/index.html",
+      "/posts/2022-10-13-how-to-prepare-poll/index.html",
+      "/posts/2022-10-13-surrogate-ensemble-forecast/index.html",
+      "/posts/2022-09-19-80-percent-good-enough/index.html",
+      "/posts/2022-08-19-applied-epi-application/index.html",
+      "/posts/2022-04-11-a-very-biased-view-of-my-recent-research/index.html",
+      "/posts/2022-03-25-rt-reflections/index.html",
+      "/posts/2021-11-10-blogdown-to-distill/index.html"
+    ]
+  },
+  {
+    "listing": "/analyses.html",
+    "items": []
+  },
+  {
+    "listing": "/index.html",
+    "items": [
+      "/posts/2026-12-08-composable-recurrences/index.html",
+      "/posts/2024-01-15-estimating-epidemiological-delay-distributions-for-infectious-diseases/index.html",
+      "/posts/2023-01-04-iisa-data-models-and-modellers-during-a-global-pandemic/index.html",
+      "/posts/2022-10-13-how-to-prepare-poll/index.html",
+      "/posts/2022-10-13-surrogate-ensemble-forecast/index.html",
+      "/posts/2022-09-19-80-percent-good-enough/index.html",
+      "/posts/2022-08-19-applied-epi-application/index.html",
+      "/posts/2022-04-11-a-very-biased-view-of-my-recent-research/index.html",
+      "/posts/2022-03-25-rt-reflections/index.html",
+      "/posts/2021-11-10-blogdown-to-distill/index.html"
+    ]
+  },
+  {
+    "listing": "/research.html",
+    "items": []
+  },
+  {
+    "listing": "/talks.html",
+    "items": []
+  }
+]
