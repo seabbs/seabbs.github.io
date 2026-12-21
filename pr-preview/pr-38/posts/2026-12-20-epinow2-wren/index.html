@@ -684,6 +684,10 @@ Speed: submodels return what the parent needs
 </figure>
 </div>
 </div>
+<p>EpiNow2 states log normal priors, such as those on <span class="math inline">\(R_1\)</span> and the length scale, by their mean and standard deviation. <a href="https://github.com/EpiAware/ReparameterisedDistributions.jl"><code>ReparameterisedDistributions.jl</code></a> turns those into the distribution’s own parameters when we set up the priors.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">ReparameterisedDistributions</span>: reparameterise, native</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>R1 <span class="op">=</span> <span class="fu">native</span>(<span class="fu">reparameterise</span>(LogNormal; mean <span class="op">=</span> <span class="fl">2.0</span>, sd <span class="op">=</span> <span class="fl">0.1</span>))</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>ρ <span class="op">=</span> <span class="fu">native</span>(<span class="fu">reparameterise</span>(LogNormal; mean <span class="op">=</span> <span class="fl">21.0</span>, sd <span class="op">=</span> <span class="fl">7.0</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The prior starts tightly around a reproduction number of 2 and fans out smoothly from there. By July most draws are between 0.5 and 8.</p>
 <details>
 <summary>
@@ -692,13 +696,13 @@ Speed: one statement per array, and no indexing
 <p><code>@iid</code> draws a whole array in one statement rather than one <code>~</code> per element in a loop (see <a href="https://juliabayes.org/Wren.jl/stable/tutorials/defining_models/">defining models</a>). The whole process is one matrix product, with no scalar indexing. That lets one model run under both Enzyme and <a href="https://juliabayes.org/Wren.jl/stable/explanations/reactant/">Reactant</a>, which we need for the GPU.</p>
 </details>
 <p>Infections before the first day grow at the rate the first reproduction number implies. <code>growth</code> solves for that rate, and <code>exponential_history</code> lays out the seed.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="pp">@wren</span> <span class="kw">function</span> <span class="fu">seed_infections</span>(mean, sd, g, R1, fraction_observed, days,</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>        coupling <span class="op">=</span> I)</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    log_I0 <span class="op">~</span> <span class="fu">MvNormalScale</span>(mean, sd <span class="op">*</span> I)</span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    rate <span class="op">=</span> <span class="fu">growth</span>(<span class="fu">Recurrence</span>(g; coupling), <span class="fu">PerStratum</span>(R1)).rate</span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    I0 <span class="op">=</span> <span class="fu">exp</span>.(log_I0 <span class="op">.-</span> rate) <span class="op">./</span> fraction_observed</span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="fu">exponential_history</span>(I0, rate, days)</span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="pp">@wren</span> <span class="kw">function</span> <span class="fu">seed_infections</span>(mean, sd, g, R1, fraction_observed, days,</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>        coupling <span class="op">=</span> I)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    log_I0 <span class="op">~</span> <span class="fu">MvNormalScale</span>(mean, sd <span class="op">*</span> I)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    rate <span class="op">=</span> <span class="fu">growth</span>(<span class="fu">Recurrence</span>(g; coupling), <span class="fu">PerStratum</span>(R1)).rate</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    I0 <span class="op">=</span> <span class="fu">exp</span>.(log_I0 <span class="op">.-</span> rate) <span class="op">./</span> fraction_observed</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="fu">exponential_history</span>(I0, rate, days)</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><code>log_I0</code> is the only new parameter. Everything else follows from <span class="math inline">\(R_1\)</span> and the generation interval.</p>
 <div class="epinow2-figure light-content">
 <div class="quarto-figure quarto-figure-center">
@@ -718,21 +722,21 @@ Speed: one statement per array, and no indexing
 </div>
 <p>The starting level is very uncertain, anywhere from about 1 to 100,000 infections by the first reported day.</p>
 <p>The renewal is a <code>Recurrence</code> over the generation interval with depletion. EpiNow2 floors the susceptible population so that it never runs out. <code>ComposableRecurrences.jl</code> didn’t have that exact form. So we add one, which takes a few lines. The <code>coupling</code> argument mixes infections between strata, and it does nothing for now (<code>I</code> is the identity). We’ll use it later.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> FlooredHazard{F}</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    floor<span class="op">::</span><span class="dt">F</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> ComposableRecurrences.<span class="fu">step</span>(<span class="op">::</span><span class="dt">FlooredHazard</span>, θ, v, s)</span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    S <span class="op">=</span> <span class="fu">max</span>(s, θ.floor)</span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    y <span class="op">=</span> <span class="op">-</span>S <span class="op">*</span> <span class="fu">expm1</span>(<span class="op">-</span>v <span class="op">/</span> S)</span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> y, s <span class="op">-</span> y</span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">renewal</span>(g, seed, population, floor, coupling <span class="op">=</span> I)</span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>    S0 <span class="op">=</span> <span class="fu">max</span>.(population <span class="op">.-</span> <span class="fu">vec</span>(<span class="fu">sum</span>(seed; dims <span class="op">=</span> <span class="fl">2</span>)), floor)</span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>    pool <span class="op">=</span> <span class="fu">Depletion</span>(<span class="fu">PerStratum</span>(population), <span class="fu">FlooredHazard</span>(floor);</span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>        pools <span class="op">=</span> (S <span class="op">=</span> <span class="fu">PerStratum</span>(S0),))</span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="fu">Recurrence</span>(g; coupling, modifiers <span class="op">=</span> (pool,))</span>
-<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> FlooredHazard{F}</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    floor<span class="op">::</span><span class="dt">F</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> ComposableRecurrences.<span class="fu">step</span>(<span class="op">::</span><span class="dt">FlooredHazard</span>, θ, v, s)</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    S <span class="op">=</span> <span class="fu">max</span>(s, θ.floor)</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    y <span class="op">=</span> <span class="op">-</span>S <span class="op">*</span> <span class="fu">expm1</span>(<span class="op">-</span>v <span class="op">/</span> S)</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> y, s <span class="op">-</span> y</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">renewal</span>(g, seed, population, floor, coupling <span class="op">=</span> I)</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>    S0 <span class="op">=</span> <span class="fu">max</span>.(population <span class="op">.-</span> <span class="fu">vec</span>(<span class="fu">sum</span>(seed; dims <span class="op">=</span> <span class="fl">2</span>)), floor)</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    pool <span class="op">=</span> <span class="fu">Depletion</span>(<span class="fu">PerStratum</span>(population), <span class="fu">FlooredHazard</span>(floor);</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>        pools <span class="op">=</span> (S <span class="op">=</span> <span class="fu">PerStratum</span>(S0),))</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="fu">Recurrence</span>(g; coupling, modifiers <span class="op">=</span> (pool,))</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="epinow2-figure light-content">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -757,22 +761,22 @@ Speed: operators that carry their own gradients
 <p>The renewal, the delays and the random walk are <code>ComposableRecurrences.jl</code> operators, which come with their own gradient rules (see the <a href="https://composablerecurrences.epiaware.org/dev/benchmarks/performance">performance page</a>). A new depletion form is just a <code>step</code> method, and the package can differentiate it with dual numbers. We also wrote its gradient by hand, as the built-in forms have, and the package checks it against the dual numbers.</p>
 </details>
 <p>The day-of-the-week effect, the truncation and the observation model finish it off. The truncation is the share of each day’s reports that have arrived by the last day. That is the transpose of the truncation delay’s convolution applied to ones.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="pp">@wren</span> <span class="kw">function</span> <span class="fu">day_of_week</span>(dow_to_day)</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> <span class="fu">size</span>(dow_to_day, <span class="fl">1</span>)</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="pp">@iid</span> weight <span class="op">~</span> <span class="fu">Exponential</span>(<span class="fl">1.0</span>) size <span class="op">=</span> n</span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> n <span class="op">.*</span> ((weight <span class="op">./</span> <span class="fu">sum</span>(weight))<span class="ch">' * dow_to_day)</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="pp">@wren</span> <span class="kw">function</span> <span class="fu">truncation</span>(prior, n, strata, days)</span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    pmf <span class="op">=</span> (trunc <span class="op">~</span> <span class="fu">delay_pmf</span>(prior, n))</span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="fu">Convolution</span>(pmf)<span class="ch">'(ones(strata, days))</span></span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="pp">@wren</span> <span class="kw">function</span> <span class="fu">negative_binomial</span>(expected, prior)</span>
-<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>    dispersion <span class="op">~</span> prior</span>
-<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>    cases <span class="op">~</span> <span class="fu">NegativeBinomial2</span>(expected, <span class="fu">inv</span>(dispersion<span class="op">^</span><span class="fl">2</span>))</span>
-<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> cases</span>
-<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="pp">@wren</span> <span class="kw">function</span> <span class="fu">day_of_week</span>(dow_to_day)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> <span class="fu">size</span>(dow_to_day, <span class="fl">1</span>)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="pp">@iid</span> weight <span class="op">~</span> <span class="fu">Exponential</span>(<span class="fl">1.0</span>) size <span class="op">=</span> n</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> n <span class="op">.*</span> ((weight <span class="op">./</span> <span class="fu">sum</span>(weight))<span class="ch">' * dow_to_day)</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="pp">@wren</span> <span class="kw">function</span> <span class="fu">truncation</span>(prior, n, strata, days)</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    pmf <span class="op">=</span> (trunc <span class="op">~</span> <span class="fu">delay_pmf</span>(prior, n))</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="fu">Convolution</span>(pmf)<span class="ch">'(ones(strata, days))</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="pp">@wren</span> <span class="kw">function</span> <span class="fu">negative_binomial</span>(expected, prior)</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>    dispersion <span class="op">~</span> prior</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>    cases <span class="op">~</span> <span class="fu">NegativeBinomial2</span>(expected, <span class="fu">inv</span>(dispersion<span class="op">^</span><span class="fl">2</span>))</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> cases</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><code>cases</code> is a parameter here, not data. We condition the model on the data when we fit it, which is what lets the same model simulate cases too.</p>
 <div class="epinow2-figure light-content">
 <div class="quarto-figure quarto-figure-center">
@@ -833,44 +837,44 @@ Two things that differ from EpiNow2 on paper but not in practice
 <p><code>NegativeBinomial2</code> is Stan’s <code>neg_binomial_2</code> written as a small distribution type over the whole array. That gives one statement for all 120 days, and it sidesteps a Reactant problem with the log beta function for large counts. The <a href="https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/model.jl">code</a> has both.</p>
 </details>
 <p>Then we put them together.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="pp">@wren</span> <span class="kw">function</span> <span class="fu">epinow2</span>(population, log_I0_mean, dow_to_day, priors, lags,</span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>        seeding_time; rt_model)</span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    strata, days <span class="op">=</span> <span class="fu">length</span>(population), <span class="fu">size</span>(dow_to_day, <span class="fl">2</span>)</span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    R <span class="op">=</span> <span class="fu">exp</span>.(rt <span class="op">~</span> rt_model)</span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    g <span class="op">=</span> (gt <span class="op">~</span> <span class="fu">generation_interval</span>(priors.generation_time, lags.generation))</span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    fraction_observed <span class="op">~</span> priors.fraction_observed</span>
-<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    seed <span class="op">=</span> (seed <span class="op">~</span> <span class="fu">seed_infections</span>(log_I0_mean, priors.log_I0_sd, g, R[<span class="op">:</span>, <span class="fl">1</span>],</span>
-<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>        fraction_observed, seeding_time))</span>
-<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>    infections <span class="op">=</span> <span class="fu">renewal</span>(g, seed, population, priors.pop_floor)(R;</span>
-<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>        history <span class="op">=</span> seed)</span>
-<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>    dow <span class="op">=</span> (dow <span class="op">~</span> <span class="fu">day_of_week</span>(dow_to_day))</span>
-<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>    kernel <span class="op">=</span> (delay <span class="op">~</span> <span class="fu">reporting_delay</span>(priors.reporting, lags))</span>
-<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>    reports <span class="op">=</span> <span class="fu">Convolution</span>(kernel)(infections; history <span class="op">=</span> seed,</span>
-<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>        gain <span class="op">=</span> fraction_observed <span class="op">.*</span> dow)</span>
-<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>    share <span class="op">=</span> (trunc <span class="op">~</span> <span class="fu">truncation</span>(priors.truncation, lags.truncation,</span>
-<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>        strata, days))</span>
-<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>    expected <span class="op">=</span> reports <span class="op">.*</span> share</span>
-<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>    obs <span class="op">~</span> <span class="fu">negative_binomial</span>(expected, priors.dispersion)</span>
-<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>    <span class="pp">@track</span> Rt <span class="op">=</span> R</span>
-<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>    <span class="pp">@track</span> latent_infections <span class="op">=</span> <span class="fu">hcat</span>(seed, infections)</span>
-<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>    <span class="pp">@track</span> growth_rate <span class="op">=</span> <span class="fu">diff</span>(<span class="fu">log</span>.(infections); dims <span class="op">=</span> <span class="fl">2</span>)</span>
-<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>    <span class="pp">@track</span> expected_reports <span class="op">=</span> reports</span>
-<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a>    <span class="pp">@track</span> expected_observed <span class="op">=</span> expected</span>
-<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="cn">nothing</span></span>
-<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="pp">@wren</span> <span class="kw">function</span> <span class="fu">epinow2</span>(population, log_I0_mean, dow_to_day, priors, lags,</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>        seeding_time; rt_model)</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    strata, days <span class="op">=</span> <span class="fu">length</span>(population), <span class="fu">size</span>(dow_to_day, <span class="fl">2</span>)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    R <span class="op">=</span> <span class="fu">exp</span>.(rt <span class="op">~</span> rt_model)</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    g <span class="op">=</span> (gt <span class="op">~</span> <span class="fu">generation_interval</span>(priors.generation_time, lags.generation))</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    fraction_observed <span class="op">~</span> priors.fraction_observed</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>    seed <span class="op">=</span> (seed <span class="op">~</span> <span class="fu">seed_infections</span>(log_I0_mean, priors.log_I0_sd, g, R[<span class="op">:</span>, <span class="fl">1</span>],</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>        fraction_observed, seeding_time))</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    infections <span class="op">=</span> <span class="fu">renewal</span>(g, seed, population, priors.pop_floor)(R;</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>        history <span class="op">=</span> seed)</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>    dow <span class="op">=</span> (dow <span class="op">~</span> <span class="fu">day_of_week</span>(dow_to_day))</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>    kernel <span class="op">=</span> (delay <span class="op">~</span> <span class="fu">reporting_delay</span>(priors.reporting, lags))</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>    reports <span class="op">=</span> <span class="fu">Convolution</span>(kernel)(infections; history <span class="op">=</span> seed,</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>        gain <span class="op">=</span> fraction_observed <span class="op">.*</span> dow)</span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>    share <span class="op">=</span> (trunc <span class="op">~</span> <span class="fu">truncation</span>(priors.truncation, lags.truncation,</span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>        strata, days))</span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>    expected <span class="op">=</span> reports <span class="op">.*</span> share</span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>    obs <span class="op">~</span> <span class="fu">negative_binomial</span>(expected, priors.dispersion)</span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a>    <span class="pp">@track</span> Rt <span class="op">=</span> R</span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a>    <span class="pp">@track</span> latent_infections <span class="op">=</span> <span class="fu">hcat</span>(seed, infections)</span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a>    <span class="pp">@track</span> growth_rate <span class="op">=</span> <span class="fu">diff</span>(<span class="fu">log</span>.(infections); dims <span class="op">=</span> <span class="fl">2</span>)</span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a>    <span class="pp">@track</span> expected_reports <span class="op">=</span> reports</span>
+<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a>    <span class="pp">@track</span> expected_observed <span class="op">=</span> expected</span>
+<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="cn">nothing</span></span>
+<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><code>@track</code> keeps quantities we want to look at afterwards, such as the growth rate, and Wren doesn’t recompute them for every gradient. The reproduction number model is an argument, <code>gp_log_R</code> by default, which we come back to later. The model reads in the same order as the maths above.</p>
 <p>Given the same parameters as five EpiNow2 posterior draws, it gives the same reproduction numbers, infections and reports as EpiNow2 (<a href="https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/check.jl"><code>check.jl</code></a>).</p>
 <section id="simulating-from-the-model-before-we-fit-it" class="level3">
 <h3 class="anchored" data-anchor-id="simulating-from-the-model-before-we-fit-it">Simulating from the model before we fit it</h3>
 <p>We can also see what the model thinks could happen. The fitted model is conditioned on the cases. If we decondition it, simulating it draws every parameter from its prior and then the cases themselves.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>prior_model <span class="op">=</span> <span class="fu">decondition</span>(<span class="fu">epinow2</span>(data), <span class="pp">@vn</span>(obs.cases))</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>draws <span class="op">=</span> [<span class="fu">simulate</span>(prior_model, <span class="fu">Xoshiro</span>(i)) for i <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">200</span>]</span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="fu">tracked_quantities</span>(draws[<span class="fl">1</span>])[<span class="op">:</span>Rt]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>prior_model <span class="op">=</span> <span class="fu">decondition</span>(<span class="fu">epinow2</span>(data), <span class="pp">@vn</span>(obs.cases))</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>draws <span class="op">=</span> [<span class="fu">simulate</span>(prior_model, <span class="fu">Xoshiro</span>(i)) for i <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">200</span>]</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="fu">tracked_quantities</span>(draws[<span class="fl">1</span>])[<span class="op">:</span>Rt]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="epinow2-figure light-content">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -893,10 +897,10 @@ Two things that differ from EpiNow2 on paper but not in practice
 <section id="fitting-on-cpu" class="level2">
 <h2 class="anchored" data-anchor-id="fitting-on-cpu">Fitting on CPU</h2>
 <p><code>epinow2(data)</code> builds the model from the data and priors (in <a href="https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/inputs.jl"><code>inputs.jl</code></a>) and conditions it on the cases. Fitting is then one call to <code>nuts</code>, with Enzyme for the gradients by default.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> <span class="fu">epinow2</span>(data)</span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>fast <span class="op">=</span> <span class="fu">optimize_model</span>(model)</span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>chain <span class="op">=</span> <span class="fu">nuts</span>(fast, <span class="fl">500</span>, <span class="fl">4</span>; algorithm <span class="op">=</span> DynamicHMC.<span class="fu">NUTS</span>(; max_depth <span class="op">=</span> <span class="fl">12</span>),</span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    warmup_stages <span class="op">=</span> <span class="fu">warmup</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> <span class="fu">epinow2</span>(data)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>fast <span class="op">=</span> <span class="fu">optimize_model</span>(model)</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>chain <span class="op">=</span> <span class="fu">nuts</span>(fast, <span class="fl">500</span>, <span class="fl">4</span>; algorithm <span class="op">=</span> DynamicHMC.<span class="fu">NUTS</span>(; max_depth <span class="op">=</span> <span class="fl">12</span>),</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    warmup_stages <span class="op">=</span> <span class="fu">warmup</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><code>optimize_model</code> comes from WrenOpt, a cool new feature in a development branch of Wren (<a href="https://github.com/JuliaBayes/Wren.jl/pull/458">Wren.jl#458</a>). It reads the model as a graph and rewrites the parts it knows a cheaper way to compute, while keeping the same log density. Here it works out sums of the data once rather than on every gradient, and uses cheaper forms for the seed’s growth rate, the truncation and the day-of-the-week effect. That makes a gradient about a fifth faster.</p>
 <p><code>warmup()</code> sets up the same warmup windows and target acceptance as Stan’s defaults in EpiNow2 (see <a href="https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/fit.jl"><code>fit.jl</code></a>). The posteriors match EpiNow2’s.</p>
 <div class="epinow2-figure light-content">
@@ -917,7 +921,7 @@ Two things that differ from EpiNow2 on paper but not in practice
 </div>
 <p>The two fits overlap throughout, including the last couple of weeks, where the reproduction number is least certain. The reported cases are before truncation, as in EpiNow2’s own plots, so the last few observed points sit below them.</p>
 <p>Posterior predictions are the same <code>simulate</code> call as for the prior, now with the chain.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>predicted <span class="op">=</span> <span class="fu">simulate</span>(<span class="fu">decondition</span>(model, <span class="pp">@vn</span>(obs.cases)), chain)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>predicted <span class="op">=</span> <span class="fu">simulate</span>(<span class="fu">decondition</span>(model, <span class="pp">@vn</span>(obs.cases)), chain)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="epinow2-figure light-content">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -947,11 +951,11 @@ Boring details
 <section id="fitting-on-gpu" class="level2">
 <h2 class="anchored" data-anchor-id="fitting-on-gpu">Fitting on GPU</h2>
 <p>Moving to the GPU is mostly a change to the gradient backend. Wren uses <a href="https://github.com/EnzymeAD/Reactant.jl">Reactant</a> to compile the model and its gradient for the GPU.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">Reactant</span></span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>Reactant.<span class="fu">set_default_backend</span>(<span class="st">"gpu"</span>)</span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>chain <span class="op">=</span> <span class="fu">nuts</span>(<span class="fu">epinow2</span>(data), <span class="fl">500</span>, <span class="fl">4</span>; adtype <span class="op">=</span> <span class="fu">AutoReactant</span>(DEFAULT_AD),</span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    algorithm <span class="op">=</span> DynamicHMC.<span class="fu">NUTS</span>(; max_depth <span class="op">=</span> <span class="fl">12</span>),</span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    warmup_stages <span class="op">=</span> <span class="fu">warmup</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">Reactant</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>Reactant.<span class="fu">set_default_backend</span>(<span class="st">"gpu"</span>)</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>chain <span class="op">=</span> <span class="fu">nuts</span>(<span class="fu">epinow2</span>(data), <span class="fl">500</span>, <span class="fl">4</span>; adtype <span class="op">=</span> <span class="fu">AutoReactant</span>(DEFAULT_AD),</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    algorithm <span class="op">=</span> DynamicHMC.<span class="fu">NUTS</span>(; max_depth <span class="op">=</span> <span class="fl">12</span>),</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>    warmup_stages <span class="op">=</span> <span class="fu">warmup</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Reactant can’t use Apple GPUs yet, so these runs are on my RTX 2070 (the very old and rubbish card from the <a href="https://samabbott.co.uk/posts/2026-12-08-composable-recurrences/">last post</a>).</p>
 <p>My first attempt was thousands of times slower than the CPU, because of how one of the delays compiled (<a href="https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/hlo-loops.jl"><code>hlo-loops.jl</code></a>). With that fixed, the GPU is still a lot slower than the CPU for one location, and Reactant on the CPU sits in between.</p>
 <!-- todo: the Reactant rows are still from the weekly random walk. Rerun with the Gaussian process (gp-rework agent). -->
@@ -981,8 +985,8 @@ Boring details
 <tr class="odd">
 <td style="text-align: left;">Wren, Reactant</td>
 <td style="text-align: left;">CPU</td>
-<td style="text-align: right;">3 min</td>
-<td style="text-align: right;">6.2</td>
+<td style="text-align: right;">22 min</td>
+<td style="text-align: right;">0.84</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Wren, Reactant</td>
@@ -1003,23 +1007,25 @@ Boring details
 <section id="swapping-the-reproduction-number-model" class="level2">
 <h2 class="anchored" data-anchor-id="swapping-the-reproduction-number-model">Swapping the reproduction number model</h2>
 <p>EpiNow2 offers a few models for the reproduction number: a Gaussian process (the default), random walks of any step length, or a fixed value. In Stan each of these is a code path in one program, switched on and off by flags in its data. In Wren the reproduction number model is just a submodel, so we can pass a different one in.</p>
-<p>A random walk carries a value forward and adds a step each day, so it is a one-lag <code>Recurrence</code> from <code>ComposableRecurrences.jl</code>. The steps reach the days they apply to through a fixed matrix, the identity for a daily walk (<code>rw = 1</code> in EpiNow2) and an indicator of weeks for a weekly one (<code>rw = 7</code>). It is centred in the same way as the Gaussian process.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> random_walk <span class="op">=</span> <span class="fu">Recurrence</span>([<span class="fl">1.0</span>])</span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="pp">@wren</span> <span class="kw">function</span> <span class="fu">centred_random_walk_log_R</span>(prior, knot_to_day, strata)</span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    step_sd <span class="op">~</span> prior.step_sd</span>
-<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>    <span class="pp">@iid</span> steps <span class="op">~</span> <span class="fu">Normal</span>(<span class="fl">0.0</span>, step_sd) size <span class="op">=</span> (strata, <span class="fu">size</span>(knot_to_day, <span class="fl">1</span>))</span>
-<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>    walk <span class="op">=</span> <span class="fu">random_walk</span>(; history <span class="op">=</span> <span class="fu">zeros</span>(strata, <span class="fl">1</span>), add <span class="op">=</span> steps <span class="op">*</span> knot_to_day)</span>
-<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>    centre <span class="op">=</span> <span class="fu">vec</span>(<span class="fu">mean</span>(walk; dims <span class="op">=</span> <span class="fl">2</span>))</span>
-<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>    log_R_mean <span class="op">~</span> <span class="fu">MvNormalScale</span>(prior.log_R1.μ <span class="op">.+</span> centre <span class="op">.-</span> walk[<span class="op">:</span>, <span class="fl">1</span>],</span>
-<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>        prior.log_R1.σ <span class="op">*</span> I)</span>
-<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> log_R_mean <span class="op">.+</span> walk <span class="op">.-</span> centre</span>
-<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>A random walk carries a value forward and adds a step each day. We take it from <a href="https://github.com/EpiAware/ComposableTimeSeries.jl"><code>ComposableTimeSeries.jl</code></a>, a new package of time series blocks built on <code>ComposableRecurrences.jl</code>. Its blocks work inside a Wren submodel as they are, with Wren drawing the noise. The steps reach the days they apply to through a fixed matrix, the identity for a daily walk (<code>rw = 1</code> in EpiNow2) and an indicator of weeks for a weekly one (<code>rw = 7</code>). It is centred in the same way as the Gaussian process.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> <span class="bu">ComposableTimeSeries</span> as CTS</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> walk_block <span class="op">=</span> CTS.<span class="fu">RandomWalk</span>()</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="pp">@wren</span> <span class="kw">function</span> <span class="fu">random_walk_log_R</span>(prior, knot_to_day, strata)</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    step_sd <span class="op">~</span> prior.step_sd</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>    <span class="pp">@iid</span> ε <span class="op">~</span> <span class="fu">Normal</span>(<span class="fl">0.0</span>, <span class="fl">1.0</span>) size <span class="op">=</span> (strata, <span class="fu">size</span>(knot_to_day, <span class="fl">1</span>))</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>    walk <span class="op">=</span> CTS.<span class="fu">simulate</span>(walk_block, (; σ <span class="op">=</span> step_sd), ε <span class="op">*</span> knot_to_day;</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>        history <span class="op">=</span> <span class="fu">zeros</span>(strata, <span class="fl">1</span>))</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>    centre <span class="op">=</span> <span class="fu">vec</span>(<span class="fu">mean</span>(walk; dims <span class="op">=</span> <span class="fl">2</span>))</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>    log_R_mean <span class="op">~</span> <span class="fu">MvNormalScale</span>(prior.log_R1.μ <span class="op">.+</span> centre <span class="op">.-</span> walk[<span class="op">:</span>, <span class="fl">1</span>],</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>        prior.log_R1.σ <span class="op">*</span> I)</span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> log_R_mean <span class="op">.+</span> walk <span class="op">.-</span> centre</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Swapping it in is one argument.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>daily <span class="op">=</span> <span class="fu">epinow2</span>(data; rt_model <span class="op">=</span> <span class="fu">centred_random_walk_log_R</span>(data.priors.rt,</span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>    data.knots.daily, <span class="fl">1</span>))</span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>weekly <span class="op">=</span> <span class="fu">epinow2</span>(data; rt_model <span class="op">=</span> <span class="fu">centred_random_walk_log_R</span>(data.priors.rt,</span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    data.knots.weekly, <span class="fl">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>daily <span class="op">=</span> <span class="fu">epinow2</span>(data; rt_model <span class="op">=</span> <span class="fu">random_walk_log_R</span>(data.priors.rt,</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    data.knots.daily, <span class="fl">1</span>))</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>weekly <span class="op">=</span> <span class="fu">epinow2</span>(data; rt_model <span class="op">=</span> <span class="fu">random_walk_log_R</span>(data.priors.rt,</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>    data.knots.weekly, <span class="fl">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>As before, each gives the same reproduction numbers, infections and reports as EpiNow2 with the same settings (<a href="https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/check.jl"><code>check.jl</code></a>).</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -1084,10 +1090,7 @@ Boring details
 </tbody>
 </table>
 <p>The daily random walk doesn’t sample well in either tool, so we ran it for longer. That is why it isn’t EpiNow2’s default. The weekly random walk is the one place where Wren is as fast as EpiNow2.</p>
-<p>The random walks could also come from <a href="https://github.com/EpiAware/ComposableTimeSeries.jl"><code>ComposableTimeSeries.jl</code></a>, a new package of time series blocks built on <code>ComposableRecurrences.jl</code>. Its blocks work inside a Wren submodel as they are, with Wren drawing the noise.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>walk <span class="op">=</span> CTS.<span class="fu">simulate</span>(<span class="fu">RandomWalk</span>(), (; σ <span class="op">=</span> step_sd), ε <span class="op">*</span> knot_to_day;</span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    history <span class="op">=</span> <span class="fu">zeros</span>(strata, <span class="fl">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>An autoregressive process on the weekly changes is then a different block, <a href="https://github.com/EpiAware/ComposableTimeSeries.jl"><code>AR(1)</code></a>, followed by a <code>Difference(1)</code>. It is very early days for the package, and we found a <a href="https://github.com/EpiAware/ComposableTimeSeries.jl/issues/25">couple</a> of <a href="https://github.com/EpiAware/ComposableTimeSeries.jl/issues/26">rough edges</a>. <!-- todo: switch the random walk snippet above to ComposableTimeSeries once the gp-rework agent lands it, and fold this paragraph in. --></p>
+<p>An autoregressive process on the changes is then a different block, <code>AR(1)</code>, followed by a <code>Difference(1)</code>. It is very early days for the package, and we found a <a href="https://github.com/EpiAware/ComposableTimeSeries.jl/issues/25">couple</a> of <a href="https://github.com/EpiAware/ComposableTimeSeries.jl/issues/26">rough edges</a>.</p>
 </section>
 <section id="many-locations-with-mixing" class="level2">
 <h2 class="anchored" data-anchor-id="many-locations-with-mixing">Many locations, with mixing</h2>
@@ -1110,7 +1113,6 @@ Boring details
 <span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>    history <span class="op">=</span> seed)</span>
 <span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>share <span class="op">=</span> (trunc <span class="op">~</span> <span class="fu">truncation</span>(priors.truncation, lags.truncation, <span class="fl">1</span>, days))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The <code>coupling</code> argument we left in the renewal earlier is where <span class="math inline">\(K\)</span> goes. With one location this is exactly the model above, which <a href="https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/multi-check.jl"><code>multi-check.jl</code></a> checks.</p>
-<!-- todo: the many locations model still uses the weekly random walk. Switch to the Gaussian process and rerun (gp-rework agent). -->
 <p>We simulate ten locations from the model itself, with <span class="math inline">\(m = 0.2\)</span> and populations between a hundred thousand and three million, and then fit it. Simulating and fitting are the same calls as for one location.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>sim <span class="op">=</span> <span class="fu">simulate</span>(<span class="fu">epinow2_multi</span>(data), <span class="fu">FromValues</span>(truth, <span class="fu">FromPrior</span>()))</span>
 <span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>cases <span class="op">=</span> <span class="fu">parameters</span>(sim)[<span class="pp">@vn</span>(obs.cases)]</span>
@@ -1122,7 +1124,7 @@ Boring details
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="multi-recovery-light.svg" class="img-fluid figure-img" style="width:100.0%"></p>
-<figcaption>Posterior reproduction number for each of ten simulated locations (median, 50% and 90% intervals) against the true values, and the posterior for the mixing share, the random walk step size and the reporting overdispersion against their true values.</figcaption>
+<figcaption>Posterior reproduction number for each of ten simulated locations (median, 50% and 90% intervals) against the true values, and the posterior for the mixing share, the Gaussian process magnitude and length scale, and the reporting overdispersion against their true values.</figcaption>
 </figure>
 </div>
 </div>
@@ -1130,11 +1132,11 @@ Boring details
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="multi-recovery-dark.svg" class="img-fluid figure-img" style="width:100.0%"></p>
-<figcaption>Posterior reproduction number for each of ten simulated locations (median, 50% and 90% intervals) against the true values, and the posterior for the mixing share, the random walk step size and the reporting overdispersion against their true values.</figcaption>
+<figcaption>Posterior reproduction number for each of ten simulated locations (median, 50% and 90% intervals) against the true values, and the posterior for the mixing share, the Gaussian process magnitude and length scale, and the reporting overdispersion against their true values.</figcaption>
 </figure>
 </div>
 </div>
-<p>The mixing share comes back as 0.19 (90% interval 0.12 to 0.27), and the 90% intervals for the reproduction number cover the truth on 97% of location-days. The fraction observed is only really identified in location 2, where the epidemic infects nearly everyone and depletion pins it down. Elsewhere it sits near its prior.</p>
+<p>The mixing share comes back as 0.17 (90% interval 0.11 to 0.25), and the 90% intervals for the reproduction number cover the truth on 95% of location-days. The fraction observed is only really identified in location 1, where the epidemic infects nearly everyone and depletion pins it down. Elsewhere it sits near its prior.</p>
 <table class="caption-top table">
 <caption>Fitting ten locations with the same sampler settings as for one.</caption>
 <thead>
@@ -1149,8 +1151,8 @@ Boring details
 <tr class="odd">
 <td style="text-align: right;">10</td>
 <td style="text-align: left;">CPU</td>
-<td style="text-align: right;">11 min</td>
-<td style="text-align: right;">0.59</td>
+<td style="text-align: right;">8 min</td>
+<td style="text-align: right;">0.76</td>
 </tr>
 </tbody>
 </table>
