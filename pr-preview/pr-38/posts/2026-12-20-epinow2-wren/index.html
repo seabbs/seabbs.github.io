@@ -945,7 +945,7 @@ Two things that differ from EpiNow2 on paper but not in practice
 <summary>
 Boring details
 </summary>
-<p>Wren from <a href="https://github.com/JuliaBayes/Wren.jl/pull/458">Wren.jl#458</a> at <code>ed1d95f</code>, with Enzyme 0.13.220, DynamicHMC 3.6.2, <code>ApproximateGPs.jl</code> 0.4.6 and <code>ComposableRecurrences.jl</code> from its <code>dev</code> branch at <a href="https://github.com/EpiAware/ComposableRecurrences.jl/commit/16b5e65f65f72495c45ef1c0318c9b1c0a9db114"><code>16b5e65</code></a>, with Julia 1.13.5 on the same MacBook Pro. The timings exclude compilation, which took about three minutes for Enzyme (including a short warm-up run). The chains ran on four Julia threads with one BLAS thread.</p>
+<p>Wren from <a href="https://github.com/JuliaBayes/Wren.jl/pull/458">Wren.jl#458</a> at <code>ed1d95f</code>, with Enzyme 0.13.220, DynamicHMC 3.6.2, <code>ApproximateGPs.jl</code> 0.4.6 and <code>ComposableRecurrences.jl</code> from its <code>dev</code> branch at <a href="https://github.com/EpiAware/ComposableRecurrences.jl/commit/27f1a7789f3e2be8ee176082094fa92686161b59"><code>27f1a77</code></a>, with Julia 1.13.5 on the same MacBook Pro. The timings exclude compilation, which took about three minutes for Enzyme (including a short warm-up run). The chains ran on four Julia threads with one BLAS thread.</p>
 </details>
 </section>
 <section id="fitting-on-gpu" class="level2">
@@ -980,7 +980,7 @@ Boring details
 <td style="text-align: left;">Wren</td>
 <td style="text-align: left;">CPU</td>
 <td style="text-align: right;">77 s</td>
-<td style="text-align: right;">14.4</td>
+<td style="text-align: right;">15.1</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Wren, Reactant</td>
@@ -1007,14 +1007,14 @@ Boring details
 <section id="swapping-the-reproduction-number-model" class="level2">
 <h2 class="anchored" data-anchor-id="swapping-the-reproduction-number-model">Swapping the reproduction number model</h2>
 <p>EpiNow2 offers a few models for the reproduction number: a Gaussian process (the default), random walks of any step length, or a fixed value. In Stan each of these is a code path in one program, switched on and off by flags in its data. In Wren the reproduction number model is just a submodel, so we can pass a different one in.</p>
-<p>A random walk carries a value forward and adds a step each day. We take it from <a href="https://github.com/EpiAware/ComposableTimeSeries.jl"><code>ComposableTimeSeries.jl</code></a>, a new package of time series blocks built on <code>ComposableRecurrences.jl</code>. Its blocks work inside a Wren submodel as they are, with Wren drawing the noise. The steps reach the days they apply to through a fixed matrix, the identity for a daily walk (<code>rw = 1</code> in EpiNow2) and an indicator of weeks for a weekly one (<code>rw = 7</code>). It is centred in the same way as the Gaussian process.</p>
+<p>A random walk carries a value forward and adds a step each day. We take it from <a href="https://github.com/EpiAware/ComposableTimeSeries.jl"><code>ComposableTimeSeries.jl</code></a>, a new package of time series blocks built on <code>ComposableRecurrences.jl</code>. Its blocks work inside a Wren submodel as they are, with Wren drawing the steps. The steps reach the days they apply to through a fixed matrix, the identity for a daily walk (<code>rw = 1</code> in EpiNow2) and an indicator of weeks for a weekly one (<code>rw = 7</code>). It is centred in the same way as the Gaussian process.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> <span class="bu">ComposableTimeSeries</span> as CTS</span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> walk_block <span class="op">=</span> CTS.<span class="fu">RandomWalk</span>()</span>
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="pp">@wren</span> <span class="kw">function</span> <span class="fu">random_walk_log_R</span>(prior, knot_to_day, strata)</span>
 <span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    step_sd <span class="op">~</span> prior.step_sd</span>
-<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>    <span class="pp">@iid</span> ε <span class="op">~</span> <span class="fu">Normal</span>(<span class="fl">0.0</span>, <span class="fl">1.0</span>) size <span class="op">=</span> (strata, <span class="fu">size</span>(knot_to_day, <span class="fl">1</span>))</span>
-<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>    walk <span class="op">=</span> CTS.<span class="fu">simulate</span>(walk_block, (; σ <span class="op">=</span> step_sd), ε <span class="op">*</span> knot_to_day;</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>    <span class="pp">@iid</span> steps <span class="op">~</span> <span class="fu">Normal</span>(<span class="fl">0.0</span>, step_sd) size <span class="op">=</span> (strata, <span class="fu">size</span>(knot_to_day, <span class="fl">1</span>))</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>    walk <span class="op">=</span> CTS.<span class="fu">simulate</span>(walk_block, (; σ <span class="op">=</span> <span class="fl">1.0</span>), steps <span class="op">*</span> knot_to_day;</span>
 <span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>        history <span class="op">=</span> <span class="fu">zeros</span>(strata, <span class="fl">1</span>))</span>
 <span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>    centre <span class="op">=</span> <span class="fu">vec</span>(<span class="fu">mean</span>(walk; dims <span class="op">=</span> <span class="fl">2</span>))</span>
 <span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>    log_R_mean <span class="op">~</span> <span class="fu">MvNormalScale</span>(prior.log_R1.μ <span class="op">.+</span> centre <span class="op">.-</span> walk[<span class="op">:</span>, <span class="fl">1</span>],</span>
@@ -1061,7 +1061,7 @@ Boring details
 <td style="text-align: left;">Gaussian process</td>
 <td style="text-align: left;">Wren</td>
 <td style="text-align: right;">77 s</td>
-<td style="text-align: right;">14.4</td>
+<td style="text-align: right;">15.1</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Daily random walk</td>
@@ -1073,7 +1073,7 @@ Boring details
 <td style="text-align: left;">Daily random walk</td>
 <td style="text-align: left;">Wren</td>
 <td style="text-align: right;">4 min</td>
-<td style="text-align: right;">3.8</td>
+<td style="text-align: right;">4.4</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Weekly random walk</td>
@@ -1084,8 +1084,8 @@ Boring details
 <tr class="even">
 <td style="text-align: left;">Weekly random walk</td>
 <td style="text-align: left;">Wren</td>
-<td style="text-align: right;">34 s</td>
-<td style="text-align: right;">34.9</td>
+<td style="text-align: right;">35 s</td>
+<td style="text-align: right;">33.6</td>
 </tr>
 </tbody>
 </table>
