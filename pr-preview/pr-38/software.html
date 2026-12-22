@@ -92,10 +92,10 @@ ul.task-list li input[type="checkbox"] {
     }
 
     const options = {
-      valueNames: ['listing-kind','listing-title','listing-updated','listing-stars','listing-releases','listing-names','listing-downloads','listing-downloaders','listing-dependents','listing-repo','listing-description','listing-language','listing-status','listing-logo','listing-created','listing-pushed','listing-archived','listing-version','listing-released','listing-collaborators','listing-org','listing-download-months','listing-people','listing-experiment',{ data: ['index'] },{ data: ['categories'] }],
+      valueNames: ['listing-kind','listing-title','listing-updated','listing-stars','listing-releases','listing-names','listing-downloads','listing-downloaders','listing-people','listing-dependents','listing-repo','listing-description','listing-language','listing-status','listing-logo','listing-created','listing-pushed','listing-archived','listing-version','listing-released','listing-collaborators','listing-org','listing-download-months','listing-experiment',{ data: ['index'] },{ data: ['categories'] }],
       page: 25,
     pagination: { item: "<li class='page-item'><a class='page page-link' href='#'></a></li>" },
-      searchColumns: ["listing-kind","listing-title","listing-updated","listing-stars","listing-releases","listing-names","listing-downloads","listing-downloaders","listing-dependents","listing-repo","listing-description","listing-language","listing-status","listing-logo","listing-created","listing-pushed","listing-archived","listing-version","listing-released","listing-collaborators","listing-org","listing-download-months","listing-people","listing-experiment"],
+      searchColumns: ["listing-kind","listing-title","listing-updated","listing-stars","listing-releases","listing-names","listing-downloads","listing-downloaders","listing-people","listing-dependents","listing-repo","listing-description","listing-language","listing-status","listing-logo","listing-created","listing-pushed","listing-archived","listing-version","listing-released","listing-collaborators","listing-org","listing-download-months","listing-experiment"],
     };
 
     window['quarto-listings'] = window['quarto-listings'] || {};
@@ -456,6 +456,8 @@ window.Quarto = {
 
   <span title="Registered packages that depend on it: CRAN or R-universe for R, the General registry for Julia, summed across packages, so a package using two of these counts twice" data-total="dependents" data-one="package uses these" data-many="packages use these">33 packages use these</span>
 
+  <span title="GitHub users, other than bots, who opened an issue or pull request on any package listed here" data-total-unfiltered="">162 people opened issues or pull requests</span>
+
   <span title="Packages with three or more years from the repository's creation to its latest commit, or last release if archived" data-total="longstanding" data-one="package maintained for 3 years or more" data-many="packages maintained for 3 years or more">6 packages maintained for 3 years or more</span>
 
 </span></p>
@@ -639,6 +641,8 @@ window.Quarto = {
 
       <span title="Time maintained, from the repository's creation to its latest commit, or last release if archived">6 years</span>
 
+      <span>75 people</span>
+
     </p>
     <div class="sw-pop">
       <h3 class="anchored"><a href="https://epiforecasts.io/EpiNow2/">EpiNow2</a></h3>
@@ -660,6 +664,8 @@ window.Quarto = {
         <a class="sw-metric" href="https://cran.r-project.org/package=EpiNow2" title="All-time CRAN downloads">63,424 downloads</a>
 
         <span class="sw-metric" title="Registered packages that depend on it: CRAN or R-universe for R, the General registry for Julia">used by 1 package</span>
+
+        <a class="sw-metric" href="https://github.com/epiforecasts/EpiNow2/issues?q=" title="GitHub users, other than bots, who opened an issue or pull request">75 people</a>
 
         <span title="Latest release v1.9.0, released Jun 2026">v1.9.0</span>
 
