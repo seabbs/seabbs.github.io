@@ -1712,7 +1712,7 @@ Things that got in the way
 <p>Wren also gives us access to a growing, though for now limited, set of inference methods beyond NUTS. That could include online learning methods on the GPU, which would let us update a model one day of data at a time rather than refitting it from scratch. That is a post for another day. Julia’s new trimming support helps with deployment too, as it lets us compile Julia code into a self-contained C++ library and wrap it in an R or Python package. <!-- check: trimming gives a native library with a C interface. "C++" follows Sam's Bluesky post. --> I think we might be heading for a world where we can make <a href="https://bsky.app/profile/seabbs.bsky.social/post/3n4xkawxsmk2l">custom packages on demand</a>, built from a maintained core, tuned to someone’s precise setting.</p>
 <section id="what-is-still-hard" class="level3">
 <h3 class="anchored" data-anchor-id="what-is-still-hard">What is still hard</h3>
-<p>The first problem is distributions. Wren needs its own distributions, so none of our tooling for distributions works well with it, especially if you want the GPU. <code>CensoredDistributions.jl</code> builds on Distributions.jl and works with Wren on the CPU through Enzyme. It doesn’t support Wren’s own distributions or Reactant, because it isn’t clear yet which way the ecosystem is going. Under Reactant it fails at the first step, because Distributions.jl’s <code>Gamma</code> and <code>LogNormal</code> only take real numbers, and Reactant’s traced numbers aren’t. Ideally, updates to <a href="https://github.com/JuliaStats/Distributions.jl">Distributions.jl</a> would unlock this, so it can stay the core of the ecosystem. Otherwise, the ecosystem needs to find a new package to centre on, and perhaps something like <a href="https://github.com/JuliaMath/MeasureBase.jl">MeasureBase.jl</a> could be that. <!-- check: MeasureBase as a possible common base is Sam's maybe. --></p>
+<p>The first problem is distributions. Wren needs its own distributions, so none of our tooling for distributions works well with it, especially if you want the GPU. <code>CensoredDistributions.jl</code> builds on Distributions.jl and works with Wren on the CPU through Enzyme. It doesn’t support Wren’s own distributions, because it isn’t clear yet which way the ecosystem is going. It can work under Reactant, but not with Distributions.jl’s <code>Gamma</code> and <code>LogNormal</code>, as they only take real numbers and Reactant’s traced numbers aren’t. So I swap in small versions of my own to use the GPU. It is only one argument, but it is clunky and a bit awful, and it is only there because the ecosystem doesn’t fit together yet, which is sad. Ideally, updates to <a href="https://github.com/JuliaStats/Distributions.jl">Distributions.jl</a> would unlock this, so it can stay the core of the ecosystem. Otherwise, the ecosystem needs to find a new package to centre on, and perhaps something like <a href="https://github.com/JuliaMath/MeasureBase.jl">MeasureBase.jl</a> could be that. <!-- check: MeasureBase as a possible common base is Sam's maybe. --></p>
 <p>The second is automatic differentiation. It is a big deal for making these models fast, and it is still where most of the bugs and errors are. Most of the rough edges in this post were in Enzyme or Reactant rather than in the model. <code>ComposableRecurrences.jl</code> is fast largely because it hand-writes the gradients for its operators, rather than leaving them to the AD tools. That is a lot of work.</p>
 <p>What is not clear to me is what level of abstraction is right for domain tools these days. Working at the level of the probabilistic programming language carries quite a lot of lock-in risk. <a href="https://composableturingidmodels.epiaware.org/dev/"><code>ComposableTuringIDModels.jl</code></a> is an example, as it is locked into Turing. <code>ComposableRecurrences.jl</code> is likely too low level on its own. So we need to experiment with other levels of abstraction. <a href="https://epiaware.org">EpiAware</a> is where I am doing that, as well as trialling heavily agentic workflows. Those are there to make up for a lack of resources, which is down to a lack of funding, or at least of focus on preparing the tools we will need in the future.</p>
 <p>If you got this far, thank you! As ever, if you have ideas for how to fund any of this, please do get in touch (:)). <!-- check: sign-off drafted in the style of the CR post. --></p>
@@ -3711,63 +3711,63 @@ Vöhringer, Harald S, Theo Sanderson, Matthew Sinnott, et al. 2021. <span>“Gen
   <link>https://samabbott.co.uk/</link>
   <description>The London School of Hygiene and Tropical Medicine, in the Centre for Mathematical Modelling of Infectious Diseases.</description>
   <guid>https://samabbott.co.uk/</guid>
-  <pubDate>Tue, 22 Dec 2026 17:27:56 GMT</pubDate>
+  <pubDate>Tue, 22 Dec 2026 18:04:27 GMT</pubDate>
 </item>
 <item>
   <title>epiforecasts</title>
   <link>https://samabbott.co.uk/</link>
   <description>Sebastian Funk&#39;s research group at LSHTM. Real-time analyses, forecasts, and tools like EpiNow2 and scoringutils.</description>
   <guid>https://samabbott.co.uk/</guid>
-  <pubDate>Tue, 22 Dec 2026 17:27:56 GMT</pubDate>
+  <pubDate>Tue, 22 Dec 2026 18:04:27 GMT</pubDate>
 </item>
 <item>
   <title>ecorecipes</title>
   <link>https://samabbott.co.uk/</link>
   <description>Simon Frost&#39;s project building Julia packages for ecological modelling and decision analysis.</description>
   <guid>https://samabbott.co.uk/</guid>
-  <pubDate>Tue, 22 Dec 2026 17:27:56 GMT</pubDate>
+  <pubDate>Tue, 22 Dec 2026 18:04:27 GMT</pubDate>
 </item>
 <item>
   <title>epinowcast</title>
   <link>https://samabbott.co.uk/</link>
   <description>A community building tools for real-time analysis of infectious disease data. Monthly seminars and a forum.</description>
   <guid>https://samabbott.co.uk/</guid>
-  <pubDate>Tue, 22 Dec 2026 17:27:56 GMT</pubDate>
+  <pubDate>Tue, 22 Dec 2026 18:04:27 GMT</pubDate>
 </item>
 <item>
   <title>EpiAware</title>
   <link>https://samabbott.co.uk/</link>
   <description>Composable infectious disease modelling in Julia. Lots of small packages, mostly built and maintained with agents.</description>
   <guid>https://samabbott.co.uk/</guid>
-  <pubDate>Tue, 22 Dec 2026 17:27:56 GMT</pubDate>
+  <pubDate>Tue, 22 Dec 2026 18:04:27 GMT</pubDate>
 </item>
 <item>
   <title>JuliaBayes</title>
   <link>https://samabbott.co.uk/</link>
   <description>Bayesian modelling in Julia.</description>
   <guid>https://samabbott.co.uk/</guid>
-  <pubDate>Tue, 22 Dec 2026 17:27:56 GMT</pubDate>
+  <pubDate>Tue, 22 Dec 2026 18:04:27 GMT</pubDate>
 </item>
 <item>
   <title>Contractor</title>
   <link>https://samabbott.co.uk/</link>
   <description>Developed open-source tools for real-time analysis, including [Rt-without-renewal](https://github.com/CDCgov/Rt-without-renewal), which became [ComposableTuringIDModels.jl](https://composableturingidmodels.epiaware.org/dev/). Supported the centre&#39;s Rt estimation and forecasting work, including its [EpiNow2 pipeline](https://github.com/CDCgov/cfa-epinow2-pipeline), the [wastewater-informed COVID-19 model](https://github.com/CDCgov/ww-inference-model) and [cfa-gam-rt](https://github.com/CDCgov/cfa-gam-rt).</description>
   <guid>https://samabbott.co.uk/</guid>
-  <pubDate>Tue, 22 Dec 2026 17:27:56 GMT</pubDate>
+  <pubDate>Tue, 22 Dec 2026 18:04:27 GMT</pubDate>
 </item>
 <item>
   <title>Data scientist</title>
   <link>https://samabbott.co.uk/</link>
   <description></description>
   <guid>https://samabbott.co.uk/</guid>
-  <pubDate>Tue, 22 Dec 2026 17:27:56 GMT</pubDate>
+  <pubDate>Tue, 22 Dec 2026 18:04:27 GMT</pubDate>
 </item>
 <item>
   <title>PhD</title>
   <link>https://samabbott.co.uk/</link>
   <description>[Modelling BCG vaccination in the UK: what is the impact of changing policy?](https://samabbott.co.uk/thesis/)</description>
   <guid>https://samabbott.co.uk/</guid>
-  <pubDate>Tue, 22 Dec 2026 17:27:56 GMT</pubDate>
+  <pubDate>Tue, 22 Dec 2026 18:04:27 GMT</pubDate>
 </item>
 </channel>
 </rss>
