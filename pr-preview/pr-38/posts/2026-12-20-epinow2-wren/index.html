@@ -106,9 +106,9 @@ div.csl-indent {
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-5f292342ab800ddac2bca122714d00bd.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-129457bc4ad06b79e84890b601dc3d95.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-d5ad14b0748d954243ce99030d4437e2.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-129457bc4ad06b79e84890b601dc3d95.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-e761555b15bfd218179332751078af03.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-6a7cc5531084b4cc5475d787e824f3fb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-e761555b15bfd218179332751078af03.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -1152,7 +1152,7 @@ Boring details
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="multi-recovery-light.svg" class="img-fluid figure-img" style="width:100.0%"></p>
-<figcaption>Posterior reproduction number for each of ten simulated locations (median, 50% and 90% intervals) against the true values, and the posterior for the mixing share, the Gaussian process magnitude and length scale, and the reporting overdispersion against their true values.</figcaption>
+<figcaption>Posterior reproduction number for each of ten simulated locations from three repeat fits, drawn over each other (median, 50% and 90% intervals) against the true values, and the posterior for the mixing share, the Gaussian process magnitude and length scale, and the reporting overdispersion against their true values.</figcaption>
 </figure>
 </div>
 </div>
@@ -1160,13 +1160,13 @@ Boring details
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="multi-recovery-dark.svg" class="img-fluid figure-img" style="width:100.0%"></p>
-<figcaption>Posterior reproduction number for each of ten simulated locations (median, 50% and 90% intervals) against the true values, and the posterior for the mixing share, the Gaussian process magnitude and length scale, and the reporting overdispersion against their true values.</figcaption>
+<figcaption>Posterior reproduction number for each of ten simulated locations from three repeat fits, drawn over each other (median, 50% and 90% intervals) against the true values, and the posterior for the mixing share, the Gaussian process magnitude and length scale, and the reporting overdispersion against their true values.</figcaption>
 </figure>
 </div>
 </div>
-<p>The mixing share comes back as 0.17 (90% interval 0.11 to 0.24), and the 90% intervals for the reproduction number cover the truth on 92% of location-days. The fraction observed and the population mostly sit at their priors. The exception is location 1, where depletion is strong enough to say something about both.</p>
+<p>The mixing share comes back as 0.17 (90% interval 0.11 to 0.24), and the 90% intervals for the reproduction number cover the truth on 92% to 93% of location-days. We ran it three times and got the same posterior each time. The fraction observed and the population mostly sit at their priors. The exception is location 1, where depletion is strong enough to say something about both.</p>
 <table class="caption-top table">
-<caption>Fitting ten locations with the same sampler settings as for one.</caption>
+<caption>Fitting ten locations with the same sampler settings as for one, with medians and ranges over three fits.</caption>
 <thead>
 <tr class="header">
 <th style="text-align: right;">Locations</th>
@@ -1181,12 +1181,12 @@ Boring details
 <td style="text-align: right;">10</td>
 <td style="text-align: left;">CPU</td>
 <td style="text-align: right;">6 min</td>
-<td style="text-align: right;">0.16 s</td>
-<td style="text-align: right;">0.19</td>
+<td style="text-align: right;">0.16 (0.15–0.17) s</td>
+<td style="text-align: right;">0.92 (0.19–0.96)</td>
 </tr>
 </tbody>
 </table>
-<p>This is a lot slower than one location, partly because the mixing ties the locations together and NUTS needs deeper trees.</p>
+<p>This is a lot slower than one location, partly because the mixing ties the locations together and NUTS needs deeper trees. One of the three fits mixed much worse than the others, which is the bottom of that range, so for real use I would run it for longer.</p>
 <section id="scaling-up" class="level3">
 <h3 class="anchored" data-anchor-id="scaling-up">Scaling up</h3>
 <p>To see where the GPU might pay off, we time the log density and its gradient as the number of locations grows.</p>

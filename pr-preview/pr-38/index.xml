@@ -1665,7 +1665,7 @@ font-style: inherit;">warmup</span>())</span></code></pre></div></div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="https://samabbott.co.uk/posts/2026-12-20-epinow2-wren/multi-recovery-light.svg" class="img-fluid figure-img" style="width:100.0%"></p>
-<figcaption>Posterior reproduction number for each of ten simulated locations (median, 50% and 90% intervals) against the true values, and the posterior for the mixing share, the Gaussian process magnitude and length scale, and the reporting overdispersion against their true values.</figcaption>
+<figcaption>Posterior reproduction number for each of ten simulated locations from three repeat fits, drawn over each other (median, 50% and 90% intervals) against the true values, and the posterior for the mixing share, the Gaussian process magnitude and length scale, and the reporting overdispersion against their true values.</figcaption>
 </figure>
 </div>
 </div>
@@ -1673,13 +1673,13 @@ font-style: inherit;">warmup</span>())</span></code></pre></div></div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="https://samabbott.co.uk/posts/2026-12-20-epinow2-wren/multi-recovery-dark.svg" class="img-fluid figure-img" style="width:100.0%"></p>
-<figcaption>Posterior reproduction number for each of ten simulated locations (median, 50% and 90% intervals) against the true values, and the posterior for the mixing share, the Gaussian process magnitude and length scale, and the reporting overdispersion against their true values.</figcaption>
+<figcaption>Posterior reproduction number for each of ten simulated locations from three repeat fits, drawn over each other (median, 50% and 90% intervals) against the true values, and the posterior for the mixing share, the Gaussian process magnitude and length scale, and the reporting overdispersion against their true values.</figcaption>
 </figure>
 </div>
 </div>
-<p>The mixing share comes back as 0.17 (90% interval 0.11 to 0.24), and the 90% intervals for the reproduction number cover the truth on 92% of location-days. The fraction observed and the population mostly sit at their priors. The exception is location 1, where depletion is strong enough to say something about both.</p>
+<p>The mixing share comes back as 0.17 (90% interval 0.11 to 0.24), and the 90% intervals for the reproduction number cover the truth on 92% to 93% of location-days. We ran it three times and got the same posterior each time. The fraction observed and the population mostly sit at their priors. The exception is location 1, where depletion is strong enough to say something about both.</p>
 <table class="caption-top table">
-<caption>Fitting ten locations with the same sampler settings as for one.</caption>
+<caption>Fitting ten locations with the same sampler settings as for one, with medians and ranges over three fits.</caption>
 <thead>
 <tr class="header">
 <th style="text-align: right;">Locations</th>
@@ -1694,12 +1694,12 @@ font-style: inherit;">warmup</span>())</span></code></pre></div></div>
 <td style="text-align: right;">10</td>
 <td style="text-align: left;">CPU</td>
 <td style="text-align: right;">6 min</td>
-<td style="text-align: right;">0.16 s</td>
-<td style="text-align: right;">0.19</td>
+<td style="text-align: right;">0.16 (0.15–0.17) s</td>
+<td style="text-align: right;">0.92 (0.19–0.96)</td>
 </tr>
 </tbody>
 </table>
-<p>This is a lot slower than one location, partly because the mixing ties the locations together and NUTS needs deeper trees.</p>
+<p>This is a lot slower than one location, partly because the mixing ties the locations together and NUTS needs deeper trees. One of the three fits mixed much worse than the others, which is the bottom of that range, so for real use I would run it for longer.</p>
 <section id="scaling-up" class="level3">
 <h3 class="anchored" data-anchor-id="scaling-up">Scaling up</h3>
 <p>To see where the GPU might pay off, we time the log density and its gradient as the number of locations grows.</p>
@@ -3740,63 +3740,63 @@ Vöhringer, Harald S, Theo Sanderson, Matthew Sinnott, et al. 2021. <span>“Gen
   <link>https://samabbott.co.uk/</link>
   <description>The London School of Hygiene and Tropical Medicine, in the Centre for Mathematical Modelling of Infectious Diseases.</description>
   <guid>https://samabbott.co.uk/</guid>
-  <pubDate>Wed, 23 Dec 2026 06:59:27 GMT</pubDate>
+  <pubDate>Wed, 23 Dec 2026 07:23:29 GMT</pubDate>
 </item>
 <item>
   <title>epiforecasts</title>
   <link>https://samabbott.co.uk/</link>
   <description>Sebastian Funk&#39;s research group at LSHTM. Real-time analyses, forecasts, and tools like EpiNow2 and scoringutils.</description>
   <guid>https://samabbott.co.uk/</guid>
-  <pubDate>Wed, 23 Dec 2026 06:59:27 GMT</pubDate>
+  <pubDate>Wed, 23 Dec 2026 07:23:29 GMT</pubDate>
 </item>
 <item>
   <title>ecorecipes</title>
   <link>https://samabbott.co.uk/</link>
   <description>Simon Frost&#39;s project building Julia packages for ecological modelling and decision analysis.</description>
   <guid>https://samabbott.co.uk/</guid>
-  <pubDate>Wed, 23 Dec 2026 06:59:27 GMT</pubDate>
+  <pubDate>Wed, 23 Dec 2026 07:23:29 GMT</pubDate>
 </item>
 <item>
   <title>epinowcast</title>
   <link>https://samabbott.co.uk/</link>
   <description>A community building tools for real-time analysis of infectious disease data. Monthly seminars and a forum.</description>
   <guid>https://samabbott.co.uk/</guid>
-  <pubDate>Wed, 23 Dec 2026 06:59:27 GMT</pubDate>
+  <pubDate>Wed, 23 Dec 2026 07:23:29 GMT</pubDate>
 </item>
 <item>
   <title>EpiAware</title>
   <link>https://samabbott.co.uk/</link>
   <description>Composable infectious disease modelling in Julia. Lots of small packages, mostly built and maintained with agents.</description>
   <guid>https://samabbott.co.uk/</guid>
-  <pubDate>Wed, 23 Dec 2026 06:59:27 GMT</pubDate>
+  <pubDate>Wed, 23 Dec 2026 07:23:29 GMT</pubDate>
 </item>
 <item>
   <title>JuliaBayes</title>
   <link>https://samabbott.co.uk/</link>
   <description>Bayesian modelling in Julia.</description>
   <guid>https://samabbott.co.uk/</guid>
-  <pubDate>Wed, 23 Dec 2026 06:59:27 GMT</pubDate>
+  <pubDate>Wed, 23 Dec 2026 07:23:29 GMT</pubDate>
 </item>
 <item>
   <title>Contractor</title>
   <link>https://samabbott.co.uk/</link>
   <description>Developed open-source tools for real-time analysis, including [Rt-without-renewal](https://github.com/CDCgov/Rt-without-renewal), which became [ComposableTuringIDModels.jl](https://composableturingidmodels.epiaware.org/dev/). Supported the centre&#39;s Rt estimation and forecasting work, including its [EpiNow2 pipeline](https://github.com/CDCgov/cfa-epinow2-pipeline), the [wastewater-informed COVID-19 model](https://github.com/CDCgov/ww-inference-model) and [cfa-gam-rt](https://github.com/CDCgov/cfa-gam-rt).</description>
   <guid>https://samabbott.co.uk/</guid>
-  <pubDate>Wed, 23 Dec 2026 06:59:27 GMT</pubDate>
+  <pubDate>Wed, 23 Dec 2026 07:23:29 GMT</pubDate>
 </item>
 <item>
   <title>Data scientist</title>
   <link>https://samabbott.co.uk/</link>
   <description></description>
   <guid>https://samabbott.co.uk/</guid>
-  <pubDate>Wed, 23 Dec 2026 06:59:27 GMT</pubDate>
+  <pubDate>Wed, 23 Dec 2026 07:23:29 GMT</pubDate>
 </item>
 <item>
   <title>PhD</title>
   <link>https://samabbott.co.uk/</link>
   <description>[Modelling BCG vaccination in the UK: what is the impact of changing policy?](https://samabbott.co.uk/thesis/)</description>
   <guid>https://samabbott.co.uk/</guid>
-  <pubDate>Wed, 23 Dec 2026 06:59:27 GMT</pubDate>
+  <pubDate>Wed, 23 Dec 2026 07:23:29 GMT</pubDate>
 </item>
 </channel>
 </rss>
