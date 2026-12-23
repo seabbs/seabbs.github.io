@@ -1444,9 +1444,9 @@ font-style: inherit;">=</span> <span class="fu" style="color: #4758AB;
 background-color: null;
 font-style: inherit;">warmup</span>())</span></code></pre></div></div>
 <p>Reactant can’t use Apple GPUs yet, so these runs are on my RTX 2070 (the very old and rubbish card from the <a href="https://samabbott.co.uk/posts/2026-12-08-composable-recurrences/">last post</a>).</p>
-<p>My first attempt was thousands of times slower than the CPU, because of how one of the delays compiled (<a href="https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/hlo-loops.jl"><code>hlo-loops.jl</code></a>). With that fixed, the GPU is still a lot slower than the CPU for one location, and Reactant on the CPU sits in between.</p>
+<p>My first attempt was thousands of times slower than the CPU, because of how one of the delays compiled (<a href="https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/hlo-loops.jl"><code>hlo-loops.jl</code></a>). With that fixed it gives the same posterior, but one location still takes hours on the GPU against half a minute with Enzyme on the CPU. Reactant on the CPU sits in between.</p>
 <table class="caption-top table">
-<caption>Fitting the same model with Reactant, measured as in the table above.</caption>
+<caption>Fitting the same model with Reactant, measured as in the table above. The CPU has three repeat fits and the GPU one.</caption>
 <thead>
 <tr class="header">
 <th style="text-align: left;">Device</th>
@@ -1462,8 +1462,8 @@ font-style: inherit;">warmup</span>())</span></code></pre></div></div>
 </tr>
 <tr class="even">
 <td style="text-align: left;">GPU</td>
-<td style="text-align: right;">not yet run</td>
-<td style="text-align: right;">–</td>
+<td style="text-align: right;">3.4 h</td>
+<td style="text-align: right;">0.11</td>
 </tr>
 </tbody>
 </table>
@@ -1472,7 +1472,7 @@ font-style: inherit;">warmup</span>())</span></code></pre></div></div>
 <summary>
 Boring details
 </summary>
-<p>NVIDIA GeForce RTX 2070 (8 GB) with an AMD Ryzen Threadripper 1950X, Julia 1.13.5 and Reactant 0.2.318. This machine is also my agent hub, and other jobs were running on it at the time, including another GPU job using most of the card’s memory, so these timings are noisy and likely pessimistic. The GPU chains ran one after another on one Julia thread.</p>
+<p>NVIDIA GeForce RTX 2070 (8 GB) with an AMD Ryzen Threadripper 1950X, Julia 1.13.5 and Reactant 0.2.318. Nothing else was using the card. The GPU chains ran one after another on one Julia thread, while the CPU fits ran all four at once.</p>
 </details>
 </section>
 <section id="swapping-the-reproduction-number-model" class="level2">
@@ -3819,63 +3819,63 @@ Vöhringer, Harald S, Theo Sanderson, Matthew Sinnott, et al. 2021. <span>“Gen
   <link>https://samabbott.co.uk/</link>
   <description>The London School of Hygiene and Tropical Medicine, in the Centre for Mathematical Modelling of Infectious Diseases.</description>
   <guid>https://samabbott.co.uk/</guid>
-  <pubDate>Wed, 23 Dec 2026 12:51:01 GMT</pubDate>
+  <pubDate>Wed, 23 Dec 2026 13:55:54 GMT</pubDate>
 </item>
 <item>
   <title>epiforecasts</title>
   <link>https://samabbott.co.uk/</link>
   <description>Sebastian Funk&#39;s research group at LSHTM. Real-time analyses, forecasts, and tools like EpiNow2 and scoringutils.</description>
   <guid>https://samabbott.co.uk/</guid>
-  <pubDate>Wed, 23 Dec 2026 12:51:01 GMT</pubDate>
+  <pubDate>Wed, 23 Dec 2026 13:55:54 GMT</pubDate>
 </item>
 <item>
   <title>ecorecipes</title>
   <link>https://samabbott.co.uk/</link>
   <description>Simon Frost&#39;s project building Julia packages for ecological modelling and decision analysis.</description>
   <guid>https://samabbott.co.uk/</guid>
-  <pubDate>Wed, 23 Dec 2026 12:51:01 GMT</pubDate>
+  <pubDate>Wed, 23 Dec 2026 13:55:54 GMT</pubDate>
 </item>
 <item>
   <title>epinowcast</title>
   <link>https://samabbott.co.uk/</link>
   <description>A community building tools for real-time analysis of infectious disease data. Monthly seminars and a forum.</description>
   <guid>https://samabbott.co.uk/</guid>
-  <pubDate>Wed, 23 Dec 2026 12:51:01 GMT</pubDate>
+  <pubDate>Wed, 23 Dec 2026 13:55:54 GMT</pubDate>
 </item>
 <item>
   <title>EpiAware</title>
   <link>https://samabbott.co.uk/</link>
   <description>Composable infectious disease modelling in Julia. Lots of small packages, mostly built and maintained with agents.</description>
   <guid>https://samabbott.co.uk/</guid>
-  <pubDate>Wed, 23 Dec 2026 12:51:01 GMT</pubDate>
+  <pubDate>Wed, 23 Dec 2026 13:55:54 GMT</pubDate>
 </item>
 <item>
   <title>JuliaBayes</title>
   <link>https://samabbott.co.uk/</link>
   <description>Bayesian modelling in Julia.</description>
   <guid>https://samabbott.co.uk/</guid>
-  <pubDate>Wed, 23 Dec 2026 12:51:01 GMT</pubDate>
+  <pubDate>Wed, 23 Dec 2026 13:55:54 GMT</pubDate>
 </item>
 <item>
   <title>Contractor</title>
   <link>https://samabbott.co.uk/</link>
   <description>Developed open-source tools for real-time analysis, including [Rt-without-renewal](https://github.com/CDCgov/Rt-without-renewal), which became [ComposableTuringIDModels.jl](https://composableturingidmodels.epiaware.org/dev/). Supported the centre&#39;s Rt estimation and forecasting work, including its [EpiNow2 pipeline](https://github.com/CDCgov/cfa-epinow2-pipeline), the [wastewater-informed COVID-19 model](https://github.com/CDCgov/ww-inference-model) and [cfa-gam-rt](https://github.com/CDCgov/cfa-gam-rt).</description>
   <guid>https://samabbott.co.uk/</guid>
-  <pubDate>Wed, 23 Dec 2026 12:51:01 GMT</pubDate>
+  <pubDate>Wed, 23 Dec 2026 13:55:54 GMT</pubDate>
 </item>
 <item>
   <title>Data scientist</title>
   <link>https://samabbott.co.uk/</link>
   <description></description>
   <guid>https://samabbott.co.uk/</guid>
-  <pubDate>Wed, 23 Dec 2026 12:51:01 GMT</pubDate>
+  <pubDate>Wed, 23 Dec 2026 13:55:54 GMT</pubDate>
 </item>
 <item>
   <title>PhD</title>
   <link>https://samabbott.co.uk/</link>
   <description>[Modelling BCG vaccination in the UK: what is the impact of changing policy?](https://samabbott.co.uk/thesis/)</description>
   <guid>https://samabbott.co.uk/</guid>
-  <pubDate>Wed, 23 Dec 2026 12:51:01 GMT</pubDate>
+  <pubDate>Wed, 23 Dec 2026 13:55:54 GMT</pubDate>
 </item>
 </channel>
 </rss>
