@@ -42,7 +42,7 @@ main pre.output {
   margin-inline: auto;
 }
 </style>
-<p>EpiNow2 gets used a lot in outbreak response, but it is hard to change. In this post I rebuild the model behind <a href="https://epiforecasts.io/EpiNow2/">EpiNow2</a> <span class="citation" data-cites="Abbott2020 EpiNow2">(Abbott, Hellewell, Thompson, et al. 2020; Abbott, Hellewell, et al. 2026)</span> in <a href="https://juliabayes.org/Wren.jl/">Wren.jl</a>, out of small submodels, with <a href="https://composablerecurrences.epiaware.org/dev/"><code>ComposableRecurrences.jl</code></a> doing the epidemiology. It comes out as the same model, and on my laptop it fits in about twice the time of the Stan <span class="citation" data-cites="Carpenter2017">(Carpenter et al. 2017)</span> original. Simulating from it, swapping in a new reproduction number model and fitting many locations with mixing between them each take a few lines. The GPU is less of a win, for now. It follows on from my <a href="https://samabbott.co.uk/posts/2026-12-08-composable-recurrences/">post on <code>ComposableRecurrences.jl</code></a>, which ended with how keen I was to try it with Wren.</p>
+<p>EpiNow2 gets used a lot in outbreak response, but it is hard to change. In this post I rebuild the model behind <a href="https://epiforecasts.io/EpiNow2/">EpiNow2</a> <span class="citation" data-cites="Abbott2020 EpiNow2">(Abbott, Hellewell, Thompson, et al. 2020; Abbott, Hellewell, et al. 2026)</span> in <a href="https://juliabayes.org/Wren.jl/">Wren.jl</a>, out of small submodels, with <a href="https://composablerecurrences.epiaware.org/dev/"><code>ComposableRecurrences.jl</code></a> doing the epidemiology. It comes out as the same model, and on my laptop it fits about as fast as the Stan <span class="citation" data-cites="Carpenter2017">(Carpenter et al. 2017)</span> original, once Julia has compiled it. Simulating from it, swapping in a new reproduction number model and fitting many locations with mixing between them each take a few lines. The GPU is less of a win, for now. It follows on from my <a href="https://samabbott.co.uk/posts/2026-12-08-composable-recurrences/">post on <code>ComposableRecurrences.jl</code></a>, which ended with how keen I was to try it with Wren.</p>
 <section id="a-potted-history-of-epinow2" class="level2">
 <h2 class="anchored" data-anchor-id="a-potted-history-of-epinow2">A potted history of EpiNow2</h2>
 <!-- check: start date. The IISA 2022 notes say I started at LSHTM on 6 January 2020 and moved to COVID on 12 January. Sam's prompt says 3 January. -->
@@ -1189,8 +1189,8 @@ background-color: null;
 font-style: inherit;">=</span> <span class="fu" style="color: #4758AB;
 background-color: null;
 font-style: inherit;">warmup</span>())</span></code></pre></div></div>
-<p><code>optimize_model</code> comes from WrenOpt, a cool new feature in a development branch of Wren (<a href="https://github.com/JuliaBayes/Wren.jl/pull/458">Wren.jl#458</a>). It reads the model as a graph and rewrites the parts it knows a cheaper way to compute, while keeping the same log density. Here it works out sums of the data once rather than on every gradient, and uses cheaper forms for the seed’s growth rate, the truncation and the day-of-the-week effect. That makes a gradient about a fifth faster.</p>
-<p><code>warmup()</code> sets up the same warmup windows and target acceptance as Stan’s defaults in EpiNow2 (see <a href="https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/fit.jl"><code>fit.jl</code></a>). The posteriors match EpiNow2’s.</p>
+<p><code>optimize_model</code> comes from WrenOpt, a cool new feature in a development branch of Wren (<a href="https://github.com/JuliaBayes/Wren.jl/pull/458">Wren.jl#458</a>). It reads the model as a graph and rewrites the parts it knows a cheaper way to compute, while keeping the same log density. Here it works out sums of the data once rather than on every gradient, and uses cheaper forms for the seed’s growth rate, the truncation and the day-of-the-week effect. For this model the log density gets about a quarter faster, but the gradient, which is what NUTS spends its time on, doesn’t change.</p>
+<p><code>warmup()</code> sets up the same warmup windows and target acceptance as Stan’s defaults in EpiNow2 (see <a href="https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/fit.jl"><code>fit.jl</code></a>). Each chain starts from the values EpiNow2 started from, so that neither gets an easier warmup. Wren’s <code>nuts</code> takes one source of starting values for all the chains, so giving each its own took about ten extra lines. The posteriors match EpiNow2’s.</p>
 <div class="epinow2-figure light-content">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -1208,6 +1208,23 @@ font-style: inherit;">warmup</span>())</span></code></pre></div></div>
 </div>
 </div>
 <p>The two fits overlap throughout, including the last couple of weeks, where the reproduction number is least certain. The reported cases are before truncation, as in EpiNow2’s own plots, so the last few observed points sit below them.</p>
+<p>The parameters agree too, along with how they move together.</p>
+<div class="epinow2-figure light-content">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://samabbott.co.uk/posts/2026-12-20-epinow2-wren/pairs-light.svg" class="img-fluid figure-img" style="width:100.0%"></p>
+<figcaption>Posterior draws of the main parameters, with EpiNow2 as filled contours and histograms and Wren as outlines (contours at one and two standard deviations).</figcaption>
+</figure>
+</div>
+</div>
+<div class="epinow2-figure dark-content">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://samabbott.co.uk/posts/2026-12-20-epinow2-wren/pairs-dark.svg" class="img-fluid figure-img" style="width:100.0%"></p>
+<figcaption>Posterior draws of the main parameters, with EpiNow2 as filled contours and histograms and Wren as outlines (contours at one and two standard deviations).</figcaption>
+</figure>
+</div>
+</div>
 <p>Posterior predictions are the same <code>simulate</code> call as for the prior, now with the chain.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12" style="background: #f1f3f5;"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb12-1">predicted <span class="op" style="color: #5E5E5E;
 background-color: null;
@@ -1236,12 +1253,12 @@ font-style: inherit;">@vn</span>(obs.cases)), chain)</span></code></pre></div></
 </div>
 <p>The observed cases sit inside the predictions throughout, including the last few days, where both fall away because of right truncation.</p>
 <p>In Stan that takes separate code. EpiNow2 has its own <a href="https://epiforecasts.io/EpiNow2/reference/simulate_infections.html"><code>simulate_infections()</code></a> with its own Stan model, and generated quantities for the predictions, all of which need to be kept in step with the model. Other Julia probabilistic programming languages, such as Turing, work the same way as Wren.</p>
-<p>On the CPU, Wren is slower than EpiNow2, with about a third of the effective samples per second (see the table in the next section).</p>
+<p>On the CPU, Wren is about as fast as EpiNow2, and a little ahead on effective samples per second (see the table in the next section). The first fit in a session also has to compile the gradient, which takes about a minute.</p>
 <details>
 <summary>
 Boring details
 </summary>
-<p>Wren from <a href="https://github.com/JuliaBayes/Wren.jl/pull/458">Wren.jl#458</a> at <code>ed1d95f</code>, with Enzyme 0.13.220, DynamicHMC 3.6.2, <code>ApproximateGPs.jl</code> 0.4.6 and <code>ComposableRecurrences.jl</code> from its <code>dev</code> branch at <a href="https://github.com/EpiAware/ComposableRecurrences.jl/commit/27f1a7789f3e2be8ee176082094fa92686161b59"><code>27f1a77</code></a>, with Julia 1.13.5 on the same MacBook Pro. The timings exclude compilation, which took about three minutes for Enzyme (including a short warm-up run). The chains ran on four Julia threads with one BLAS thread.</p>
+<p>Wren from <a href="https://github.com/JuliaBayes/Wren.jl/pull/458">Wren.jl#458</a> at <code>9531f23</code>, with Enzyme 0.13.220, DynamicHMC 3.6.2, <code>ApproximateGPs.jl</code> 0.4.6 and <code>ComposableRecurrences.jl</code> from its <code>dev</code> branch at <a href="https://github.com/EpiAware/ComposableRecurrences.jl/commit/c84d9c8d8fa402abe8c2f2dfd9d5a900a9ad0806"><code>c84d9c8</code></a>, with Julia 1.13.5 on the same MacBook Pro. The timings exclude compilation, which took about a minute for Enzyme’s gradient. The chains ran on four Julia threads with one BLAS thread.</p>
 </details>
 </section>
 <section id="fitting-on-gpu" class="level2">
@@ -1288,14 +1305,14 @@ background-color: null;
 font-style: inherit;">warmup</span>())</span></code></pre></div></div>
 <p>Reactant can’t use Apple GPUs yet, so these runs are on my RTX 2070 (the very old and rubbish card from the <a href="https://samabbott.co.uk/posts/2026-12-08-composable-recurrences/">last post</a>).</p>
 <p>My first attempt was thousands of times slower than the CPU, because of how one of the delays compiled (<a href="https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/hlo-loops.jl"><code>hlo-loops.jl</code></a>). With that fixed, the GPU is still a lot slower than the CPU for one location, and Reactant on the CPU sits in between.</p>
-<!-- todo: the Reactant rows are still from the weekly random walk. Rerun with the Gaussian process (gp-rework agent). -->
 <table class="caption-top table">
-<caption>Runtimes for one location, from <a href="https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/tables.jl"><code>tables.jl</code></a>. Fit time is four chains of 500 warmup and 500 sampling iterations, excluding compilation. Effective samples are for the least well sampled reproduction number.</caption>
+<caption>Runtimes for one location, from <a href="https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/tables.jl"><code>tables.jl</code></a>. Each cell is the median and range over repeat fits. Fit time is four chains of 500 warmup and 500 sampling iterations, and leaves out compiling the model. For Wren that is about a minute in each new session, and EpiNow2 is compiled once, when it is installed. Preparation is setting up the gradient once it is compiled. Effective samples are for the least well sampled reproduction number.</caption>
 <thead>
 <tr class="header">
 <th style="text-align: left;">Fit</th>
 <th style="text-align: left;">Device</th>
 <th style="text-align: right;">Fit time</th>
+<th style="text-align: right;">Preparation</th>
 <th style="text-align: right;">ESS per second</th>
 </tr>
 </thead>
@@ -1303,26 +1320,30 @@ font-style: inherit;">warmup</span>())</span></code></pre></div></div>
 <tr class="odd">
 <td style="text-align: left;">EpiNow2</td>
 <td style="text-align: left;">CPU</td>
-<td style="text-align: right;">42 s</td>
-<td style="text-align: right;">43.2</td>
+<td style="text-align: right;">39 (38–42) s</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">31.6 (21.3–35.4)</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Wren</td>
 <td style="text-align: left;">CPU</td>
-<td style="text-align: right;">77 s</td>
-<td style="text-align: right;">15.1</td>
+<td style="text-align: right;">34 (27–37) s</td>
+<td style="text-align: right;">0.15 s</td>
+<td style="text-align: right;">41.7 (33.3–49.9)</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Wren, Reactant</td>
 <td style="text-align: left;">CPU</td>
-<td style="text-align: right;">22 min</td>
-<td style="text-align: right;">0.84</td>
+<td style="text-align: right;">13 (11–14) min</td>
+<td style="text-align: right;">5 s</td>
+<td style="text-align: right;">1.4 (1.3–2.3)</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Wren, Reactant</td>
 <td style="text-align: left;">GPU</td>
-<td style="text-align: right;">4.3 h</td>
-<td style="text-align: right;">0.072</td>
+<td style="text-align: right;">not yet run</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
 </tr>
 </tbody>
 </table>
@@ -1470,12 +1491,13 @@ font-style: inherit;">1</span>))</span></code></pre></div></div>
 </div>
 </div>
 <table class="caption-top table">
-<caption>Fitting each reproduction number model in EpiNow2 and in Wren (Enzyme with WrenOpt, CPU), from <a href="https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/tables.jl"><code>tables.jl</code></a>. The daily random walk ran for 1,000 warmup and 2,000 sampling iterations per chain, the others for 500 of each.</caption>
+<caption>Fitting each reproduction number model in EpiNow2 and in Wren (Enzyme with WrenOpt, CPU), from <a href="https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/tables.jl"><code>tables.jl</code></a>. Medians and ranges over repeat fits. The daily random walk ran for 1,000 warmup and 2,000 sampling iterations per chain, the others for 500 of each.</caption>
 <thead>
 <tr class="header">
 <th style="text-align: left;">Rt model</th>
 <th style="text-align: left;">Fit</th>
 <th style="text-align: right;">Fit time</th>
+<th style="text-align: right;">Preparation</th>
 <th style="text-align: right;">ESS per second</th>
 </tr>
 </thead>
@@ -1483,42 +1505,48 @@ font-style: inherit;">1</span>))</span></code></pre></div></div>
 <tr class="odd">
 <td style="text-align: left;">Gaussian process</td>
 <td style="text-align: left;">EpiNow2</td>
-<td style="text-align: right;">42 s</td>
-<td style="text-align: right;">43.2</td>
+<td style="text-align: right;">39 (38–42) s</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">31.6 (21.3–35.4)</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Gaussian process</td>
 <td style="text-align: left;">Wren</td>
-<td style="text-align: right;">77 s</td>
-<td style="text-align: right;">15.1</td>
+<td style="text-align: right;">34 (27–37) s</td>
+<td style="text-align: right;">0.15 s</td>
+<td style="text-align: right;">41.7 (33.3–49.9)</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Daily random walk</td>
 <td style="text-align: left;">EpiNow2</td>
-<td style="text-align: right;">110 s</td>
-<td style="text-align: right;">11.3</td>
+<td style="text-align: right;">100 (87–193) s</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">9.9 (4.8–10.8)</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Daily random walk</td>
 <td style="text-align: left;">Wren</td>
-<td style="text-align: right;">4 min</td>
-<td style="text-align: right;">4.4</td>
+<td style="text-align: right;">81 (80–84) s</td>
+<td style="text-align: right;">0.15 s</td>
+<td style="text-align: right;">11.7 (10.8–11.7)</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Weekly random walk</td>
 <td style="text-align: left;">EpiNow2</td>
-<td style="text-align: right;">37 s</td>
-<td style="text-align: right;">27.8</td>
+<td style="text-align: right;">18 (17–20) s</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">59.8 (55.4–70.0)</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Weekly random walk</td>
 <td style="text-align: left;">Wren</td>
-<td style="text-align: right;">35 s</td>
-<td style="text-align: right;">33.6</td>
+<td style="text-align: right;">24 (24–25) s</td>
+<td style="text-align: right;">0.15 (0.15–0.16) s</td>
+<td style="text-align: right;">49.9 (46.4–50.6)</td>
 </tr>
 </tbody>
 </table>
-<p>The daily random walk doesn’t sample well in either tool, so we ran it for longer. That is why it isn’t EpiNow2’s default. The weekly random walk is the one place where Wren is as fast as EpiNow2.</p>
+<p>The daily random walk doesn’t sample well in either tool, so we ran it for longer. That is why it isn’t EpiNow2’s default. Wren is a little faster for the Gaussian process and the daily random walk, and EpiNow2 is a little faster for the weekly one.</p>
 <p>An autoregressive process on the changes is then a different block, <code>AR(1)</code>, followed by a <code>Differencing(1)</code>. It is very early days for the package.</p>
 </section>
 <section id="many-locations-with-mixing" class="level2">
@@ -1538,21 +1566,31 @@ font-style: inherit;">mixing</span>(prior, contacts, identity)</span>
 <span id="cb16-2">    m <span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">~</span> prior</span>
-<span id="cb16-3">    <span class="cf" style="color: #003B4F;
+<span id="cb16-3">    <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Floored, as `growth` fails if a proposal leaves the locations unlinked.</span></span>
+<span id="cb16-4">    share <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">max</span>(m, <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">eps</span>())</span>
+<span id="cb16-5">    <span class="cf" style="color: #003B4F;
 background-color: null;
 font-weight: bold;
 font-style: inherit;">return</span> (<span class="fl" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">1</span> <span class="op" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;">-</span> m) <span class="op" style="color: #5E5E5E;
+font-style: inherit;">-</span> share) <span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">.*</span> identity <span class="op" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;">.+</span> m <span class="op" style="color: #5E5E5E;
+font-style: inherit;">.+</span> share <span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">.*</span> contacts</span>
-<span id="cb16-4"><span class="kw" style="color: #003B4F;
+<span id="cb16-6"><span class="kw" style="color: #003B4F;
 background-color: null;
 font-weight: bold;
 font-style: inherit;">end</span></span></code></pre></div></div>
@@ -1639,7 +1677,7 @@ font-style: inherit;">warmup</span>())</span></code></pre></div></div>
 </figure>
 </div>
 </div>
-<p>The mixing share comes back as 0.17 (90% interval 0.11 to 0.25), and the 90% intervals for the reproduction number cover the truth on 95% of location-days. The fraction observed is only really identified in location 1, where the epidemic infects nearly everyone and depletion pins it down. Elsewhere it sits near its prior.</p>
+<p>The mixing share comes back as 0.17 (90% interval 0.11 to 0.24), and the 90% intervals for the reproduction number cover the truth on 92% of location-days. The fraction observed and the population mostly sit at their priors. The exception is location 1, where depletion is strong enough to say something about both.</p>
 <table class="caption-top table">
 <caption>Fitting ten locations with the same sampler settings as for one.</caption>
 <thead>
@@ -1647,6 +1685,7 @@ font-style: inherit;">warmup</span>())</span></code></pre></div></div>
 <th style="text-align: right;">Locations</th>
 <th style="text-align: left;">Device</th>
 <th style="text-align: right;">Fit time</th>
+<th style="text-align: right;">Preparation</th>
 <th style="text-align: right;">ESS per second</th>
 </tr>
 </thead>
@@ -1654,8 +1693,9 @@ font-style: inherit;">warmup</span>())</span></code></pre></div></div>
 <tr class="odd">
 <td style="text-align: right;">10</td>
 <td style="text-align: left;">CPU</td>
-<td style="text-align: right;">8 min</td>
-<td style="text-align: right;">0.76</td>
+<td style="text-align: right;">6 min</td>
+<td style="text-align: right;">0.16 s</td>
+<td style="text-align: right;">0.19</td>
 </tr>
 </tbody>
 </table>
@@ -1688,7 +1728,7 @@ Things that got in the way
 <ul>
 <li>Wren’s <code>AutoReactant</code> doesn’t pass Reactant’s <code>raise</code> options, which an Enzyme gradient through <code>ComposableRecurrences.jl</code>’s kernels needs, so <a href="https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/reactant-raise.jl"><code>reactant-raise.jl</code></a> patches them in. This is a monkeypatch, and Wren needs a hook for compile options.</li>
 <li>Reactant fails on a broadcast into a one-row view of a traced matrix, which <code>growth</code> uses with a coupling, so the coupled seed doesn’t compile for a single location (where it is the same as the independent one anyway, <a href="https://github.com/EpiAware/ComposableRecurrences.jl/issues/1181">CR#1181</a>).</li>
-<li>A throw inside the log density stops NUTS, and Distributions’ <code>Gamma</code> can throw for the wild proposals DynamicHMC’s initial step size search makes. We turn its checks off, so it gives <code>NaN</code> instead, which the sampler just rejects.</li>
+<li>An error inside the log density stops NUTS, and DynamicHMC’s search for a first step size makes some wild proposals. One took the mixing share to exactly zero, where <code>growth</code> gives an error, and that ended two of our fits. Flooring the share fixes it.</li>
 </ul>
 </details>
 </section>
@@ -1696,7 +1736,7 @@ Things that got in the way
 <section id="what-this-could-be" class="level2">
 <h2 class="anchored" data-anchor-id="what-this-could-be">What this could be</h2>
 <!-- check: closing section drafted from Sam's prompt. -->
-<p>For me, the point of this post is how much easier the modelling workflow gets when a probabilistic programming language meets a composable domain-specific layer. We built EpiNow2 out of submodels that each read like a line of the maths. We simulated from each piece, and from the whole model, before fitting anything. The same model gave us prior and posterior predictions without any extra code. We extended it to many locations by swapping in one submodel. And it fits in about twice the time of a heavily optimised Stan model.</p>
+<p>For me, the point of this post is how much easier the modelling workflow gets when a probabilistic programming language meets a composable domain-specific layer. We built EpiNow2 out of submodels that each read like a line of the maths. We simulated from each piece, and from the whole model, before fitting anything. The same model gave us prior and posterior predictions without any extra code. We extended it to many locations by swapping in one submodel. And it fits about as fast as a heavily optimised Stan model.</p>
 <p>That combination makes models easier to read and cheaper in tokens for LLMs to write. It also gives us a way to encode expert domain knowledge, and to check it.</p>
 <p>Wren also gives us access to a growing, though for now limited, set of inference methods beyond NUTS. That could include online learning methods on the GPU, which would let us update a model one day of data at a time rather than refitting it from scratch. That is a post for another day. Julia’s new trimming support helps with deployment too, as it lets us compile Julia code into a self-contained C++ library and wrap it in an R or Python package. <!-- check: trimming gives a native library with a C interface. "C++" follows Sam's Bluesky post. --> I think we might be heading for a world where we can make <a href="https://bsky.app/profile/seabbs.bsky.social/post/3n4xkawxsmk2l">custom packages on demand</a>, built from a maintained core, tuned to someone’s precise setting.</p>
 <section id="what-is-still-hard" class="level3">
