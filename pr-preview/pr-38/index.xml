@@ -42,7 +42,7 @@ main pre.output {
   margin-inline: auto;
 }
 </style>
-<p>EpiNow2 gets used a lot in outbreak response, but it is hard to change. In this post I rebuild the model behind <a href="https://epiforecasts.io/EpiNow2/">EpiNow2</a> <span class="citation" data-cites="Abbott2020 EpiNow2">(Abbott, Hellewell, Thompson, et al. 2020; Abbott, Hellewell, et al. 2026)</span> in <a href="https://juliabayes.org/Wren.jl/">Wren.jl</a>, out of small submodels, with <a href="https://composablerecurrences.epiaware.org/dev/"><code>ComposableRecurrences.jl</code></a> doing the epidemiology. It comes out as the same model, and on my laptop it fits about as fast as the Stan <span class="citation" data-cites="Carpenter2017">(Carpenter et al. 2017)</span> original, once Julia has compiled it. Simulating from it, swapping in a new reproduction number model and fitting many locations with mixing between them each take a few lines. The GPU is less of a win, for now. It follows on from my <a href="https://samabbott.co.uk/posts/2026-12-08-composable-recurrences/">post on <code>ComposableRecurrences.jl</code></a>, which ended with how keen I was to try it with Wren.</p>
+<p>EpiNow2 gets used a lot in outbreak response, but it is hard to change. In this post I rebuild the model behind <a href="https://epiforecasts.io/EpiNow2/">EpiNow2</a> <span class="citation" data-cites="Abbott2020 EpiNow2">(Abbott, Hellewell, Thompson, et al. 2020; Abbott, Hellewell, et al. 2026)</span> in <a href="https://juliabayes.org/Wren.jl/">Wren.jl</a>, out of small submodels, with <a href="https://composablerecurrences.epiaware.org/dev/"><code>ComposableRecurrences.jl</code></a> doing the epidemiology. It comes out as the same model, and on my laptop it fits about as fast as the Stan <span class="citation" data-cites="Carpenter2017">(Carpenter et al. 2017)</span> original, once Julia has compiled it. Simulating from it, swapping in a new reproduction number model and fitting many locations with mixing between them each take a few lines. The GPU only starts to pay off at around a thousand locations, for now. It follows on from my <a href="https://samabbott.co.uk/posts/2026-12-08-composable-recurrences/">post on <code>ComposableRecurrences.jl</code></a>, which ended with how keen I was to try it with Wren.</p>
 <section id="a-potted-history-of-epinow2" class="level2">
 <h2 class="anchored" data-anchor-id="a-potted-history-of-epinow2">A potted history of EpiNow2</h2>
 <!-- check: start date. The IISA 2022 notes say I started at LSHTM on 6 January 2020 and moved to COVID on 12 January. Sam's prompt says 3 January. -->
@@ -1787,7 +1787,7 @@ font-style: inherit;">warmup</span>())</span></code></pre></div></div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="https://samabbott.co.uk/posts/2026-12-20-epinow2-wren/multi-scaling-light.svg" class="img-fluid figure-img" style="width:100.0%"></p>
-<figcaption>Time for one log density and gradient evaluation against the number of locations, for Enzyme and Reactant on the CPU, with the seed grown at the coupled rate (solid) or at each location’s own rate (dashed), and linear scaling for reference (dotted).</figcaption>
+<figcaption>Time for one log density and gradient evaluation against the number of locations, for Enzyme on the CPU and Reactant on the CPU and GPU, with the seed grown at the coupled rate (solid) or at each location’s own rate (dashed), and linear scaling for reference (dotted).</figcaption>
 </figure>
 </div>
 </div>
@@ -1795,11 +1795,11 @@ font-style: inherit;">warmup</span>())</span></code></pre></div></div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="https://samabbott.co.uk/posts/2026-12-20-epinow2-wren/multi-scaling-dark.svg" class="img-fluid figure-img" style="width:100.0%"></p>
-<figcaption>Time for one log density and gradient evaluation against the number of locations, for Enzyme and Reactant on the CPU, with the seed grown at the coupled rate (solid) or at each location’s own rate (dashed), and linear scaling for reference (dotted).</figcaption>
+<figcaption>Time for one log density and gradient evaluation against the number of locations, for Enzyme on the CPU and Reactant on the CPU and GPU, with the seed grown at the coupled rate (solid) or at each location’s own rate (dashed), and linear scaling for reference (dotted).</figcaption>
 </figure>
 </div>
 </div>
-<p>Most of the cost at scale is growing the seed at the rate the mixed renewal implies, which gets expensive quickly (<a href="https://github.com/EpiAware/ComposableRecurrences.jl/issues/1177">CR#1177</a>). At a thousand locations it takes nearly three seconds a gradient with Enzyme, and Reactant can’t compile it at all (<a href="https://github.com/EpiAware/ComposableRecurrences.jl/issues/1178">CR#1178</a>). Growing each location’s seed at its own rate instead takes 56 milliseconds. There, on the CPU, Enzyme is faster up to a few hundred locations and Reactant is faster after that. The cost still grows faster than the number of locations, probably because every location mixes with every other. These timings use a newer <code>ComposableRecurrences.jl</code> than the fits (<a href="https://github.com/EpiAware/ComposableRecurrences.jl/commit/61c6f025"><code>61c6f02</code></a>), which gives the same results. <!-- todo: GPU scaling and the GPU fit of ten locations, once the archie runs finish. --></p>
+<p>Most of the cost at scale is growing the seed at the rate the mixed renewal implies, which gets expensive quickly (<a href="https://github.com/EpiAware/ComposableRecurrences.jl/issues/1177">CR#1177</a>). At a thousand locations it takes nearly three seconds a gradient with Enzyme, and Reactant can’t compile it at all (<a href="https://github.com/EpiAware/ComposableRecurrences.jl/issues/1178">CR#1178</a>). Growing each location’s seed at its own rate instead takes 56 milliseconds. There, on the CPU, Enzyme is faster up to a few hundred locations and Reactant is faster after that. The GPU is over a hundred times slower than Enzyme for one location. It catches up by a thousand, and at three thousand it is nearly three times faster than Enzyme and about one and a half times faster than Reactant on the CPU. That is for one gradient on my old card, not a whole fit. The cost still grows faster than the number of locations, probably because every location mixes with every other. These timings use a newer <code>ComposableRecurrences.jl</code> than the fits (<a href="https://github.com/EpiAware/ComposableRecurrences.jl/commit/61c6f025"><code>61c6f02</code></a>), which gives the same results.</p>
 <details>
 <summary>
 Things that got in the way
@@ -3819,63 +3819,63 @@ Vöhringer, Harald S, Theo Sanderson, Matthew Sinnott, et al. 2021. <span>“Gen
   <link>https://samabbott.co.uk/</link>
   <description>The London School of Hygiene and Tropical Medicine, in the Centre for Mathematical Modelling of Infectious Diseases.</description>
   <guid>https://samabbott.co.uk/</guid>
-  <pubDate>Wed, 23 Dec 2026 13:55:54 GMT</pubDate>
+  <pubDate>Wed, 23 Dec 2026 19:58:49 GMT</pubDate>
 </item>
 <item>
   <title>epiforecasts</title>
   <link>https://samabbott.co.uk/</link>
   <description>Sebastian Funk&#39;s research group at LSHTM. Real-time analyses, forecasts, and tools like EpiNow2 and scoringutils.</description>
   <guid>https://samabbott.co.uk/</guid>
-  <pubDate>Wed, 23 Dec 2026 13:55:54 GMT</pubDate>
+  <pubDate>Wed, 23 Dec 2026 19:58:49 GMT</pubDate>
 </item>
 <item>
   <title>ecorecipes</title>
   <link>https://samabbott.co.uk/</link>
   <description>Simon Frost&#39;s project building Julia packages for ecological modelling and decision analysis.</description>
   <guid>https://samabbott.co.uk/</guid>
-  <pubDate>Wed, 23 Dec 2026 13:55:54 GMT</pubDate>
+  <pubDate>Wed, 23 Dec 2026 19:58:49 GMT</pubDate>
 </item>
 <item>
   <title>epinowcast</title>
   <link>https://samabbott.co.uk/</link>
   <description>A community building tools for real-time analysis of infectious disease data. Monthly seminars and a forum.</description>
   <guid>https://samabbott.co.uk/</guid>
-  <pubDate>Wed, 23 Dec 2026 13:55:54 GMT</pubDate>
+  <pubDate>Wed, 23 Dec 2026 19:58:49 GMT</pubDate>
 </item>
 <item>
   <title>EpiAware</title>
   <link>https://samabbott.co.uk/</link>
   <description>Composable infectious disease modelling in Julia. Lots of small packages, mostly built and maintained with agents.</description>
   <guid>https://samabbott.co.uk/</guid>
-  <pubDate>Wed, 23 Dec 2026 13:55:54 GMT</pubDate>
+  <pubDate>Wed, 23 Dec 2026 19:58:49 GMT</pubDate>
 </item>
 <item>
   <title>JuliaBayes</title>
   <link>https://samabbott.co.uk/</link>
   <description>Bayesian modelling in Julia.</description>
   <guid>https://samabbott.co.uk/</guid>
-  <pubDate>Wed, 23 Dec 2026 13:55:54 GMT</pubDate>
+  <pubDate>Wed, 23 Dec 2026 19:58:49 GMT</pubDate>
 </item>
 <item>
   <title>Contractor</title>
   <link>https://samabbott.co.uk/</link>
   <description>Developed open-source tools for real-time analysis, including [Rt-without-renewal](https://github.com/CDCgov/Rt-without-renewal), which became [ComposableTuringIDModels.jl](https://composableturingidmodels.epiaware.org/dev/). Supported the centre&#39;s Rt estimation and forecasting work, including its [EpiNow2 pipeline](https://github.com/CDCgov/cfa-epinow2-pipeline), the [wastewater-informed COVID-19 model](https://github.com/CDCgov/ww-inference-model) and [cfa-gam-rt](https://github.com/CDCgov/cfa-gam-rt).</description>
   <guid>https://samabbott.co.uk/</guid>
-  <pubDate>Wed, 23 Dec 2026 13:55:54 GMT</pubDate>
+  <pubDate>Wed, 23 Dec 2026 19:58:49 GMT</pubDate>
 </item>
 <item>
   <title>Data scientist</title>
   <link>https://samabbott.co.uk/</link>
   <description></description>
   <guid>https://samabbott.co.uk/</guid>
-  <pubDate>Wed, 23 Dec 2026 13:55:54 GMT</pubDate>
+  <pubDate>Wed, 23 Dec 2026 19:58:49 GMT</pubDate>
 </item>
 <item>
   <title>PhD</title>
   <link>https://samabbott.co.uk/</link>
   <description>[Modelling BCG vaccination in the UK: what is the impact of changing policy?](https://samabbott.co.uk/thesis/)</description>
   <guid>https://samabbott.co.uk/</guid>
-  <pubDate>Wed, 23 Dec 2026 13:55:54 GMT</pubDate>
+  <pubDate>Wed, 23 Dec 2026 19:58:49 GMT</pubDate>
 </item>
 </channel>
 </rss>
