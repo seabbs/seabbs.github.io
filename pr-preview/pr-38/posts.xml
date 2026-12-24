@@ -454,7 +454,7 @@ Boring details: matching EpiNow2’s priors
 </div>
 </div>
 <p>The generation interval and truncation delay are uncertain. The incubation and reporting delays barely move, as their priors are tight.</p>
-<p>The delays use Wren’s own <code>Gamma</code> and <code>LogNormal</code>, the same types as the priors. <code>CensoredDistributions.jl</code> doesn’t support those yet, so we add the methods it needs in <a href="https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/wren-delays.jl"><code>wren-delays.jl</code></a>. That lets the same delays run on the CPU and the GPU.</p>
+<p>The delays use Wren’s own <code>Gamma</code> and <code>LogNormal</code>, the same types as the priors. <code>CensoredDistributions.jl</code> doesn’t support those yet. So on the CPU we turn them into Distributions.jl’s versions, and under Reactant we write out the censored masses ourselves, both in <a href="https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/wren-delays.jl"><code>wren-delays.jl</code></a>.</p>
 <details>
 <summary>
 Speed: submodels return what the parent needs
@@ -523,9 +523,16 @@ background-color: null;
 font-style: inherit;">:</span><span class="fl" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">1</span>]), path)</span>
-<span id="cb5-2"><span class="fu" style="color: #4758AB;
+<span id="cb5-2"></span>
+<span id="cb5-3"><span class="pp" style="color: #AD0000;
 background-color: null;
-font-style: inherit;">centred</span>(path) <span class="op" style="color: #5E5E5E;
+font-style: inherit;">@wren</span> <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">function</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">around_mean</span>(path, log_R1)</span>
+<span id="cb5-4">    centred <span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">=</span> path <span class="op" style="color: #5E5E5E;
 background-color: null;
@@ -536,24 +543,31 @@ background-color: null;
 font-style: inherit;">=</span> <span class="fl" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">2</span>)</span>
-<span id="cb5-3"><span class="fu" style="color: #4758AB;
+<span id="cb5-5">    log_R_mean <span class="op" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;">mean_prior</span>(log_R1, path) <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span></span>
-<span id="cb5-4">    <span class="fu" style="color: #4758AB;
+font-style: inherit;">~</span> <span class="fu" style="color: #4758AB;
 background-color: null;
 font-style: inherit;">MvNormalScale</span>(log_R1.μ <span class="op" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;">.-</span> path[<span class="op" style="color: #5E5E5E;
+font-style: inherit;">.-</span> centred[<span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">:</span>, <span class="fl" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">1</span>], log_R1.σ <span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">*</span> I)</span>
-<span id="cb5-5"></span>
-<span id="cb5-6"><span class="pp" style="color: #AD0000;
+<span id="cb5-6">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> log_R_mean <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.+</span> centred</span>
+<span id="cb5-7"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">end</span></span>
+<span id="cb5-8"></span>
+<span id="cb5-9"><span class="pp" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">@wren</span> <span class="kw" style="color: #003B4F;
 background-color: null;
@@ -561,13 +575,13 @@ font-weight: bold;
 font-style: inherit;">function</span> <span class="fu" style="color: #4758AB;
 background-color: null;
 font-style: inherit;">gp_log_R</span>(prior, summed_gp, m, strata)</span>
-<span id="cb5-7">    α <span class="op" style="color: #5E5E5E;
+<span id="cb5-10">    α <span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">~</span> prior.α</span>
-<span id="cb5-8">    ρ <span class="op" style="color: #5E5E5E;
+<span id="cb5-11">    ρ <span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">~</span> prior.ρ</span>
-<span id="cb5-9">    <span class="pp" style="color: #AD0000;
+<span id="cb5-12">    <span class="pp" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">@iid</span> η <span class="op" style="color: #5E5E5E;
 background-color: null;
@@ -580,7 +594,7 @@ background-color: null;
 font-style: inherit;">1.0</span>) size <span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">=</span> (strata, m)</span>
-<span id="cb5-10">    walk <span class="op" style="color: #5E5E5E;
+<span id="cb5-13">    walk <span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">=</span> CTS.<span class="fu" style="color: #4758AB;
 background-color: null;
@@ -593,25 +607,17 @@ background-color: null;
 font-style: inherit;">=</span> η), <span class="cn" style="color: #8f5902;
 background-color: null;
 font-style: inherit;">nothing</span>)</span>
-<span id="cb5-11">    path <span class="op" style="color: #5E5E5E;
+<span id="cb5-14">    <span class="cf" style="color: #003B4F;
 background-color: null;
-font-style: inherit;">=</span> <span class="fu" style="color: #4758AB;
-background-color: null;
-font-style: inherit;">centred</span>(<span class="fu" style="color: #4758AB;
-background-color: null;
-font-style: inherit;">from_zero</span>(walk))</span>
-<span id="cb5-12">    log_R_mean <span class="op" style="color: #5E5E5E;
+font-weight: bold;
+font-style: inherit;">return</span> (level <span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">~</span> <span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;">mean_prior</span>(prior.log_R1, path)</span>
-<span id="cb5-13">    <span class="cf" style="color: #003B4F;
+font-style: inherit;">around_mean</span>(<span class="fu" style="color: #4758AB;
 background-color: null;
-font-weight: bold;
-font-style: inherit;">return</span> log_R_mean <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">.+</span> path</span>
-<span id="cb5-14"><span class="kw" style="color: #003B4F;
+font-style: inherit;">from_zero</span>(walk), prior.log_R1))</span>
+<span id="cb5-15"><span class="kw" style="color: #003B4F;
 background-color: null;
 font-weight: bold;
 font-style: inherit;">end</span></span></code></pre></div></div>
@@ -866,7 +872,7 @@ font-style: inherit;">end</span></span></code></pre></div></div>
 <summary>
 Speed: operators that carry their own gradients
 </summary>
-<p>The renewal, the delays and the random walk are <code>ComposableRecurrences.jl</code> operators, which come with their own gradient rules (see the <a href="https://composablerecurrences.epiaware.org/dev/benchmarks/performance">performance page</a>). A new depletion form is just a <code>step</code> method, and the package can differentiate it with dual numbers. We also wrote its gradient by hand, as the built-in forms have, and the package checks it against the dual numbers.</p>
+<p>The renewal, the delays and the random walk are <code>ComposableRecurrences.jl</code> operators, which come with their own gradient rules (see the <a href="https://composablerecurrences.epiaware.org/dev/benchmarks/performance">performance page</a>). A new depletion form is just a <code>step</code> method, and the package can differentiate it with dual numbers.</p>
 </details>
 <p>The day-of-the-week effect, the truncation and the observation model finish it off. The truncation is the share of each day’s reports that have arrived by the last day. That is the truncation delay’s cumulative distribution, read off at the number of days left.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9" style="background: #f1f3f5;"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb9-1"><span class="pp" style="color: #AD0000;
@@ -1317,12 +1323,12 @@ font-style: inherit;">warmup</span>())</span></code></pre></div></div>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Wren</td>
-<td style="text-align: right;">37 (32–39) s</td>
-<td style="text-align: right;">34.5 (27.1–45.9)</td>
+<td style="text-align: right;">44 (34–55) s</td>
+<td style="text-align: right;">26.8 (1.5–41.4)</td>
 </tr>
 </tbody>
 </table>
-<p>Wren is about as fast as EpiNow2, on both fit time and effective samples per second. The first fit in a session also has to compile the gradient, which takes about a minute. EpiNow2 is compiled once, when it is installed.</p>
+<p>Wren is about as fast as EpiNow2, on both fit time and effective samples per second. One of Wren’s four fits had a chain that got stuck, which is why its lowest effective samples per second is 1.5. I ran another 12 fits and didn’t see it again. The first fit in a session also has to compile the gradient, which takes just under two minutes. EpiNow2 is compiled once, when it is installed.</p>
 <p>The posteriors match EpiNow2’s.</p>
 <div class="epinow2-figure light-content">
 <div class="quarto-figure quarto-figure-center">
@@ -1390,7 +1396,7 @@ font-style: inherit;">@vn</span>(obs.cases)), chain)</span></code></pre></div></
 <summary>
 Boring details
 </summary>
-<p>Wren from <a href="https://github.com/JuliaBayes/Wren.jl/pull/458">Wren.jl#458</a> at <code>9531f23</code>, with Enzyme 0.13.220, DynamicHMC 3.6.2, <code>ComposableRecurrences.jl</code> from its <code>dev</code> branch at <a href="https://github.com/EpiAware/ComposableRecurrences.jl/commit/779cbf85693579098cd2adf380110f88ec2a155d"><code>779cbf8</code></a> and <code>ComposableTimeSeries.jl</code> at <a href="https://github.com/EpiAware/ComposableTimeSeries.jl/commit/477c130c9b949aca11258514a84e000fe77b0235"><code>477c130</code></a>, with Julia 1.13.5 on the same MacBook Pro. The chains ran on four Julia threads with one BLAS thread. Over the four repeat fits, 8 of EpiNow2’s 8,000 draws were divergent and 18 of Wren’s. <code>warmup()</code> sets up the same warmup windows and target acceptance as Stan’s defaults in EpiNow2 (see <a href="https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/fit.jl"><code>fit.jl</code></a>). Each chain starts from the values EpiNow2 started from, so that neither gets an easier warmup. Wren’s <code>nuts</code> takes one source of starting values for all the chains, so giving each its own took about ten extra lines.</p>
+<p>Wren from <a href="https://github.com/JuliaBayes/Wren.jl/pull/458">Wren.jl#458</a> at <code>9531f23</code>, with Enzyme 0.13.220, DynamicHMC 3.6.2, <code>ComposableRecurrences.jl</code> from its <code>dev</code> branch at <a href="https://github.com/EpiAware/ComposableRecurrences.jl/commit/bac2d679485b5d78f6cfc16b79e982e83f1e743a"><code>bac2d67</code></a> and <code>ComposableTimeSeries.jl</code> at <a href="https://github.com/EpiAware/ComposableTimeSeries.jl/commit/79c843f6cae40b7cb5010f2099859e70eed3ae86"><code>79c843f</code></a>, with Julia 1.13.5 on the same MacBook Pro. The chains ran on four Julia threads with one BLAS thread. Over the four repeat fits, 8 of EpiNow2’s 8,000 draws were divergent and 153 of Wren’s, 136 of them in the chain that got stuck. <code>warmup()</code> sets up the same warmup windows and target acceptance as Stan’s defaults in EpiNow2 (see <a href="https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/sampling.jl"><code>sampling.jl</code></a>). Each chain starts from the values EpiNow2 started from, so that neither gets an easier warmup. Wren’s <code>nuts</code> takes one source of starting values for all the chains, so giving each its own took about ten extra lines.</p>
 </details>
 </section>
 <section id="fitting-on-gpu" class="level2">
@@ -1464,32 +1470,14 @@ font-style: inherit;">warmup</span>())</span></code></pre></div></div>
 <summary>
 Boring details
 </summary>
-<p>NVIDIA GeForce RTX 2070 (8 GB) with an AMD Ryzen Threadripper 1950X, Julia 1.13.5 and Reactant 0.2.318. Nothing else was using the card. The GPU chains ran one after another on one Julia thread, while the CPU fits ran all four at once. The Reactant fits, on the CPU and the GPU, used an earlier version of the reproduction number code, which gives the same results.</p>
+<p>NVIDIA GeForce RTX 2070 (8 GB) with an AMD Ryzen Threadripper 1950X, Julia 1.13.5 and Reactant 0.2.318. Nothing else was using the card. The GPU chains ran one after another on one Julia thread, while the CPU fits ran all four at once. The Reactant fits, on the CPU and the GPU, used an earlier version of the reproduction number and delay code, which gives the same results.</p>
 </details>
 </section>
 <section id="swapping-the-reproduction-number-model" class="level2">
 <h2 class="anchored" data-anchor-id="swapping-the-reproduction-number-model">Swapping the reproduction number model</h2>
 <p>EpiNow2 offers a few models for the reproduction number: a Gaussian process (the default), random walks of any step length, or a fixed value. In Stan each of these is a code path in one program, switched on and off by flags in its data. In Wren the reproduction number model is just a submodel, so we can pass a different one in.</p>
-<p>A random walk adds up steps, one for each day (<code>rw = 1</code> in EpiNow2) or each week (<code>rw = 7</code>). Wren draws the steps, and the same <code>Differencing(1)</code> block sums them. <code>each_day</code> then reads off the value for each day. It is centred in the same way as the Gaussian process.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15" style="background: #f1f3f5;"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb15-1"><span class="fu" style="color: #4758AB;
-background-color: null;
-font-style: inherit;">each_day</span>(path, rw, days) <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> path[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">:</span>, <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span> <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">.+</span> (<span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span><span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">:</span>days) <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">.÷</span> rw]</span>
-<span id="cb15-2"></span>
-<span id="cb15-3"><span class="pp" style="color: #AD0000;
+<p>A random walk adds up steps, one for each day (<code>rw = 1</code> in EpiNow2) or each week (<code>rw = 7</code>). Wren draws the steps, and the same <code>Differencing(1)</code> block sums them. Indexing by <code>1 .+ (1:days) .÷ rw</code> then reads off the value for each day. It gets its level from <code>around_mean</code>, in the same way as the Gaussian process.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15" style="background: #f1f3f5;"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb15-1"><span class="pp" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">@wren</span> <span class="kw" style="color: #003B4F;
 background-color: null;
@@ -1497,10 +1485,10 @@ font-weight: bold;
 font-style: inherit;">function</span> <span class="fu" style="color: #4758AB;
 background-color: null;
 font-style: inherit;">random_walk_log_R</span>(prior, rw, days, strata)</span>
-<span id="cb15-4">    step_sd <span class="op" style="color: #5E5E5E;
+<span id="cb15-2">    step_sd <span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">~</span> prior.step_sd</span>
-<span id="cb15-5">    <span class="pp" style="color: #AD0000;
+<span id="cb15-3">    <span class="pp" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">@iid</span> steps <span class="op" style="color: #5E5E5E;
 background-color: null;
@@ -1513,7 +1501,7 @@ background-color: null;
 font-style: inherit;">=</span> (strata, days <span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">÷</span> rw)</span>
-<span id="cb15-6">    walk <span class="op" style="color: #5E5E5E;
+<span id="cb15-4">    walk <span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">=</span> CTS.<span class="fu" style="color: #4758AB;
 background-color: null;
@@ -1526,27 +1514,32 @@ background-color: null;
 font-style: inherit;">nothing</span>; input <span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">=</span> steps)</span>
-<span id="cb15-7">    path <span class="op" style="color: #5E5E5E;
+<span id="cb15-5">    path <span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">=</span> <span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;">centred</span>(<span class="fu" style="color: #4758AB;
+font-style: inherit;">from_zero</span>(walk)[<span class="op" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;">each_day</span>(<span class="fu" style="color: #4758AB;
+font-style: inherit;">:</span>, <span class="fl" style="color: #AD0000;
 background-color: null;
-font-style: inherit;">from_zero</span>(walk), rw, days))</span>
-<span id="cb15-8">    log_R_mean <span class="op" style="color: #5E5E5E;
+font-style: inherit;">1</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.+</span> (<span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span>days) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.÷</span> rw]</span>
+<span id="cb15-6">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> (level <span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">~</span> <span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;">mean_prior</span>(prior.log_R1, path)</span>
-<span id="cb15-9">    <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">return</span> log_R_mean <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">.+</span> path</span>
-<span id="cb15-10"><span class="kw" style="color: #003B4F;
+font-style: inherit;">around_mean</span>(path, prior.log_R1))</span>
+<span id="cb15-7"><span class="kw" style="color: #003B4F;
 background-color: null;
 font-weight: bold;
 font-style: inherit;">end</span></span></code></pre></div></div>
@@ -1613,8 +1606,8 @@ font-style: inherit;">1</span>))</span></code></pre></div></div>
 <tr class="even">
 <td style="text-align: left;">Daily random walk</td>
 <td style="text-align: left;">Wren</td>
-<td style="text-align: right;">83 (80–84) s</td>
-<td style="text-align: right;">11.4 (10.6–12.6)</td>
+<td style="text-align: right;">75 (70–78) s</td>
+<td style="text-align: right;">14.1 (13.5–14.6)</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Weekly random walk</td>
@@ -1625,12 +1618,12 @@ font-style: inherit;">1</span>))</span></code></pre></div></div>
 <tr class="even">
 <td style="text-align: left;">Weekly random walk</td>
 <td style="text-align: left;">Wren</td>
-<td style="text-align: right;">24 (24–53) s</td>
-<td style="text-align: right;">42.3 (22.6–47.3)</td>
+<td style="text-align: right;">21 (20–45) s</td>
+<td style="text-align: right;">50.4 (26.4–51.4)</td>
 </tr>
 </tbody>
 </table>
-<p>The daily random walk doesn’t sample well in either tool, so we ran it for longer. That is why it isn’t EpiNow2’s default. Wren is a little faster for the daily walk, and EpiNow2 for the weekly one. One of Wren’s weekly fits took twice as long as the others, as two of its chains were slow to warm up.</p>
+<p>The daily random walk doesn’t sample well in either tool, so we ran it for longer. That is why it isn’t EpiNow2’s default. Wren is faster for the daily walk, and EpiNow2 for the weekly one. One of Wren’s weekly fits took twice as long as the others, as one of its chains was slow to warm up.</p>
 <p>An autoregressive process on the changes is then one more block, <code>AR(1)</code>, before the <code>Differencing(1)</code>. It is very early days for the package.</p>
 </section>
 <section id="many-locations-with-mixing" class="level2">
@@ -1803,7 +1796,7 @@ Things that got in the way
 <p>Wren also gives us access to a growing, though for now limited, set of inference methods beyond NUTS. That could include online learning methods on the GPU, which would let us update a model one day of data at a time rather than refitting it from scratch. That is a post for another day. Julia’s new trimming support helps with deployment too, as it lets us compile Julia code into a self-contained C++ library and wrap it in an R or Python package. <!-- check: trimming gives a native library with a C interface. "C++" follows Sam's Bluesky post. --> I think we might be heading for a world where we can make <a href="https://bsky.app/profile/seabbs.bsky.social/post/3n4xkawxsmk2l">custom packages on demand</a>, built from a maintained core, tuned to someone’s precise setting.</p>
 <section id="what-is-still-hard" class="level3">
 <h3 class="anchored" data-anchor-id="what-is-still-hard">What is still hard</h3>
-<p>The first problem is distributions. Wren needs its own distributions, so none of our tooling for distributions works well with it, especially if you want the GPU. <code>CensoredDistributions.jl</code> builds on Distributions.jl and works with Wren on the CPU through Enzyme. It doesn’t support Wren’s own distributions, because it isn’t clear yet which way the ecosystem is going. It can work under Reactant, but not with Distributions.jl’s <code>Gamma</code> and <code>LogNormal</code>, as they only take real numbers and Reactant’s traced numbers aren’t. So I wrote the methods it needs for Wren’s versions myself. That works, but it is clunky, and it is only there because the ecosystem doesn’t fit together yet, which is sad. Ideally, updates to <a href="https://github.com/JuliaStats/Distributions.jl">Distributions.jl</a> would unlock this, so it can stay the core of the ecosystem. Otherwise, the ecosystem needs to find a new package to centre on, and perhaps something like <a href="https://github.com/JuliaMath/MeasureBase.jl">MeasureBase.jl</a> could be that. <!-- check: MeasureBase as a possible common base is Sam's maybe. --></p>
+<p>The first problem is distributions. Wren needs its own distributions, so none of our tooling for distributions works well with it, especially if you want the GPU. <code>CensoredDistributions.jl</code> builds on Distributions.jl and works with Wren on the CPU through Enzyme. It doesn’t support Wren’s own distributions, because it isn’t clear yet which way the ecosystem is going. It can work under Reactant, but not with Distributions.jl’s <code>Gamma</code> and <code>LogNormal</code>, as they only take real numbers and Reactant’s traced numbers aren’t. So on the CPU I convert Wren’s versions to those, and under Reactant I wrote out the censoring myself. That works, but it is clunky, and it is only there because the ecosystem doesn’t fit together yet, which is sad. Ideally, updates to <a href="https://github.com/JuliaStats/Distributions.jl">Distributions.jl</a> would unlock this, so it can stay the core of the ecosystem. Otherwise, the ecosystem needs to find a new package to centre on, and perhaps something like <a href="https://github.com/JuliaMath/MeasureBase.jl">MeasureBase.jl</a> could be that. <!-- check: MeasureBase as a possible common base is Sam's maybe. --></p>
 <p>The second is automatic differentiation. It is a big deal for making these models fast, and it is still where most of the bugs and errors are. Most of the rough edges in this post were in Enzyme or Reactant rather than in the model. <code>ComposableRecurrences.jl</code> is fast largely because it hand-writes the gradients for its operators, rather than leaving them to the AD tools. That is a lot of work.</p>
 <p>What is not clear to me is what level of abstraction is right for domain tools these days. Working at the level of the probabilistic programming language carries quite a lot of lock-in risk. <a href="https://composableturingidmodels.epiaware.org/dev/"><code>ComposableTuringIDModels.jl</code></a> is an example, as it is locked into Turing. <code>ComposableRecurrences.jl</code> is likely too low level on its own. So we need to experiment with other levels of abstraction. <a href="https://epiaware.org">EpiAware</a> is where I am doing that, as well as trialling heavily agentic workflows. Those are there to make up for a lack of resources, which is down to a lack of funding, or at least of focus on preparing the tools we will need in the future.</p>
 <p>If you got this far, thank you! As ever, if you have ideas for how to fund any of this, please do get in touch (:)). <!-- check: sign-off drafted in the style of the CR post. --></p>
