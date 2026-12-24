@@ -461,68 +461,26 @@ Speed: submodels return what the parent needs
 </summary>
 <p>The parent model only ever uses what a submodel returns, never its parameters. The <a href="https://juliabayes.org/Wren.jl/stable/tutorials/submodels/">Wren submodels tutorial</a> shows this makes gradients a lot faster, as Wren never has to build the submodel’s parameters back up for the parent.</p>
 </details>
-<p>The reproduction number is EpiNow2’s default, an approximate Gaussian process on the daily changes in log <img src="https://latex.codecogs.com/png.latex?R_t">, using a Hilbert space basis <span class="citation" data-cites="Riutort-Mayol2023">(Riutort-Mayol et al. 2023)</span>. The basis doesn’t depend on any parameters, so <a href="https://github.com/JuliaGaussianProcesses/ApproximateGPs.jl"><code>ApproximateGPs.jl</code></a> builds it once outside the model. Each basis function is then weighted by the kernel’s spectral density, and summing the changes gives log <img src="https://latex.codecogs.com/png.latex?R_t">. The weights come from the <code>HSGP</code> block in <a href="https://github.com/EpiAware/ComposableTimeSeries.jl"><code>ComposableTimeSeries.jl</code></a>, a new package of time series blocks built on <code>ComposableRecurrences.jl</code>.</p>
+<p>The reproduction number is EpiNow2’s default, an approximate Gaussian process on the daily changes in log <img src="https://latex.codecogs.com/png.latex?R_t">, using a Hilbert space basis <span class="citation" data-cites="Riutort-Mayol2023">(Riutort-Mayol et al. 2023)</span>. We build it from two blocks in <a href="https://github.com/EpiAware/ComposableTimeSeries.jl"><code>ComposableTimeSeries.jl</code></a>, a new package of time series blocks built on <code>ComposableRecurrences.jl</code>. <code>HSGP</code> gives the daily changes, and <code>Differencing(1)</code> sums them to give log <img src="https://latex.codecogs.com/png.latex?R_t">. The basis doesn’t depend on any parameters, so the block works it out once, when we build it outside the model.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb4-1"><span class="im" style="color: #00769E;
 background-color: null;
 font-style: inherit;">using</span> <span class="bu" style="color: null;
 background-color: null;
-font-style: inherit;">ApproximateGPs</span>: HilbertSpaceApproximation, HilbertSpaceBasis</span>
-<span id="cb4-2"><span class="im" style="color: #00769E;
-background-color: null;
-font-style: inherit;">using</span> <span class="bu" style="color: null;
-background-color: null;
 font-style: inherit;">KernelFunctions</span>: Matern32Kernel</span>
-<span id="cb4-3"><span class="im" style="color: #00769E;
+<span id="cb4-2"><span class="im" style="color: #00769E;
 background-color: null;
 font-style: inherit;">import</span> <span class="bu" style="color: null;
 background-color: null;
 font-style: inherit;">ComposableTimeSeries</span> as CTS</span>
-<span id="cb4-4"></span>
-<span id="cb4-5">m, c <span class="op" style="color: #5E5E5E;
+<span id="cb4-3"></span>
+<span id="cb4-4">m, c <span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">=</span> <span class="fl" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">45</span>, <span class="fl" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">2.589</span></span>
-<span id="cb4-6">points <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="fu" style="color: #4758AB;
-background-color: null;
-font-style: inherit;">collect</span>(<span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1.0</span><span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">:</span>(days <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>))</span>
-<span id="cb4-7">basis <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="fu" style="color: #4758AB;
-background-color: null;
-font-style: inherit;">HilbertSpaceBasis</span>(<span class="fu" style="color: #4758AB;
-background-color: null;
-font-style: inherit;">HilbertSpaceApproximation</span>(; m, c), points)</span>
-<span id="cb4-8">ϕ <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="fu" style="color: #4758AB;
-background-color: null;
-font-style: inherit;">hcat</span>(<span class="fu" style="color: #4758AB;
-background-color: null;
-font-style: inherit;">zeros</span>(m), <span class="fu" style="color: #4758AB;
-background-color: null;
-font-style: inherit;">cumsum</span>(<span class="fu" style="color: #4758AB;
-background-color: null;
-font-style: inherit;">permutedims</span>(<span class="fu" style="color: #4758AB;
-background-color: null;
-font-style: inherit;">basis</span>(points)); dims <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2</span>))</span>
-<span id="cb4-9">hsgp <span class="op" style="color: #5E5E5E;
+<span id="cb4-5">changes <span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">=</span> CTS.<span class="fu" style="color: #4758AB;
 background-color: null;
@@ -534,22 +492,82 @@ font-style: inherit;">=</span> days <span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">-</span> <span class="fl" style="color: #AD0000;
 background-color: null;
-font-style: inherit;">1</span>, c)</span></code></pre></div></div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" style="background: #f1f3f5;"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb5-1"><span class="pp" style="color: #AD0000;
+font-style: inherit;">1</span>, c)</span>
+<span id="cb4-6">summed_gp <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> CTS.<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">replicate</span>(CTS.<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">chain</span>(changes, CTS.<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">Differencing</span>(<span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)), <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)</span></code></pre></div></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" style="background: #f1f3f5;"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb5-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">from_zero</span>(path) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">hcat</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">zero</span>(path[<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span><span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>]), path)</span>
+<span id="cb5-2"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">centred</span>(path) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> path <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">mean</span>(path; dims <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>)</span>
+<span id="cb5-3"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">mean_prior</span>(log_R1, path) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span></span>
+<span id="cb5-4">    <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">MvNormalScale</span>(log_R1.μ <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.-</span> path[<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>], log_R1.σ <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> I)</span>
+<span id="cb5-5"></span>
+<span id="cb5-6"><span class="pp" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">@wren</span> <span class="kw" style="color: #003B4F;
 background-color: null;
 font-weight: bold;
 font-style: inherit;">function</span> <span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;">gp_log_R</span>(prior, ϕ, hsgp, strata)</span>
-<span id="cb5-2">    α <span class="op" style="color: #5E5E5E;
+font-style: inherit;">gp_log_R</span>(prior, summed_gp, m, strata)</span>
+<span id="cb5-7">    α <span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">~</span> prior.α</span>
-<span id="cb5-3">    ρ <span class="op" style="color: #5E5E5E;
+<span id="cb5-8">    ρ <span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">~</span> prior.ρ</span>
-<span id="cb5-4">    <span class="pp" style="color: #AD0000;
+<span id="cb5-9">    <span class="pp" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">@iid</span> η <span class="op" style="color: #5E5E5E;
 background-color: null;
@@ -561,70 +579,44 @@ font-style: inherit;">0.0</span>, <span class="fl" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">1.0</span>) size <span class="op" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;">=</span> (strata, <span class="fu" style="color: #4758AB;
-background-color: null;
-font-style: inherit;">size</span>(ϕ, <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>))</span>
-<span id="cb5-5">    weights <span class="op" style="color: #5E5E5E;
+font-style: inherit;">=</span> (strata, m)</span>
+<span id="cb5-10">    walk <span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">=</span> CTS.<span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;">build</span>(hsgp, (; ℓ <span class="op" style="color: #5E5E5E;
+font-style: inherit;">simulate</span>(summed_gp, (; ℓ <span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">=</span> ρ, σ <span class="op" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;">=</span> α)).forward</span>
-<span id="cb5-6">    walk <span class="op" style="color: #5E5E5E;
+font-style: inherit;">=</span> α, β <span class="op" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;">=</span> (η <span class="op" style="color: #5E5E5E;
+font-style: inherit;">=</span> η), <span class="cn" style="color: #8f5902;
 background-color: null;
-font-style: inherit;">.*</span> weights<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">'</span>) <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">*</span> ϕ</span>
-<span id="cb5-7">    centre <span class="op" style="color: #5E5E5E;
+font-style: inherit;">nothing</span>)</span>
+<span id="cb5-11">    path <span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">=</span> <span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;">vec</span>(<span class="fu" style="color: #4758AB;
+font-style: inherit;">centred</span>(<span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;">mean</span>(walk; dims <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2</span>))</span>
-<span id="cb5-8">    log_R_mean <span class="op" style="color: #5E5E5E;
+font-style: inherit;">from_zero</span>(walk))</span>
+<span id="cb5-12">    log_R_mean <span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">~</span> <span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;">MvNormalScale</span>(prior.log_R1.μ <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">.+</span> centre <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">.-</span> walk[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">:</span>, <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>],</span>
-<span id="cb5-9">        prior.log_R1.σ <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">*</span> I)</span>
-<span id="cb5-10">    <span class="cf" style="color: #003B4F;
+font-style: inherit;">mean_prior</span>(prior.log_R1, path)</span>
+<span id="cb5-13">    <span class="cf" style="color: #003B4F;
 background-color: null;
 font-weight: bold;
 font-style: inherit;">return</span> log_R_mean <span class="op" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;">.+</span> walk <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">.-</span> centre</span>
-<span id="cb5-11"><span class="kw" style="color: #003B4F;
+font-style: inherit;">.+</span> path</span>
+<span id="cb5-14"><span class="kw" style="color: #003B4F;
 background-color: null;
 font-weight: bold;
 font-style: inherit;">end</span></span></code></pre></div></div>
 <p>The parameter here is the mean of log <img src="https://latex.codecogs.com/png.latex?R_t"> over the 120 days, rather than its starting value. Drawing it given the process keeps the prior on <img src="https://latex.codecogs.com/png.latex?R_1"> exactly as before, so it is the same model. EpiNow2 does the same, as it makes the posterior much easier to sample.</p>
-<p><code>ApproximateGPs.jl</code> can also give the weights (<code>spectral_weights</code>), but Reactant can’t trace its kernels yet, so that wouldn’t run on the GPU. <!-- check: link an ApproximateGPs issue once raised (reproducers from the gp-rework agent). --></p>
+<p><a href="https://github.com/JuliaGaussianProcesses/ApproximateGPs.jl"><code>ApproximateGPs.jl</code></a> can also give this basis, so it could be used here instead.</p>
 <div class="epinow2-figure light-content">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -1325,12 +1317,12 @@ font-style: inherit;">warmup</span>())</span></code></pre></div></div>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Wren</td>
-<td style="text-align: right;">34 (27–37) s</td>
-<td style="text-align: right;">41.7 (33.3–49.9)</td>
+<td style="text-align: right;">37 (32–39) s</td>
+<td style="text-align: right;">34.5 (27.1–45.9)</td>
 </tr>
 </tbody>
 </table>
-<p>Wren is about as fast as EpiNow2, and a little ahead on effective samples per second. The first fit in a session also has to compile the gradient, which takes about a minute. EpiNow2 is compiled once, when it is installed.</p>
+<p>Wren is about as fast as EpiNow2, on both fit time and effective samples per second. The first fit in a session also has to compile the gradient, which takes about a minute. EpiNow2 is compiled once, when it is installed.</p>
 <p>The posteriors match EpiNow2’s.</p>
 <div class="epinow2-figure light-content">
 <div class="quarto-figure quarto-figure-center">
@@ -1398,7 +1390,7 @@ font-style: inherit;">@vn</span>(obs.cases)), chain)</span></code></pre></div></
 <summary>
 Boring details
 </summary>
-<p>Wren from <a href="https://github.com/JuliaBayes/Wren.jl/pull/458">Wren.jl#458</a> at <code>9531f23</code>, with Enzyme 0.13.220, DynamicHMC 3.6.2, <code>ApproximateGPs.jl</code> 0.4.6 and <code>ComposableRecurrences.jl</code> from its <code>dev</code> branch at <a href="https://github.com/EpiAware/ComposableRecurrences.jl/commit/c84d9c8d8fa402abe8c2f2dfd9d5a900a9ad0806"><code>c84d9c8</code></a>, with Julia 1.13.5 on the same MacBook Pro. The chains ran on four Julia threads with one BLAS thread. Over the four repeat fits, 8 of EpiNow2’s 8,000 draws were divergent and 23 of Wren’s. <code>warmup()</code> sets up the same warmup windows and target acceptance as Stan’s defaults in EpiNow2 (see <a href="https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/fit.jl"><code>fit.jl</code></a>). Each chain starts from the values EpiNow2 started from, so that neither gets an easier warmup. Wren’s <code>nuts</code> takes one source of starting values for all the chains, so giving each its own took about ten extra lines.</p>
+<p>Wren from <a href="https://github.com/JuliaBayes/Wren.jl/pull/458">Wren.jl#458</a> at <code>9531f23</code>, with Enzyme 0.13.220, DynamicHMC 3.6.2, <code>ComposableRecurrences.jl</code> from its <code>dev</code> branch at <a href="https://github.com/EpiAware/ComposableRecurrences.jl/commit/779cbf85693579098cd2adf380110f88ec2a155d"><code>779cbf8</code></a> and <code>ComposableTimeSeries.jl</code> at <a href="https://github.com/EpiAware/ComposableTimeSeries.jl/commit/477c130c9b949aca11258514a84e000fe77b0235"><code>477c130</code></a>, with Julia 1.13.5 on the same MacBook Pro. The chains ran on four Julia threads with one BLAS thread. Over the four repeat fits, 8 of EpiNow2’s 8,000 draws were divergent and 18 of Wren’s. <code>warmup()</code> sets up the same warmup windows and target acceptance as Stan’s defaults in EpiNow2 (see <a href="https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/fit.jl"><code>fit.jl</code></a>). Each chain starts from the values EpiNow2 started from, so that neither gets an easier warmup. Wren’s <code>nuts</code> takes one source of starting values for all the chains, so giving each its own took about ten extra lines.</p>
 </details>
 </section>
 <section id="fitting-on-gpu" class="level2">
@@ -1444,7 +1436,7 @@ font-style: inherit;">=</span> <span class="fu" style="color: #4758AB;
 background-color: null;
 font-style: inherit;">warmup</span>())</span></code></pre></div></div>
 <p>Reactant can’t use Apple GPUs yet, so these runs are on my RTX 2070 (the very old and rubbish card from the <a href="https://samabbott.co.uk/posts/2026-12-08-composable-recurrences/">last post</a>).</p>
-<p>My first attempt was thousands of times slower than the CPU, because of how one of the delays compiled (<a href="https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/hlo-loops.jl"><code>hlo-loops.jl</code></a>). With that fixed it gives the same posterior, but one location still takes hours on the GPU against half a minute with Enzyme on the CPU. Reactant on the CPU sits in between.</p>
+<p>My first attempt was thousands of times slower than the CPU, because of how one of the delays compiled (<a href="https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/hlo-loops.jl"><code>hlo-loops.jl</code></a>). With that fixed it gives the same posterior, but one location still takes hours on the GPU against under a minute with Enzyme on the CPU. Reactant on the CPU sits in between.</p>
 <table class="caption-top table">
 <caption>Fitting the same model with Reactant, measured as in the table above. The CPU has three repeat fits and the GPU one.</caption>
 <thead>
@@ -1472,21 +1464,30 @@ font-style: inherit;">warmup</span>())</span></code></pre></div></div>
 <summary>
 Boring details
 </summary>
-<p>NVIDIA GeForce RTX 2070 (8 GB) with an AMD Ryzen Threadripper 1950X, Julia 1.13.5 and Reactant 0.2.318. Nothing else was using the card. The GPU chains ran one after another on one Julia thread, while the CPU fits ran all four at once.</p>
+<p>NVIDIA GeForce RTX 2070 (8 GB) with an AMD Ryzen Threadripper 1950X, Julia 1.13.5 and Reactant 0.2.318. Nothing else was using the card. The GPU chains ran one after another on one Julia thread, while the CPU fits ran all four at once. The Reactant fits, on the CPU and the GPU, used an earlier version of the reproduction number code, which gives the same results.</p>
 </details>
 </section>
 <section id="swapping-the-reproduction-number-model" class="level2">
 <h2 class="anchored" data-anchor-id="swapping-the-reproduction-number-model">Swapping the reproduction number model</h2>
 <p>EpiNow2 offers a few models for the reproduction number: a Gaussian process (the default), random walks of any step length, or a fixed value. In Stan each of these is a code path in one program, switched on and off by flags in its data. In Wren the reproduction number model is just a submodel, so we can pass a different one in.</p>
-<p>A random walk carries a value forward and adds a step each day. We take it from <code>ComposableTimeSeries.jl</code> again. Its blocks work inside a Wren submodel as they are, with Wren drawing the steps. The steps reach the days they apply to through a fixed matrix, the identity for a daily walk (<code>rw = 1</code> in EpiNow2) and an indicator of weeks for a weekly one (<code>rw = 7</code>). It is centred in the same way as the Gaussian process.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15" style="background: #f1f3f5;"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb15-1"><span class="kw" style="color: #003B4F;
+<p>A random walk adds up steps, one for each day (<code>rw = 1</code> in EpiNow2) or each week (<code>rw = 7</code>). Wren draws the steps, and the same <code>Differencing(1)</code> block sums them. <code>each_day</code> then reads off the value for each day. It is centred in the same way as the Gaussian process.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15" style="background: #f1f3f5;"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb15-1"><span class="fu" style="color: #4758AB;
 background-color: null;
-font-weight: bold;
-font-style: inherit;">const</span> walk_block <span class="op" style="color: #5E5E5E;
+font-style: inherit;">each_day</span>(path, rw, days) <span class="op" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;">=</span> CTS.<span class="fu" style="color: #4758AB;
+font-style: inherit;">=</span> path[<span class="op" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;">RandomWalk</span>()</span>
+font-style: inherit;">:</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.+</span> (<span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span>days) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.÷</span> rw]</span>
 <span id="cb15-2"></span>
 <span id="cb15-3"><span class="pp" style="color: #AD0000;
 background-color: null;
@@ -1495,7 +1496,7 @@ background-color: null;
 font-weight: bold;
 font-style: inherit;">function</span> <span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;">random_walk_log_R</span>(prior, knot_to_day, strata)</span>
+font-style: inherit;">random_walk_log_R</span>(prior, rw, days, strata)</span>
 <span id="cb15-4">    step_sd <span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">~</span> prior.step_sd</span>
@@ -1509,65 +1510,43 @@ font-style: inherit;">Normal</span>(<span class="fl" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">0.0</span>, step_sd) size <span class="op" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;">=</span> (strata, <span class="fu" style="color: #4758AB;
+font-style: inherit;">=</span> (strata, days <span class="op" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;">size</span>(knot_to_day, <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>))</span>
+font-style: inherit;">÷</span> rw)</span>
 <span id="cb15-6">    walk <span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">=</span> CTS.<span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;">simulate</span>(walk_block, (; σ <span class="op" style="color: #5E5E5E;
+font-style: inherit;">simulate</span>(CTS.<span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;">=</span> <span class="fl" style="color: #AD0000;
+font-style: inherit;">Differencing</span>(<span class="fl" style="color: #AD0000;
 background-color: null;
-font-style: inherit;">1.0</span>), steps <span class="op" style="color: #5E5E5E;
+font-style: inherit;">1</span>), (;), <span class="cn" style="color: #8f5902;
 background-color: null;
-font-style: inherit;">*</span> knot_to_day;</span>
-<span id="cb15-7">        history <span class="op" style="color: #5E5E5E;
+font-style: inherit;">nothing</span>; input <span class="op" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;">=</span> <span class="fu" style="color: #4758AB;
-background-color: null;
-font-style: inherit;">zeros</span>(strata, <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>))</span>
-<span id="cb15-8">    centre <span class="op" style="color: #5E5E5E;
+font-style: inherit;">=</span> steps)</span>
+<span id="cb15-7">    path <span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">=</span> <span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;">vec</span>(<span class="fu" style="color: #4758AB;
+font-style: inherit;">centred</span>(<span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;">mean</span>(walk; dims <span class="op" style="color: #5E5E5E;
+font-style: inherit;">each_day</span>(<span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;">=</span> <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2</span>))</span>
-<span id="cb15-9">    log_R_mean <span class="op" style="color: #5E5E5E;
+font-style: inherit;">from_zero</span>(walk), rw, days))</span>
+<span id="cb15-8">    log_R_mean <span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">~</span> <span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;">MvNormalScale</span>(prior.log_R1.μ <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">.+</span> centre <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">.-</span> walk[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">:</span>, <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>],</span>
-<span id="cb15-10">        prior.log_R1.σ <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">*</span> I)</span>
-<span id="cb15-11">    <span class="cf" style="color: #003B4F;
+font-style: inherit;">mean_prior</span>(prior.log_R1, path)</span>
+<span id="cb15-9">    <span class="cf" style="color: #003B4F;
 background-color: null;
 font-weight: bold;
 font-style: inherit;">return</span> log_R_mean <span class="op" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;">.+</span> walk <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">.-</span> centre</span>
-<span id="cb15-12"><span class="kw" style="color: #003B4F;
+font-style: inherit;">.+</span> path</span>
+<span id="cb15-10"><span class="kw" style="color: #003B4F;
 background-color: null;
 font-weight: bold;
 font-style: inherit;">end</span></span></code></pre></div></div>
@@ -1580,8 +1559,10 @@ font-style: inherit;">epinow2</span>(data; rt_model <span class="op" style="colo
 background-color: null;
 font-style: inherit;">=</span> <span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;">random_walk_log_R</span>(data.priors.rt,</span>
-<span id="cb16-2">    data.knots.daily, <span class="fl" style="color: #AD0000;
+font-style: inherit;">random_walk_log_R</span>(data.priors.rt, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>,</span>
+<span id="cb16-2">    data.days, <span class="fl" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">1</span>))</span>
 <span id="cb16-3">weekly <span class="op" style="color: #5E5E5E;
@@ -1592,8 +1573,10 @@ font-style: inherit;">epinow2</span>(data; rt_model <span class="op" style="colo
 background-color: null;
 font-style: inherit;">=</span> <span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;">random_walk_log_R</span>(data.priors.rt,</span>
-<span id="cb16-4">    data.knots.weekly, <span class="fl" style="color: #AD0000;
+font-style: inherit;">random_walk_log_R</span>(data.priors.rt, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">7</span>,</span>
+<span id="cb16-4">    data.days, <span class="fl" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">1</span>))</span></code></pre></div></div>
 <p>As before, each gives the same reproduction numbers, infections and reports as EpiNow2 with the same settings (<a href="https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/check.jl"><code>check.jl</code></a>).</p>
@@ -1630,8 +1613,8 @@ font-style: inherit;">1</span>))</span></code></pre></div></div>
 <tr class="even">
 <td style="text-align: left;">Daily random walk</td>
 <td style="text-align: left;">Wren</td>
-<td style="text-align: right;">81 (80–84) s</td>
-<td style="text-align: right;">11.7 (10.8–11.7)</td>
+<td style="text-align: right;">83 (80–84) s</td>
+<td style="text-align: right;">11.4 (10.6–12.6)</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Weekly random walk</td>
@@ -1642,13 +1625,13 @@ font-style: inherit;">1</span>))</span></code></pre></div></div>
 <tr class="even">
 <td style="text-align: left;">Weekly random walk</td>
 <td style="text-align: left;">Wren</td>
-<td style="text-align: right;">24 (24–25) s</td>
-<td style="text-align: right;">49.9 (46.4–50.6)</td>
+<td style="text-align: right;">24 (24–53) s</td>
+<td style="text-align: right;">42.3 (22.6–47.3)</td>
 </tr>
 </tbody>
 </table>
-<p>The daily random walk doesn’t sample well in either tool, so we ran it for longer. That is why it isn’t EpiNow2’s default. Wren is a little faster for the daily walk, and EpiNow2 for the weekly one.</p>
-<p>An autoregressive process on the changes is then a different block, <code>AR(1)</code>, followed by a <code>Differencing(1)</code>. It is very early days for the package.</p>
+<p>The daily random walk doesn’t sample well in either tool, so we ran it for longer. That is why it isn’t EpiNow2’s default. Wren is a little faster for the daily walk, and EpiNow2 for the weekly one. One of Wren’s weekly fits took twice as long as the others, as two of its chains were slow to warm up.</p>
+<p>An autoregressive process on the changes is then one more block, <code>AR(1)</code>, before the <code>Differencing(1)</code>. It is very early days for the package.</p>
 </section>
 <section id="many-locations-with-mixing" class="level2">
 <h2 class="anchored" data-anchor-id="many-locations-with-mixing">Many locations, with mixing</h2>
@@ -1778,8 +1761,8 @@ font-style: inherit;">warmup</span>())</span></code></pre></div></div>
 </figure>
 </div>
 </div>
-<p>The mixing share comes back as 0.17 (90% interval 0.11 to 0.24), and the 90% intervals for the reproduction number cover the truth on 92% to 93% of location-days. We ran it three times and got the same posterior each time. The fraction observed and the population mostly sit at their priors. The exception is location 1, where depletion is strong enough to say something about both.</p>
-<p>Each fit took about six minutes on the CPU, with the same sampler settings as for one location. That is a lot slower than one location, partly because the mixing ties the locations together and NUTS needs deeper trees. Two of the fits gave about 0.9 effective samples per second for the worst sampled parameter, and the third only 0.2, so for real use I would run it for longer.</p>
+<p>The mixing share comes back as 0.17 (90% interval 0.11 to 0.24), and the 90% intervals for the reproduction number cover the truth on 92% to 94% of location-days. We ran it three times and got the same posterior each time. The fraction observed and the population mostly sit at their priors. The exception is location 1, where depletion is strong enough to say something about both.</p>
+<p>Each fit took six to nine minutes on the CPU, with the same sampler settings as for one location. That is a lot slower than one location, partly because the mixing ties the locations together and NUTS needs deeper trees. The fits gave 0.7 to 0.8 effective samples per second for the worst sampled parameter, so for real use I would run it for longer.</p>
 <section id="scaling-up" class="level3">
 <h3 class="anchored" data-anchor-id="scaling-up">Scaling up</h3>
 <p>To see where the GPU might pay off, we time the log density and its gradient as the number of locations grows.</p>
@@ -1799,7 +1782,7 @@ font-style: inherit;">warmup</span>())</span></code></pre></div></div>
 </figure>
 </div>
 </div>
-<p>Most of the cost at scale is growing the seed at the rate the mixed renewal implies, which gets expensive quickly (<a href="https://github.com/EpiAware/ComposableRecurrences.jl/issues/1177">CR#1177</a>). At a thousand locations it takes nearly three seconds a gradient with Enzyme, and Reactant can’t compile it at all (<a href="https://github.com/EpiAware/ComposableRecurrences.jl/issues/1178">CR#1178</a>). Growing each location’s seed at its own rate instead takes 56 milliseconds. There, on the CPU, Enzyme is faster up to a few hundred locations and Reactant is faster after that. The GPU is over a hundred times slower than Enzyme for one location. It catches up by a thousand, and at three thousand it is nearly three times faster than Enzyme and about one and a half times faster than Reactant on the CPU. That is for one gradient on my old card, not a whole fit. The cost still grows faster than the number of locations, probably because every location mixes with every other. These timings use a newer <code>ComposableRecurrences.jl</code> than the fits (<a href="https://github.com/EpiAware/ComposableRecurrences.jl/commit/61c6f025"><code>61c6f02</code></a>), which gives the same results.</p>
+<p>Most of the cost at scale is growing the seed at the rate the mixed renewal implies, which gets expensive quickly (<a href="https://github.com/EpiAware/ComposableRecurrences.jl/issues/1177">CR#1177</a>). At a thousand locations it takes nearly three seconds a gradient with Enzyme, and Reactant can’t compile it at all (<a href="https://github.com/EpiAware/ComposableRecurrences.jl/issues/1178">CR#1178</a>). Growing each location’s seed at its own rate instead takes 56 milliseconds. There, on the CPU, Enzyme is faster up to a few hundred locations and Reactant is faster after that. The GPU is over a hundred times slower than Enzyme for one location. It catches up by a thousand, and at three thousand it is nearly three times faster than Enzyme and about one and a half times faster than Reactant on the CPU. That is for one gradient on my old card, not a whole fit. The cost still grows faster than the number of locations, probably because every location mixes with every other. These timings use an older <code>ComposableRecurrences.jl</code> than the fits (<a href="https://github.com/EpiAware/ComposableRecurrences.jl/commit/61c6f025"><code>61c6f02</code></a>), which gives the same results.</p>
 <details>
 <summary>
 Things that got in the way
@@ -3819,63 +3802,63 @@ Vöhringer, Harald S, Theo Sanderson, Matthew Sinnott, et al. 2021. <span>“Gen
   <link>https://samabbott.co.uk/</link>
   <description>The London School of Hygiene and Tropical Medicine, in the Centre for Mathematical Modelling of Infectious Diseases.</description>
   <guid>https://samabbott.co.uk/</guid>
-  <pubDate>Wed, 23 Dec 2026 19:58:49 GMT</pubDate>
+  <pubDate>Thu, 24 Dec 2026 13:57:03 GMT</pubDate>
 </item>
 <item>
   <title>epiforecasts</title>
   <link>https://samabbott.co.uk/</link>
   <description>Sebastian Funk&#39;s research group at LSHTM. Real-time analyses, forecasts, and tools like EpiNow2 and scoringutils.</description>
   <guid>https://samabbott.co.uk/</guid>
-  <pubDate>Wed, 23 Dec 2026 19:58:49 GMT</pubDate>
+  <pubDate>Thu, 24 Dec 2026 13:57:03 GMT</pubDate>
 </item>
 <item>
   <title>ecorecipes</title>
   <link>https://samabbott.co.uk/</link>
   <description>Simon Frost&#39;s project building Julia packages for ecological modelling and decision analysis.</description>
   <guid>https://samabbott.co.uk/</guid>
-  <pubDate>Wed, 23 Dec 2026 19:58:49 GMT</pubDate>
+  <pubDate>Thu, 24 Dec 2026 13:57:03 GMT</pubDate>
 </item>
 <item>
   <title>epinowcast</title>
   <link>https://samabbott.co.uk/</link>
   <description>A community building tools for real-time analysis of infectious disease data. Monthly seminars and a forum.</description>
   <guid>https://samabbott.co.uk/</guid>
-  <pubDate>Wed, 23 Dec 2026 19:58:49 GMT</pubDate>
+  <pubDate>Thu, 24 Dec 2026 13:57:03 GMT</pubDate>
 </item>
 <item>
   <title>EpiAware</title>
   <link>https://samabbott.co.uk/</link>
   <description>Composable infectious disease modelling in Julia. Lots of small packages, mostly built and maintained with agents.</description>
   <guid>https://samabbott.co.uk/</guid>
-  <pubDate>Wed, 23 Dec 2026 19:58:49 GMT</pubDate>
+  <pubDate>Thu, 24 Dec 2026 13:57:03 GMT</pubDate>
 </item>
 <item>
   <title>JuliaBayes</title>
   <link>https://samabbott.co.uk/</link>
   <description>Bayesian modelling in Julia.</description>
   <guid>https://samabbott.co.uk/</guid>
-  <pubDate>Wed, 23 Dec 2026 19:58:49 GMT</pubDate>
+  <pubDate>Thu, 24 Dec 2026 13:57:03 GMT</pubDate>
 </item>
 <item>
   <title>Contractor</title>
   <link>https://samabbott.co.uk/</link>
   <description>Developed open-source tools for real-time analysis, including [Rt-without-renewal](https://github.com/CDCgov/Rt-without-renewal), which became [ComposableTuringIDModels.jl](https://composableturingidmodels.epiaware.org/dev/). Supported the centre&#39;s Rt estimation and forecasting work, including its [EpiNow2 pipeline](https://github.com/CDCgov/cfa-epinow2-pipeline), the [wastewater-informed COVID-19 model](https://github.com/CDCgov/ww-inference-model) and [cfa-gam-rt](https://github.com/CDCgov/cfa-gam-rt).</description>
   <guid>https://samabbott.co.uk/</guid>
-  <pubDate>Wed, 23 Dec 2026 19:58:49 GMT</pubDate>
+  <pubDate>Thu, 24 Dec 2026 13:57:03 GMT</pubDate>
 </item>
 <item>
   <title>Data scientist</title>
   <link>https://samabbott.co.uk/</link>
   <description></description>
   <guid>https://samabbott.co.uk/</guid>
-  <pubDate>Wed, 23 Dec 2026 19:58:49 GMT</pubDate>
+  <pubDate>Thu, 24 Dec 2026 13:57:03 GMT</pubDate>
 </item>
 <item>
   <title>PhD</title>
   <link>https://samabbott.co.uk/</link>
   <description>[Modelling BCG vaccination in the UK: what is the impact of changing policy?](https://samabbott.co.uk/thesis/)</description>
   <guid>https://samabbott.co.uk/</guid>
-  <pubDate>Wed, 23 Dec 2026 19:58:49 GMT</pubDate>
+  <pubDate>Thu, 24 Dec 2026 13:57:03 GMT</pubDate>
 </item>
 </channel>
 </rss>
