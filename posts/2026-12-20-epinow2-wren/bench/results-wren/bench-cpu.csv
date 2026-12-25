@@ -1,0 +1,6 @@
+backend,device,optimised,lp_us,lp_and_grad_us,setup_s,error
+enzyme,cpu,false,17.375000000000004,27.333000000000002,115.97306895256042,""
+enzyme,cpu,true,13.458,27.166,58.9021680355072,""
+forwarddiff,cpu,false,13.333,236.70800000000003,14.302167892456055,""
+reactant,cpu,false,67.666,267.583,53.182225942611694,""
+reactant,cpu,true,68.958,264.791,15.400433778762817,""
