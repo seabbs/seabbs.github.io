@@ -685,7 +685,7 @@ font-style: inherit;">7.0</span>))</span></code></pre></div></div>
 <summary>
 Speed: one statement per array, and no indexing
 </summary>
-<p><code>@iid</code> draws a whole array in one statement rather than one <code>~</code> per element in a loop (see <a href="https://juliabayes.org/Wren.jl/stable/tutorials/defining_models/">defining models</a>). The whole process is one matrix product, with no scalar indexing. That lets one model run under both Enzyme and <a href="https://juliabayes.org/Wren.jl/stable/explanations/reactant/">Reactant</a>, which we need for the GPU.</p>
+<p><code>@iid</code> draws a whole array in one statement rather than one <code>~</code> per element in a loop (see <a href="https://juliabayes.org/Wren.jl/stable/tutorials/defining_models/">defining models</a>). The whole process is one matrix product, with no scalar indexing. That also lets <a href="https://juliabayes.org/Wren.jl/stable/explanations/reactant/">Reactant</a> compile the same model, which we need for the GPU.</p>
 </details>
 <p>Infections before the first day grow at the rate the first reproduction number implies. <code>growth</code> solves for that rate, and <code>exponential_history</code> lays out the seed.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7" style="background: #f1f3f5;"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb7-1"><span class="pp" style="color: #AD0000;
@@ -1328,12 +1328,12 @@ font-style: inherit;">warmup</span>())</span></code></pre></div></div>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Wren</td>
-<td style="text-align: right;">44 (34–55) s</td>
-<td style="text-align: right;">26.8 (1.5–41.4)</td>
+<td style="text-align: right;">34 (32–35) s</td>
+<td style="text-align: right;">45.0 (25.2–58.2)</td>
 </tr>
 </tbody>
 </table>
-<p>Wren is about as fast as EpiNow2, on both fit time and effective samples per second. One of Wren’s four fits had a chain that got stuck, which is why its lowest effective samples per second is 1.5. I ran another 12 fits and didn’t see it again. The first fit in a session also has to compile the gradient, which takes just under two minutes. EpiNow2 is compiled once, when it is installed.</p>
+<p>Wren takes a little less time than EpiNow2 and gets more effective samples per second, though the ranges overlap. In an earlier set of four fits with older versions, one of Wren’s chains got stuck, and that fit only managed 1.5 effective samples per second. The first fit in a session also has to compile the gradient, which takes a bit over a minute. EpiNow2 is compiled once, when it is installed.</p>
 <p>The posteriors match EpiNow2’s.</p>
 <div class="epinow2-figure light-content">
 <div class="quarto-figure quarto-figure-center">
@@ -1401,12 +1401,12 @@ font-style: inherit;">@vn</span>(obs.cases)), chain)</span></code></pre></div></
 <summary>
 Boring details
 </summary>
-<p>The fits used Wren from <a href="https://github.com/JuliaBayes/Wren.jl/pull/458">Wren.jl#458</a> at <code>9531f23</code>, with Enzyme 0.13.220, DynamicHMC 3.6.2, <code>ComposableRecurrences.jl</code> from its <code>dev</code> branch at <a href="https://github.com/EpiAware/ComposableRecurrences.jl/commit/bac2d679485b5d78f6cfc16b79e982e83f1e743a"><code>bac2d67</code></a> and <code>ComposableTimeSeries.jl</code> at <a href="https://github.com/EpiAware/ComposableTimeSeries.jl/commit/79c843f6cae40b7cb5010f2099859e70eed3ae86"><code>79c843f</code></a>, with Julia 1.13.5 on the same MacBook Pro. The code here now uses later versions of both, at <a href="https://github.com/EpiAware/ComposableRecurrences.jl/commit/07bb5377890315f74c1377a734ad8adbed17b9c3"><code>07bb537</code></a> and <a href="https://github.com/EpiAware/ComposableTimeSeries.jl/commit/3db133944030e18f18766ec4812af998797adc23"><code>3db1339</code></a>, which give the same results. The chains ran on four Julia threads with one BLAS thread. Over the four repeat fits, 8 of EpiNow2’s 8,000 draws were divergent and 153 of Wren’s, 136 of them in the chain that got stuck. <code>warmup()</code> sets up the same warmup windows and target acceptance as Stan’s defaults in EpiNow2 (see <a href="https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/sampling.jl"><code>sampling.jl</code></a>). Each chain starts from the values EpiNow2 started from, so that neither gets an easier warmup. Wren’s <code>nuts</code> takes one source of starting values for all the chains, so giving each its own took about ten extra lines.</p>
+<p>The fits used Wren from <a href="https://github.com/JuliaBayes/Wren.jl/pull/458">Wren.jl#458</a> at <code>b8b9e43</code>, with Enzyme 0.13.242, DynamicHMC 3.6.2, <code>ComposableRecurrences.jl</code> from its <code>dev</code> branch at <a href="https://github.com/EpiAware/ComposableRecurrences.jl/commit/2d9fd9954478e0f868dab48d6f15af5e83a843af"><code>2d9fd99</code></a> and <code>ComposableTimeSeries.jl</code> at <a href="https://github.com/EpiAware/ComposableTimeSeries.jl/commit/6ec3d4c5987ab2631df1df353af083fec2553a63"><code>6ec3d4c</code></a>, with Julia 1.13.5 on the same MacBook Pro. On Julia 1.13 this Enzyme can’t compile the gradient once DataFrames is loaded (<a href="https://github.com/EnzymeAD/Enzyme.jl/issues/4341">Enzyme.jl#4341</a>), so the scripts load it after the fit. The chains ran on four Julia threads with one BLAS thread. Over the four repeat fits, 8 of EpiNow2’s 8,000 draws were divergent and 15 of Wren’s. <code>warmup()</code> sets up the same warmup windows and target acceptance as Stan’s defaults in EpiNow2 (see <a href="https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/sampling.jl"><code>sampling.jl</code></a>). Each chain starts from the values EpiNow2 started from, so that neither gets an easier warmup. Wren’s <code>nuts</code> takes one source of starting values for all the chains, so giving each its own took about ten extra lines.</p>
 </details>
 </section>
 <section id="fitting-on-gpu" class="level2">
 <h2 class="anchored" data-anchor-id="fitting-on-gpu">Fitting on GPU</h2>
-<p>Moving to the GPU is mostly a change to the gradient backend. Wren uses <a href="https://github.com/EnzymeAD/Reactant.jl">Reactant</a> to compile the model and its gradient for the GPU.</p>
+<p>Moving to the GPU is mostly a change of compiler. Wren uses <a href="https://github.com/EnzymeAD/Reactant.jl">Reactant</a> to compile the model for the GPU. Reactant is a compiler and doesn’t differentiate anything itself, so the gradient still comes from Enzyme.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14" style="background: #f1f3f5;"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb14-1"><span class="im" style="color: #00769E;
 background-color: null;
 font-style: inherit;">using</span> <span class="bu" style="color: null;
@@ -1447,7 +1447,7 @@ font-style: inherit;">=</span> <span class="fu" style="color: #4758AB;
 background-color: null;
 font-style: inherit;">warmup</span>())</span></code></pre></div></div>
 <p>Reactant can’t use Apple GPUs yet, so these runs are on my RTX 2070 (the very old and rubbish card from the <a href="https://samabbott.co.uk/posts/2026-12-08-composable-recurrences/">last post</a>).</p>
-<p>My first attempt was thousands of times slower than the CPU, because of how one of the delays compiled (<a href="https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/hlo-loops.jl"><code>hlo-loops.jl</code></a>). With that fixed it gives the same posterior, but one location still takes hours on the GPU against under a minute with Enzyme on the CPU. Reactant on the CPU sits in between.</p>
+<p>My first attempt was thousands of times slower than the CPU, because of how one of the delays compiled (<a href="https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/hlo-loops.jl"><code>hlo-loops.jl</code></a>). With that fixed it gives the same posterior, but one location still takes hours on the GPU against under a minute on the CPU without Reactant. Compiling it with Reactant for the CPU sits in between.</p>
 <table class="caption-top table">
 <caption>Fitting the same model with Reactant, measured as in the table above. The CPU has three repeat fits and the GPU one.</caption>
 <thead>
@@ -1470,7 +1470,7 @@ font-style: inherit;">warmup</span>())</span></code></pre></div></div>
 </tr>
 </tbody>
 </table>
-<p>This is what I expected for one location. The model is a 120-day recurrence, where each day needs the one before it, so the GPU spends most of its time waiting to launch the next small step. The GPU should pay off when each step has a lot of work in it, which is what we get with many locations.</p>
+<p>This is what I expected for one location. The sampler runs in Julia on the CPU and calls the compiled gradient once per step, so this times one small gradient after another rather than a sampler compiled for the GPU. The model is a 120-day recurrence, where each day needs the one before it, so the GPU spends most of its time waiting to launch the next small step. The GPU should pay off when each step has a lot of work in it, which is what we get with many locations.</p>
 <details>
 <summary>
 Boring details
@@ -1611,8 +1611,8 @@ font-style: inherit;">1</span>))</span></code></pre></div></div>
 <tr class="even">
 <td style="text-align: left;">Daily random walk</td>
 <td style="text-align: left;">Wren</td>
-<td style="text-align: right;">75 (70–78) s</td>
-<td style="text-align: right;">14.1 (13.5–14.6)</td>
+<td style="text-align: right;">79 (69–100) s</td>
+<td style="text-align: right;">11.8 (10.1–15.7)</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Weekly random walk</td>
@@ -1623,12 +1623,12 @@ font-style: inherit;">1</span>))</span></code></pre></div></div>
 <tr class="even">
 <td style="text-align: left;">Weekly random walk</td>
 <td style="text-align: left;">Wren</td>
-<td style="text-align: right;">21 (20–45) s</td>
-<td style="text-align: right;">50.4 (26.4–51.4)</td>
+<td style="text-align: right;">29 (27–46) s</td>
+<td style="text-align: right;">39.7 (23.1–52.5)</td>
 </tr>
 </tbody>
 </table>
-<p>The daily random walk doesn’t sample well in either tool, so we ran it for longer. That is why it isn’t EpiNow2’s default. Wren is faster for the daily walk, and EpiNow2 for the weekly one. One of Wren’s weekly fits took twice as long as the others, as one of its chains was slow to warm up.</p>
+<p>The daily random walk doesn’t sample well in either tool, so we ran it for longer. That is why it isn’t EpiNow2’s default. Wren is faster for the daily walk, and EpiNow2 for the weekly one. One of Wren’s weekly fits took over half as long again as the others, as one of its chains was slow to warm up.</p>
 <p>An autoregressive process on the changes is then one more block, <code>AR(1)</code>, before the <code>Differencing(1)</code>. It is very early days for the package.</p>
 </section>
 <section id="many-locations-with-mixing" class="level2">
@@ -1759,8 +1759,8 @@ font-style: inherit;">warmup</span>())</span></code></pre></div></div>
 </figure>
 </div>
 </div>
-<p>The mixing share comes back as 0.17 (90% interval 0.11 to 0.24), and the 90% intervals for the reproduction number cover the truth on 92% to 94% of location-days. We ran it three times and got the same posterior each time. The fraction observed and the population mostly sit at their priors. The exception is location 1, where depletion is strong enough to say something about both.</p>
-<p>Each fit took six to nine minutes on the CPU, with the same sampler settings as for one location. That is a lot slower than one location, partly because the mixing ties the locations together and NUTS needs deeper trees. The fits gave 0.7 to 0.8 effective samples per second for the worst sampled parameter, so for real use I would run it for longer.</p>
+<p>The mixing share comes back as 0.17 (90% interval 0.11 to 0.24), and the 90% intervals for the reproduction number cover the truth on 92% to 93% of location-days. We ran it three times and got the same posterior each time. The fraction observed and the population mostly sit at their priors. The exception is location 1, where depletion is strong enough to say something about both.</p>
+<p>Each fit took about six minutes on the CPU, with the same sampler settings as for one location. That is a lot slower than one location, partly because the mixing ties the locations together and NUTS needs deeper trees. The fits gave 0.7 to 1.4 effective samples per second for the worst sampled parameter, so for real use I would run it for longer.</p>
 <section id="scaling-up" class="level3">
 <h3 class="anchored" data-anchor-id="scaling-up">Scaling up</h3>
 <p>To see where the GPU might pay off, we time the log density and its gradient as the number of locations grows.</p>
@@ -1768,7 +1768,7 @@ font-style: inherit;">warmup</span>())</span></code></pre></div></div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="https://samabbott.co.uk/posts/2026-12-20-epinow2-wren/multi-scaling-light.svg" class="img-fluid figure-img" style="width:100.0%"></p>
-<figcaption>Time for one log density and gradient evaluation against the number of locations, for Enzyme on the CPU and Reactant on the CPU and GPU, with the seed grown at the coupled rate (solid) or at each location’s own rate (dashed), and linear scaling for reference (dotted).</figcaption>
+<figcaption>Time for one log density and gradient evaluation against the number of locations, on the CPU with and without Reactant and on the GPU with it, with the seed grown at the coupled rate (solid) or at each location’s own rate (dashed), and linear scaling for reference (dotted).</figcaption>
 </figure>
 </div>
 </div>
@@ -1776,11 +1776,11 @@ font-style: inherit;">warmup</span>())</span></code></pre></div></div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="https://samabbott.co.uk/posts/2026-12-20-epinow2-wren/multi-scaling-dark.svg" class="img-fluid figure-img" style="width:100.0%"></p>
-<figcaption>Time for one log density and gradient evaluation against the number of locations, for Enzyme on the CPU and Reactant on the CPU and GPU, with the seed grown at the coupled rate (solid) or at each location’s own rate (dashed), and linear scaling for reference (dotted).</figcaption>
+<figcaption>Time for one log density and gradient evaluation against the number of locations, on the CPU with and without Reactant and on the GPU with it, with the seed grown at the coupled rate (solid) or at each location’s own rate (dashed), and linear scaling for reference (dotted).</figcaption>
 </figure>
 </div>
 </div>
-<p>Most of the cost at scale is growing the seed at the rate the mixed renewal implies, which gets expensive quickly (<a href="https://github.com/EpiAware/ComposableRecurrences.jl/issues/1177">CR#1177</a>). At a thousand locations it takes nearly three seconds a gradient with Enzyme, and Reactant can’t compile it at all (<a href="https://github.com/EpiAware/ComposableRecurrences.jl/issues/1178">CR#1178</a>). Growing each location’s seed at its own rate instead takes 56 milliseconds. There, on the CPU, Enzyme is faster up to a few hundred locations and Reactant is faster after that. The GPU is over a hundred times slower than Enzyme for one location. It catches up by a thousand, and at three thousand it is nearly three times faster than Enzyme and about one and a half times faster than Reactant on the CPU. That is for one gradient on my old card, not a whole fit. The cost still grows faster than the number of locations, probably because every location mixes with every other. These timings use an older <code>ComposableRecurrences.jl</code> than the fits (<a href="https://github.com/EpiAware/ComposableRecurrences.jl/commit/61c6f025"><code>61c6f02</code></a>), which gives the same results.</p>
+<p>Most of the cost at scale is growing the seed at the rate the mixed renewal implies, which gets expensive quickly (<a href="https://github.com/EpiAware/ComposableRecurrences.jl/issues/1177">CR#1177</a>). At a thousand locations it takes nearly three seconds a gradient without Reactant, and Reactant can’t compile it at all (<a href="https://github.com/EpiAware/ComposableRecurrences.jl/issues/1178">CR#1178</a>). Growing each location’s seed at its own rate instead takes 56 milliseconds. On the CPU, that is faster without Reactant up to a few hundred locations, and faster with it after that. The GPU is over a hundred times slower than the CPU for one location. It catches up by a thousand, and at three thousand it is nearly three times faster than the CPU without Reactant and about one and a half times faster than the CPU with it. Enzyme gives the gradient in all three. That is for one gradient on my old card, not a whole fit. The cost still grows faster than the number of locations, probably because every location mixes with every other. These timings use an older <code>ComposableRecurrences.jl</code> than the fits (<a href="https://github.com/EpiAware/ComposableRecurrences.jl/commit/61c6f025"><code>61c6f02</code></a>), which gives the same results.</p>
 <details>
 <summary>
 Things that got in the way
@@ -1802,7 +1802,7 @@ Things that got in the way
 <section id="what-is-still-hard" class="level3">
 <h3 class="anchored" data-anchor-id="what-is-still-hard">What is still hard</h3>
 <p>The first problem is distributions. Wren needs its own distributions, so none of our tooling for distributions works well with it, especially if you want the GPU. <code>CensoredDistributions.jl</code> builds on Distributions.jl and works with Wren on the CPU through Enzyme. It doesn’t support Wren’s own distributions, because it isn’t clear yet which way the ecosystem is going. It can work under Reactant, but not with Distributions.jl’s <code>Gamma</code> and <code>LogNormal</code>, as they only take real numbers and Reactant’s traced numbers aren’t. So on the CPU I convert Wren’s versions to those, and under Reactant I wrote out the censoring myself. That works, but it is clunky, and it is only there because the ecosystem doesn’t fit together yet, which is sad. Ideally, updates to <a href="https://github.com/JuliaStats/Distributions.jl">Distributions.jl</a> would unlock this, so it can stay the core of the ecosystem. Otherwise, the ecosystem needs to find a new package to centre on, and perhaps something like <a href="https://github.com/JuliaMath/MeasureBase.jl">MeasureBase.jl</a> could be that. <!-- check: MeasureBase as a possible common base is Sam's maybe. --></p>
-<p>The second is automatic differentiation. It is a big deal for making these models fast, and it is still where most of the bugs and errors are. Most of the rough edges in this post were in Enzyme or Reactant rather than in the model. <code>ComposableRecurrences.jl</code> is fast largely because it hand-writes the gradients for its operators, rather than leaving them to the AD tools. That is a lot of work.</p>
+<p>The second is automatic differentiation. It is a big deal for making these models fast, and it is still where most of the bugs and errors are. Few of the problems we have left are in Enzyme or Reactant themselves. Most are in our own packages, or where a package meets them (<a href="https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/repros/README.md">list</a>). <code>ComposableRecurrences.jl</code> is fast largely because it hand-writes the gradients for its operators, rather than leaving them to the AD tools. That is a lot of work.</p>
 <p>What is not clear to me is what level of abstraction is right for domain tools these days. Working at the level of the probabilistic programming language carries quite a lot of lock-in risk. <a href="https://composableturingidmodels.epiaware.org/dev/"><code>ComposableTuringIDModels.jl</code></a> is an example, as it is locked into Turing. <code>ComposableRecurrences.jl</code> is likely too low level on its own. So we need to experiment with other levels of abstraction. <a href="https://epiaware.org">EpiAware</a> is where I am doing that, as well as trialling heavily agentic workflows. Those are there to make up for a lack of resources, which is down to a lack of funding, or at least of focus on preparing the tools we will need in the future.</p>
 <p>If you got this far, thank you! As ever, if you have ideas for how to fund any of this, please do get in touch (:)). <!-- check: sign-off drafted in the style of the CR post. --></p>
 </section>
