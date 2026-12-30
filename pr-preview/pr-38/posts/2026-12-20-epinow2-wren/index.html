@@ -106,9 +106,9 @@ div.csl-indent {
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-5f292342ab800ddac2bca122714d00bd.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-e761555b15bfd218179332751078af03.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-6a7cc5531084b4cc5475d787e824f3fb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-e761555b15bfd218179332751078af03.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-129457bc4ad06b79e84890b601dc3d95.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-d5ad14b0748d954243ce99030d4437e2.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-129457bc4ad06b79e84890b601dc3d95.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -945,7 +945,8 @@ Why we wrote our own negative binomial
 </tr>
 </tbody>
 </table>
-<p>Wren takes a little less time than EpiNow2 and gets more effective samples per second, though the ranges of the fit times overlap. In an earlier set of four fits with older versions, one of Wren’s chains got stuck, and that fit only managed 1.5 effective samples per second. The first fit in a session also has to compile the gradient, which takes about a minute and a half. EpiNow2 is compiled once, when it is installed.</p>
+<p>Wren takes a little less time than EpiNow2 and gets more effective samples per second, though the ranges of the fit times overlap. The gradients don’t have to come from Enzyme. Passing <code>adtype = AutoMooncake()</code> to <code>nuts</code> uses <a href="https://github.com/chalk-lab/Mooncake.jl">Mooncake</a> instead, with no change to the model. It gives the same gradients but takes about twice as long over each one, so I stuck with Enzyme.</p>
+<p>In an earlier set of four fits with older versions, one of Wren’s chains got stuck, and that fit only managed 1.5 effective samples per second. The first fit in a session also has to compile the gradient, which takes about a minute and a half. EpiNow2 is compiled once, when it is installed.</p>
 <p>The posteriors match EpiNow2’s.</p>
 <div class="epinow2-figure light-content">
 <div class="quarto-figure quarto-figure-center">

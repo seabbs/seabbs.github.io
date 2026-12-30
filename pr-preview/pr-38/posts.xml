@@ -1324,7 +1324,8 @@ font-style: inherit;">warmup</span>())</span></code></pre></div></div>
 </tr>
 </tbody>
 </table>
-<p>Wren takes a little less time than EpiNow2 and gets more effective samples per second, though the ranges of the fit times overlap. In an earlier set of four fits with older versions, one of Wren’s chains got stuck, and that fit only managed 1.5 effective samples per second. The first fit in a session also has to compile the gradient, which takes about a minute and a half. EpiNow2 is compiled once, when it is installed.</p>
+<p>Wren takes a little less time than EpiNow2 and gets more effective samples per second, though the ranges of the fit times overlap. The gradients don’t have to come from Enzyme. Passing <code>adtype = AutoMooncake()</code> to <code>nuts</code> uses <a href="https://github.com/chalk-lab/Mooncake.jl">Mooncake</a> instead, with no change to the model. It gives the same gradients but takes about twice as long over each one, so I stuck with Enzyme.</p>
+<p>In an earlier set of four fits with older versions, one of Wren’s chains got stuck, and that fit only managed 1.5 effective samples per second. The first fit in a session also has to compile the gradient, which takes about a minute and a half. EpiNow2 is compiled once, when it is installed.</p>
 <p>The posteriors match EpiNow2’s.</p>
 <div class="epinow2-figure light-content">
 <div class="quarto-figure quarto-figure-center">
