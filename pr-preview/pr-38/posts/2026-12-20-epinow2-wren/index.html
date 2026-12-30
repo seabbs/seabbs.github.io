@@ -781,8 +781,8 @@ Speed: operators that carry their own gradients
 </details>
 <p>The day-of-the-week effect, the truncation and the observation model finish it off. The truncation is the share of each day’s reports that have arrived by the last day. That is the truncation delay’s cumulative distribution, read off at the number of days left.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="pp">@wren</span> <span class="kw">function</span> <span class="fu">day_of_week</span>(weekday)</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    <span class="pp">@iid</span> weight <span class="op">~</span> <span class="fu">Exponential</span>(<span class="fl">1.0</span>) size <span class="op">=</span> <span class="fl">7</span></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (<span class="fl">7</span> <span class="op">.*</span> weight <span class="op">./</span> <span class="fu">sum</span>(weight))[weekday]<span class="ch">'</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    share <span class="op">~</span> <span class="fu">Dirichlet</span>(<span class="fu">ones</span>(<span class="fl">7</span>))</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (<span class="fl">7</span> <span class="op">.*</span> share)[weekday]<span class="ch">'</span></span>
 <span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
 <span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="pp">@wren</span> <span class="kw">function</span> <span class="fu">truncation</span>(prior, n, days)</span>
@@ -849,10 +849,9 @@ Speed: operators that carry their own gradients
 <p>Most prior draws of the overdispersion are close to Poisson, but the tail allows a lot of noise at the peak.</p>
 <details>
 <summary>
-Two things that differ from EpiNow2 on paper but not in practice
+Why we wrote our own negative binomial
 </summary>
-<p>EpiNow2 puts a Dirichlet prior on the day-of-the-week effect. Normalised independent Exponential(1) weights have the same distribution, and Reactant can trace them, which it can’t yet do for Wren’s simplex transform.</p>
-<p><code>NegativeBinomial2</code> is Stan’s <code>neg_binomial_2</code> written as a small distribution type over the whole array. That gives one statement for all 120 days, and it sidesteps a Reactant problem with the log beta function for large counts. The <a href="https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/model.jl">code</a> has both.</p>
+<p><code>NegativeBinomial2</code> is Stan’s <code>neg_binomial_2</code> written as a small distribution type over the whole array. That gives one statement for all 120 days, and it sidesteps a Reactant problem with the log beta function for large counts. The <a href="https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/model.jl">code</a> has it.</p>
 </details>
 <p>Then we put them together in one model. Everything else in this post is this model with a submodel swapped.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="pp">@wren</span> <span class="kw">function</span> <span class="fu">epinow2</span>(population_mean, log_I0_mean, weekday, priors, lags,</span>
@@ -941,12 +940,12 @@ Two things that differ from EpiNow2 on paper but not in practice
 </tr>
 <tr class="even">
 <td style="text-align: left;">Wren</td>
-<td style="text-align: right;">34 (32–35) s</td>
-<td style="text-align: right;">45.0 (25.2–58.2)</td>
+<td style="text-align: right;">32 (31–42) s</td>
+<td style="text-align: right;">41.2 (37.8–45.3)</td>
 </tr>
 </tbody>
 </table>
-<p>Wren takes a little less time than EpiNow2 and gets more effective samples per second, though the ranges overlap. In an earlier set of four fits with older versions, one of Wren’s chains got stuck, and that fit only managed 1.5 effective samples per second. The first fit in a session also has to compile the gradient, which takes a bit over a minute. EpiNow2 is compiled once, when it is installed.</p>
+<p>Wren takes a little less time than EpiNow2 and gets more effective samples per second, though the ranges of the fit times overlap. In an earlier set of four fits with older versions, one of Wren’s chains got stuck, and that fit only managed 1.5 effective samples per second. The first fit in a session also has to compile the gradient, which takes about a minute and a half. EpiNow2 is compiled once, when it is installed.</p>
 <p>The posteriors match EpiNow2’s.</p>
 <div class="epinow2-figure light-content">
 <div class="quarto-figure quarto-figure-center">
@@ -1006,7 +1005,7 @@ Two things that differ from EpiNow2 on paper but not in practice
 <summary>
 Boring details
 </summary>
-<p>The fits used Wren from <a href="https://github.com/JuliaBayes/Wren.jl/pull/458">Wren.jl#458</a> at <code>b8b9e43</code>, with Enzyme 0.13.242, DynamicHMC 3.6.2, <code>ComposableRecurrences.jl</code> from its <code>dev</code> branch at <a href="https://github.com/EpiAware/ComposableRecurrences.jl/commit/2d9fd9954478e0f868dab48d6f15af5e83a843af"><code>2d9fd99</code></a> and <code>ComposableTimeSeries.jl</code> at <a href="https://github.com/EpiAware/ComposableTimeSeries.jl/commit/6ec3d4c5987ab2631df1df353af083fec2553a63"><code>6ec3d4c</code></a>, with Julia 1.13.5 on the same MacBook Pro. On Julia 1.13 this Enzyme can’t compile the gradient once DataFrames is loaded (<a href="https://github.com/EnzymeAD/Enzyme.jl/issues/4341">Enzyme.jl#4341</a>), so the scripts load it after the fit. The chains ran on four Julia threads with one BLAS thread. Over the four repeat fits, 8 of EpiNow2’s 8,000 draws were divergent and 15 of Wren’s. <code>warmup()</code> sets up the same warmup windows and target acceptance as Stan’s defaults in EpiNow2 (see <a href="https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/sampling.jl"><code>sampling.jl</code></a>). Each chain starts from the values EpiNow2 started from, so that neither gets an easier warmup. Wren’s <code>nuts</code> takes one source of starting values for all the chains, so giving each its own took about ten extra lines.</p>
+<p>The fits used Wren from <a href="https://github.com/JuliaBayes/Wren.jl/pull/458">Wren.jl#458</a> at <code>04a0dc1</code>, with Enzyme 0.13.242, DynamicHMC 3.6.2, <code>ComposableRecurrences.jl</code> from its <code>dev</code> branch at <a href="https://github.com/EpiAware/ComposableRecurrences.jl/commit/2d9fd9954478e0f868dab48d6f15af5e83a843af"><code>2d9fd99</code></a> and <code>ComposableTimeSeries.jl</code> at <a href="https://github.com/EpiAware/ComposableTimeSeries.jl/commit/6ec3d4c5987ab2631df1df353af083fec2553a63"><code>6ec3d4c</code></a>, with Julia 1.13.5 on the same MacBook Pro. On Julia 1.13 this Enzyme can’t compile the gradient once DataFrames is loaded (<a href="https://github.com/EnzymeAD/Enzyme.jl/issues/4341">Enzyme.jl#4341</a>), so the scripts load it after the fit. The chains ran on four Julia threads with one BLAS thread. Over the four repeat fits, 8 of EpiNow2’s 8,000 draws were divergent and 10 of Wren’s. <code>warmup()</code> sets up the same warmup windows and target acceptance as Stan’s defaults in EpiNow2 (see <a href="https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/sampling.jl"><code>sampling.jl</code></a>). Each chain starts from the values EpiNow2 started from, so that neither gets an easier warmup. Wren’s <code>nuts</code> takes one source of starting values for all the chains, so giving each its own took about ten extra lines.</p>
 </details>
 </section>
 <section id="fitting-on-gpu" class="level2">
@@ -1099,8 +1098,8 @@ Boring details
 <tr class="even">
 <td style="text-align: left;">Daily random walk</td>
 <td style="text-align: left;">Wren</td>
-<td style="text-align: right;">79 (69–100) s</td>
-<td style="text-align: right;">11.8 (10.1–15.7)</td>
+<td style="text-align: right;">74 (71–76) s</td>
+<td style="text-align: right;">12.6 (12.6–14.8)</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Weekly random walk</td>
@@ -1111,12 +1110,12 @@ Boring details
 <tr class="even">
 <td style="text-align: left;">Weekly random walk</td>
 <td style="text-align: left;">Wren</td>
-<td style="text-align: right;">29 (27–46) s</td>
-<td style="text-align: right;">39.7 (23.1–52.5)</td>
+<td style="text-align: right;">17 (17–24) s</td>
+<td style="text-align: right;">55.8 (45.1–72.1)</td>
 </tr>
 </tbody>
 </table>
-<p>The daily random walk doesn’t sample well in either tool, so we ran it for longer. That is why it isn’t EpiNow2’s default. Wren is faster for the daily walk, and EpiNow2 for the weekly one. One of Wren’s weekly fits took over half as long again as the others, as one of its chains was slow to warm up.</p>
+<p>The daily random walk doesn’t sample well in either tool, so we ran it for longer. That is why it isn’t EpiNow2’s default. Wren is faster for the daily walk, and there is little between them for the weekly one. One of Wren’s weekly fits took about 40% longer than the others, as one of its chains was slow to warm up.</p>
 <p>An autoregressive process on the changes is then one more block, <code>AR(1)</code>, before the <code>Differencing(1)</code>. It is very early days for the package.</p>
 </section>
 <section id="many-locations-with-mixing" class="level2">
@@ -1181,7 +1180,7 @@ Boring details
 </figure>
 </div>
 </div>
-<p>Most of the cost at scale is growing the seed at the rate the mixed renewal implies, which gets expensive quickly (<a href="https://github.com/EpiAware/ComposableRecurrences.jl/issues/1177">CR#1177</a>). At a thousand locations it takes nearly three seconds a gradient without Reactant, and Reactant can’t compile it at all (<a href="https://github.com/EpiAware/ComposableRecurrences.jl/issues/1178">CR#1178</a>). Growing each location’s seed at its own rate instead takes 56 milliseconds. On the CPU, that is faster without Reactant up to a few hundred locations, and faster with it after that. The GPU is over a hundred times slower than the CPU for one location. It catches up by a thousand, and at three thousand it is nearly three times faster than the CPU without Reactant and about one and a half times faster than the CPU with it. Enzyme gives the gradient in all three. That is for one gradient on my old card, not a whole fit. The cost still grows faster than the number of locations, probably because every location mixes with every other. These timings use an older <code>ComposableRecurrences.jl</code> than the fits (<a href="https://github.com/EpiAware/ComposableRecurrences.jl/commit/61c6f025"><code>61c6f02</code></a>), which gives the same results.</p>
+<p>Most of the cost at scale is growing the seed at the rate the mixed renewal implies, which gets expensive quickly. At a thousand locations it takes 0.64 seconds a gradient without Reactant, and Reactant was still compiling it when we stopped it at nine minutes (<a href="https://github.com/EpiAware/ComposableRecurrences.jl/issues/1178">CR#1178</a>). Growing each location’s seed at its own rate instead takes 57 milliseconds. On the CPU, that is faster without Reactant up to a few hundred locations, and faster with it after that. The GPU is over a hundred times slower than the CPU for one location. It catches up by a thousand, and at three thousand it is nearly three times faster than the CPU without Reactant and about one and a half times faster than the CPU with it. Enzyme gives the gradient in all three. That is for one gradient on my old card, not a whole fit. The cost still grows faster than the number of locations, probably because every location mixes with every other. The GPU timings use older packages than the CPU ones, with <code>ComposableRecurrences.jl</code> at <a href="https://github.com/EpiAware/ComposableRecurrences.jl/commit/61c6f025"><code>61c6f02</code></a>.</p>
 <details>
 <summary>
 Things that got in the way
