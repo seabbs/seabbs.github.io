@@ -1,0 +1,7 @@
+BenchmarkResult
+  ├ model       : epinow2
+  ├ backend     : AutoEnzyme(mode=ReverseMode{false, false, false, FFIABI, false, false}())
+  ├ n_params    : 67
+  ├ lp          : 17.292 μs (476 allocs: 55.719 KiB)
+  ├ lp_and_grad : 27.416 μs (535 allocs: 87.578 KiB)
+  └ grad / lp   : 1.585
